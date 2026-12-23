@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-23T12:04:52.737Z",
+  "fetchedAt": "2026-12-23T12:36:20.055Z",
   "sources": {
     "openrouter": "https://openrouter.ai/api/v1/models",
     "artificialAnalysis": "https://artificialanalysis.ai/models",
@@ -9,18 +9,28 @@
   },
   "note": "Prices are USD per 1M tokens from OpenRouter. Scores are Artificial Analysis Intelligence Index (and friends). Arena ELO from LMSYS Chatbot Arena. BenchLM scores from BenchLM.ai. LiteLLM provides additional pricing/context from aggregated provider lists. HF benchmark scores (MMLU, GSM8K, HumanEval, ARC, Winogrande, HellaSwag, TruthfulQA) from Hugging Face Hub. Missing values are estimated at runtime via k-NN similarity.",
   "preservation": {
-    "total": 926,
-    "added": [],
-    "updated": 664,
+    "total": 935,
+    "added": [
+      "deepseek-v4-flash-vision-exp",
+      "lfm-2-5-24b-a2b",
+      "lfm-3-1-7b",
+      "phi-4",
+      "nemotron-3-nano-omni-30b-a3b-reasoning-free",
+      "fusion",
+      "intellect-4",
+      "qwen3-8-flash",
+      "qwen3-8-omni-flash"
+    ],
+    "updated": 670,
     "preserved": 926,
     "removed": []
   },
-  "autoMatched": 141,
-  "orOnly": 394,
+  "autoMatched": 112,
+  "orOnly": 409,
   "withoutScore": 208,
   "arenaMatched": 0,
-  "benchlmMatched": 260,
-  "litellmMatched": 495,
-  "hfMatched": 215,
+  "benchlmMatched": 197,
+  "litellmMatched": 383,
+  "hfMatched": 207,
   "hfTotalIds": 149
 }

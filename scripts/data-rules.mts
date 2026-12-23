@@ -60,6 +60,19 @@ function fixValues(r: Row): void {
   }
 }
 
+/** Values that describe the model behind an id, not the Artificial Analysis entry. */
+const ID_FIELDS = [...TWIN_FIELDS, 'hfDownloads', 'parameters', 'activeParameters', 'openWeights', 'arenaElo', 'arenaVotes', 'arenaCodeElo', 'arenaCodeVotes', 'benchlmScore', 'benchlmCodingScore']
+
+/**
+ * The part of a previous row that may fill the gaps of its new version. When the
+ * id changed, what was read from the old id belongs to another model.
+ */
+export function inheritable(previous: Row, next: Row): Row {
+  const kept = { ...previous }
+  if (previous.id !== next.id) for (const f of ID_FIELDS) kept[f] = null
+  return kept
+}
+
 /** Clean the rows; `dropped` lists the keys removed on purpose. */
 export function cleanRows(rows: Row[]): { rows: Row[]; dropped: Set<string> } {
   // "~vendor/…-latest" ids are moving aliases of models already listed.

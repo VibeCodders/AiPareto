@@ -44,7 +44,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { extractFlightChunks, extractModelObjects, type AAModelData } from './aa-utils.mts'
 import { dropNegativePrices, usd } from './price-rules.mts'
-import { cleanRows, round3 } from './data-rules.mts'
+import { cleanRows, round3, inheritable } from './data-rules.mts'
 import { unifyFamilies } from './families.mts'
 import { applyPerf, mergeVariants, parseLeaderboard, toModelMeta, type AALeaderboardModel } from './aa-models.mts'
 import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildArenaLookup, buildBenchLMLookup, matchArenaModel, matchBenchLMModel } from './arena-utils.mts'
@@ -345,7 +345,7 @@ function mergeWithPrevious(
     if (!key) continue
     const oldRow = merged.get(key)
     if (oldRow) {
-      const updated = { ...oldRow }
+      const updated = inheritable(oldRow, newRow)
       for (const k of Object.keys(newRow)) {
         const newVal = (newRow as Record<string, unknown>)[k]
         if (newVal !== null && newVal !== undefined) {

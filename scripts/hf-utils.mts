@@ -11,6 +11,7 @@
  * matching against known HF ids is attempted.
  */
 
+import { findByName } from './name-match.mts'
 import { hfModelUrl } from './http-rules.mts'
 import path from 'node:path'
 import fs from 'node:fs'
@@ -198,29 +199,8 @@ export function matchHfModel(
     if (match) return match
   }
 
-  // 5. Fuzzy containment match
-  const candidates: Array<{ entry: HfModelInfo; score: number }> = []
-  const checkStrs: string[] = []
-  if (slug) checkStrs.push(normalizeHfModelKey(slug))
-  if (name) checkStrs.push(normalizeHfModelKey(name.replace(/^[^:]+:\s*/, '')))
-  if (orId) checkStrs.push(normalizeHfModelKey(orId.split('/').slice(1).join('/')))
-  if (hfId) checkStrs.push(normalizeHfModelKey(hfId))
-
-  for (const [key, entry] of lookup) {
-    for (const cs of checkStrs) {
-      if (cs && (key.includes(cs) || cs.includes(key))) {
-        const score = Math.min(cs.length, key.length) / Math.max(cs.length, key.length)
-        candidates.push({ entry, score })
-      }
-    }
-  }
-
-  if (candidates.length > 0) {
-    candidates.sort((a, b) => b.score - a.score)
-    if (candidates[0].score >= 0.6) return candidates[0].entry
-  }
-
-  return null
+  // 5. Same words and version numbers, written differently
+  return findByName([orId?.split('/').slice(1).join('/') ?? '', slug ?? '', name?.replace(/^[^:]+:\s*/, '') ?? ''], lookup)
 }
 
 /**

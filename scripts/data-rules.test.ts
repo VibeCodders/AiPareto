@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanRows, round3 } from './data-rules.mts'
+import { cleanRows, inheritable, round3 } from './data-rules.mts'
 
 const row = (o: Record<string, unknown>) => ({ id: 'v/m', slug: 'm', aaName: 'M', effort: null, intelligenceIndex: null, openWeights: false, ...o })
 
@@ -27,5 +27,15 @@ describe('cleanRows', () => {
   })
   it('keeps three decimals for fraction benchmarks', () => {
     expect(round3(0.55561)).toBe(0.556)
+  })
+})
+
+describe('inheritable', () => {
+  const old = { id: 'a/x', inputPerM: 5, outputSpeed: 10 }
+  it('keeps every previous value while the id is the same', () => {
+    expect(inheritable(old, { id: 'a/x' })).toEqual(old)
+  })
+  it('drops what was read from another id', () => {
+    expect(inheritable(old, { id: 'aa:x' })).toMatchObject({ inputPerM: null, outputSpeed: 10 })
   })
 })

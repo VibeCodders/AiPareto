@@ -6,6 +6,7 @@
  * Both sources use model names that don't perfectly match AA slugs or OpenRouter ids,
  * so this module provides normalisation and fuzzy matching.
  */
+import { findByName } from './name-match.mts'
 import { norm } from './shared.mts'
 
 // ---------------------------------------------------------------------------
@@ -150,23 +151,8 @@ export function matchArenaModel(
     }
   }
 
-  // 3. Fuzzy: find the best containment match
-  const slugNorm = norm(slug)
-  let bestMatch: ArenaModel | null = null
-  let bestScore = 0
-  for (const [key, model] of lookup) {
-    // Check if slug contains key or key contains slug
-    if (slugNorm.includes(key) || key.includes(slugNorm)) {
-      const score = Math.min(slugNorm.length, key.length) / Math.max(slugNorm.length, key.length)
-      if (score > bestScore) {
-        bestScore = score
-        bestMatch = model
-      }
-    }
-  }
-  if (bestMatch && bestScore >= 0.6) return bestMatch
-
-  return null
+  // 3. Same words and version numbers, written differently
+  return findByName(candidates, lookup)
 }
 
 /**
@@ -208,13 +194,5 @@ export function matchBenchLMModel(
     if (orMatch) return orMatch
   }
 
-  // Fuzzy: check containment
-  for (const [key, model] of lookup) {
-    if (slugNorm.includes(key) || key.includes(slugNorm)) {
-      const score = Math.min(slugNorm.length, key.length) / Math.max(slugNorm.length, key.length)
-      if (score >= 0.7) return model
-    }
-  }
-
-  return null
+  return findByName([name ?? '', slug, orId?.split('/').slice(1).join('/') ?? ''], lookup)
 }
