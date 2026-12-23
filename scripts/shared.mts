@@ -1,3 +1,5 @@
+import { isPermanentStatus } from './http-rules.mts'
+
 export const UA = 'Mozilla/5.0 (compatible; ai-pareto-data-fetcher/0.1)'
 
 export const CREATOR_WHITELIST = [
@@ -204,6 +206,7 @@ export async function get(
 ): Promise<string> {
   const { headers = {}, timeout = DEFAULT_TIMEOUT, retries = DEFAULT_RETRIES, retryDelay = DEFAULT_RETRY_DELAY } = opts
   let lastError: Error | undefined
+  let permanent = false
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const controller = new AbortController()
@@ -221,11 +224,13 @@ export async function get(
           await backoff(attempt, retryDelay)
           continue
         }
+        permanent = isPermanentStatus(res.status)
         throw err
       }
       return await res.text()
     } catch (e) {
       lastError = e as Error
+      if (permanent) break
       // Network/DNS/timeout/abort errors are transient: retry them all.
       if (attempt < retries) await backoff(attempt, retryDelay)
     }

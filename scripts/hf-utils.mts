@@ -11,6 +11,7 @@
  * matching against known HF ids is attempted.
  */
 
+import { hfModelUrl } from './http-rules.mts'
 import path from 'node:path'
 import fs from 'node:fs'
 import { get } from './shared.mts'
@@ -99,7 +100,7 @@ export async function fetchHfModelInfo(
   }
 
   try {
-    const text = await get(`${HF_HUB_API}/${encodeURIComponent(hfId)}`, {
+    const text = await get(hfModelUrl(HF_HUB_API, hfId), {
       timeout: opts.timeout,
       retries: opts.retries,
       headers: { Accept: 'application/json' },
