@@ -7,6 +7,7 @@ import { type T } from '../i18n'
 import { estimatedFieldCount, isCostEstimated, isEstimated, isFieldEstimated } from '../estimation'
 import { BENCHMARK_VALUE_ROWS, bestSlugsFor, winCount } from '../compare'
 import { metricLabelOf } from '../metricDefs'
+import { modelLinks } from '../modelLinks'
 
 export default function ModelCard({
   model,
@@ -57,8 +58,6 @@ export default function ModelCard({
   const estActiveParameters = isFieldEstimated(model, 'activeParameters')
   const hasAnyEstimate = estimatedFieldCount(model)
 
-  // Subscriptions are synthesized items (id = "sub:…") that don't exist on OpenRouter/AA —
-  // link to the underlying plan's model instead.
   // Whether this model holds the best value for the current metric among the compared set
   // (reuses the same best-value-per-row logic as the compare panel).
   const isBestAmongCompared = useMemo(() => {
@@ -86,8 +85,7 @@ export default function ModelCard({
     return { wins: winCount(model, comparedModels, rows), total: rows.length }
   }, [model, comparedModels, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts])
 
-  const orId = model.isSubscription ? model.subscription?.modelId : model.id
-  const aaSlug = model.isSubscription ? model.subscription?.modelSlug : model.slug
+  const links = modelLinks(model)
   return (
     <section className="model-card">
       <div className="mc-head">
@@ -160,8 +158,8 @@ export default function ModelCard({
         </div>
       )}
       <div className="mc-links">
-        <a href={`https://openrouter.ai/${orId}`} target="_blank" rel="noreferrer">{t.openRouterLink} ↗</a>
-        <a href={`https://artificialanalysis.ai/models/${aaSlug}`} target="_blank" rel="noreferrer">{t.aaLink} ↗</a>
+        {links.openRouter && <a href={links.openRouter} target="_blank" rel="noreferrer">{t.openRouterLink} ↗</a>}
+        {links.artificialAnalysis && <a href={links.artificialAnalysis} target="_blank" rel="noreferrer">{t.aaLink} ↗</a>}
       </div>
     </section>
   )

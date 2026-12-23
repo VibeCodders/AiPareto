@@ -23,6 +23,12 @@ export async function downloadChartPng(svgEl: SVGSVGElement, filename: string): 
         if (resolved) copy.setAttribute(attr, resolved)
       }
     }
+    // var() in inline styles (label halos) means nothing outside the page either.
+    if (live.getAttribute('style')?.includes('var(')) {
+      const computed = getComputedStyle(live)
+      copy.style.fill = computed.fill
+      copy.style.stroke = computed.stroke
+    }
   }
 
   const rect = svgEl.getBoundingClientRect()
