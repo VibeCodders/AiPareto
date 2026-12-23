@@ -30,7 +30,7 @@ export default function TrendsTab({ models, s, lang, onSelect }: Props) {
   return (
     <>
       <p className="muted">{s.measured}</p>
-      <ScatterCard title={s.timeline} xName={s.date} yName={s.intel} formatX={month} onSelect={onSelect} empty={s.noData}
+      <ScatterCard title={s.timeline} xName={s.date} xFit yName={s.intel} formatX={month} onSelect={onSelect} empty={s.noData}
         series={series((m) => (m.released ? Date.parse(m.released) : null), (m) => m.intelligenceIndex)} />
       <div className="chart-grid wide">
         <ScatterCard title={s.contextPrice} xName={s.context} yName={s.price} xLog yLog formatX={formatTokens} formatY={(v) => '$' + v} onSelect={onSelect} empty={s.noData}

@@ -90,11 +90,12 @@ export function familyStats(models: Model[], n = 12): FamilyStat[] {
   return out.sort((a, b) => b.best - a.best).slice(0, n)
 }
 
-/** Powers of ten enclosing the values: readable ticks (and domain) for a log axis. */
-export function logTicks(values: number[]): number[] {
+/** Data extent with some padding, and the powers of ten inside it, for a log axis. */
+export function logAxis(values: number[]): { domain: [number, number]; ticks: number[] } | null {
   const positive = values.filter((v) => v > 0)
-  if (positive.length === 0) return []
-  const from = Math.floor(Math.log10(Math.min(...positive)))
-  const to = Math.ceil(Math.log10(Math.max(...positive)))
-  return Array.from({ length: to - from + 1 }, (_, i) => Number('1e' + (from + i)))
+  if (positive.length === 0) return null
+  const domain: [number, number] = [Math.min(...positive) / 1.5, Math.max(...positive) * 1.5]
+  const from = Math.ceil(Math.log10(domain[0]))
+  const to = Math.floor(Math.log10(domain[1]))
+  return { domain, ticks: Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => Number('1e' + (from + i))) }
 }

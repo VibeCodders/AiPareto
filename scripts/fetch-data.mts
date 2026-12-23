@@ -44,13 +44,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { extractFlightChunks, extractModelObjects, type AAModelData } from './aa-utils.mts'
 import { dropNegativePrices, usd } from './price-rules.mts'
+import { cleanRows, round3 } from './data-rules.mts'
 import { unifyFamilies } from './families.mts'
 import { applyPerf, mergeVariants, parseLeaderboard, toModelMeta, type AALeaderboardModel } from './aa-models.mts'
 import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildArenaLookup, buildBenchLMLookup, matchArenaModel, matchBenchLMModel } from './arena-utils.mts'
 import { buildHfModelInfoLookup, fetchHfModelInfos, matchHfModel } from './hf-utils.mts'
 import { buildLiteLLMLookup, fetchLiteLLMModels, matchLiteLLMModel, type LiteLLMModel } from './litellm-utils.mts'
 import { AA_TO_OR } from './model-map.ts'
-import { DEFAULT_LEADERBOARD_MAX_AGE_MS, DEFAULT_RETRIES, DEFAULT_TIMEOUT, DEFAULT_DETAIL_MAX_AGE_MS, OR_PROVIDER_FAMILY, autoMatchSlug, familyFromORId, get, isReasoningFromORName, norm, openWeightsFromORId } from './shared.mts'
+import { DEFAULT_LEADERBOARD_MAX_AGE_MS, DEFAULT_RETRIES, DEFAULT_TIMEOUT, DEFAULT_DETAIL_MAX_AGE_MS, OR_PROVIDER_FAMILY, autoMatchSlug, familyFromORId, get, isReasoningFromORName, norm } from './shared.mts'
 import knownParams from '../src/data/known-params.json'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -785,8 +786,8 @@ export async function run(flags: Flags): Promise<void> {
         intelligenceIndex: score != null ? round1(score) : null,
         codingIndex: data?.codingIndex != null ? round1(data.codingIndex) : null,
         agenticIndex: data?.agenticIndex != null ? round1(data.agenticIndex) : null,
-        tau2: data?.tau2 != null ? round1(data.tau2) : null,
-        hle: data?.hle != null ? round1(data.hle) : null,
+        tau2: data?.tau2 != null ? round3(data.tau2) : null,
+        hle: data?.hle != null ? round3(data.hle) : null,
         omniscience: data?.omniscience != null ? round1(data.omniscience) : null,
         contextTokens: data?.contextWindowTokens ?? null,
         openWeights: data?.isOpenWeights === true || data?.openSourceCategorization === 'open' || m.name.toLowerCase().includes('oss'),
@@ -832,8 +833,8 @@ export async function run(flags: Flags): Promise<void> {
         intelligenceIndex: score != null ? round1(score) : null,
         codingIndex: data?.codingIndex != null ? round1(data.codingIndex) : null,
         agenticIndex: data?.agenticIndex != null ? round1(data.agenticIndex) : null,
-        tau2: data?.tau2 != null ? round1(data.tau2) : null,
-        hle: data?.hle != null ? round1(data.hle) : null,
+        tau2: data?.tau2 != null ? round3(data.tau2) : null,
+        hle: data?.hle != null ? round3(data.hle) : null,
         omniscience: data?.omniscience != null ? round1(data.omniscience) : null,
         contextTokens: data?.contextWindowTokens ?? null,
         openWeights: data?.isOpenWeights === true || data?.openSourceCategorization === 'open' || m.name.toLowerCase().includes('oss'),
@@ -875,8 +876,8 @@ export async function run(flags: Flags): Promise<void> {
       intelligenceIndex: score != null ? round1(score) : null,
       codingIndex: data?.codingIndex != null ? round1(data.codingIndex) : null,
       agenticIndex: data?.agenticIndex != null ? round1(data.agenticIndex) : null,
-      tau2: data?.tau2 != null ? round1(data.tau2) : null,
-      hle: data?.hle != null ? round1(data.hle) : null,
+      tau2: data?.tau2 != null ? round3(data.tau2) : null,
+      hle: data?.hle != null ? round3(data.hle) : null,
       omniscience: data?.omniscience != null ? round1(data.omniscience) : null,
       contextTokens: data?.contextWindowTokens ?? or.context,
       openWeights: data?.isOpenWeights === true || data?.openSourceCategorization === 'open' || m.name.toLowerCase().includes('oss'),
@@ -934,7 +935,7 @@ export async function run(flags: Flags): Promise<void> {
       hle: null,
       omniscience: null,
       contextTokens: or.context,
-      openWeights: openWeightsFromORId(or.id),
+      openWeights: Boolean(or.hugging_face_id),
       inputPerM: usd(or.pricing.prompt),
       outputPerM: usd(or.pricing.completion),
       cacheReadPerM: usd(or.pricing.input_cache_read),
@@ -1094,8 +1095,10 @@ export async function run(flags: Flags): Promise<void> {
 
   rows.sort(compareModels)
 
-  const finalRows = mergeWithPrevious(rows, previous)
-  verifyPreservation(finalRows, previous)
+  const merged = mergeWithPrevious(rows, previous)
+  verifyPreservation(merged, previous)
+  // Aliases and duplicate entries are removed on purpose, after the check above.
+  const { rows: finalRows, dropped } = cleanRows(merged)
   dropNegativePrices(finalRows)
   unifyFamilies(finalRows)
   finalRows.sort(compareModels)
@@ -1104,7 +1107,7 @@ export async function run(flags: Flags): Promise<void> {
   const prevKeys = new Set(previous.map((r) => ((r.slug as string | undefined)?.trim() || (r.id as string | undefined)?.trim() || '')).filter((s): s is string => Boolean(s)))
   const finalKeys = new Set(finalRows.map((r) => ((r.slug as string | undefined)?.trim() || (r.id as string | undefined)?.trim() || '')).filter((s): s is string => Boolean(s)))
   const added = [...finalKeys].filter((k) => !prevKeys.has(k))
-  const removed = [...prevKeys].filter((k) => !finalKeys.has(k))
+  const removed = [...prevKeys].filter((k) => !finalKeys.has(k) && !dropped.has(k))
   const preserved = finalRows.filter((r) => {
     const key = (r.slug as string | undefined)?.trim() || (r.id as string | undefined)?.trim() || ''
     return key && prevKeys.has(key)

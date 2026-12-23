@@ -1,5 +1,5 @@
 import { CartesianGrid, LabelList, Legend, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts'
-import { logTicks } from '../../chartData'
+import { logAxis } from '../../chartData'
 
 export interface Dot {
   slug: string
@@ -25,6 +25,8 @@ interface Props {
   xName: string
   yName: string
   xLog?: boolean
+  /** Fit a linear X axis to the data instead of rounding it (dates). */
+  xFit?: boolean
   yLog?: boolean
   formatX: (v: number) => string
   formatY?: (v: number) => string
@@ -35,12 +37,13 @@ interface Props {
 
 const AXIS = { stroke: 'var(--axis)', tick: { fill: 'var(--text-muted)', fontSize: 11 } }
 
-export default function ScatterCard({ title, hint, series, xName, yName, xLog, yLog, formatX, formatY = String, onSelect, empty, height = 380 }: Props) {
+export default function ScatterCard({ title, hint, series, xName, yName, xLog, xFit, yLog, formatX, formatY = String, onSelect, empty, height = 380 }: Props) {
   const dots = series.flatMap((s) => s.dots)
   const count = dots.length
-  const xTicks = xLog ? logTicks(dots.map((d) => d.x)) : undefined
-  const yTicks = yLog ? logTicks(dots.map((d) => d.y)) : undefined
-  const domain = (ticks?: number[]): [number | 'auto', number | 'auto'] => (ticks?.length ? [ticks[0], ticks[ticks.length - 1]] : ['auto', 'auto'])
+  const xAxis = xLog ? logAxis(dots.map((d) => d.x)) : null
+  const yAxis = yLog ? logAxis(dots.map((d) => d.y)) : null
+  // Phones have no room for direct labels: the tooltip still names every point.
+  const narrow = window.innerWidth < 600
   return (
     <section className="chart-card">
       <h3>{title}</h3>
@@ -51,8 +54,8 @@ export default function ScatterCard({ title, hint, series, xName, yName, xLog, y
         <ResponsiveContainer width="100%" height={height}>
           <ScatterChart margin={{ top: 16, right: 40, bottom: 24, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" />
-            <XAxis {...AXIS} type="number" dataKey="x" name={xName} scale={xLog ? 'log' : 'linear'} domain={domain(xTicks)} ticks={xTicks} tickFormatter={formatX} label={{ value: xName, position: 'bottom', fill: 'var(--text-muted)', fontSize: 12 }} />
-            <YAxis {...AXIS} type="number" dataKey="y" name={yName} scale={yLog ? 'log' : 'linear'} domain={domain(yTicks)} ticks={yTicks} tickFormatter={formatY} label={{ value: yName, angle: -90, position: 'insideLeft', fill: 'var(--text-muted)', fontSize: 12 }} />
+            <XAxis {...AXIS} type="number" dataKey="x" name={xName} scale={xLog ? 'log' : 'linear'} domain={xAxis?.domain ?? (xFit ? ['dataMin', 'dataMax'] : ['auto', 'auto'])} ticks={xAxis?.ticks} tickFormatter={formatX} label={{ value: xName, position: 'bottom', fill: 'var(--text-muted)', fontSize: 12 }} />
+            <YAxis {...AXIS} type="number" dataKey="y" name={yName} scale={yLog ? 'log' : 'linear'} domain={yAxis?.domain ?? ['auto', 'auto']} ticks={yAxis?.ticks} tickFormatter={formatY} label={{ value: yName, angle: -90, position: 'insideLeft', fill: 'var(--text-muted)', fontSize: 12 }} />
             <Tooltip
               cursor={false}
               content={({ active, payload }) => {
@@ -75,7 +78,7 @@ export default function ScatterCard({ title, hint, series, xName, yName, xLog, y
                 <LabelList
                   dataKey="label"
                   content={({ x, y, width, value }) =>
-                    value ? (
+                    value && !narrow ? (
                       <text x={Number(x) + Number(width) / 2} y={Number(y) - 6} textAnchor="middle" fill="var(--text)" fontSize={11}>
                         {String(value)}
                       </text>

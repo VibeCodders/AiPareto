@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestVariants, familyStats, localModels, logTicks, median, scorePerDollar, sizeFrontier, topBy, vramGb } from './chartData'
+import { bestVariants, familyStats, localModels, logAxis, median, scorePerDollar, sizeFrontier, topBy, vramGb } from './chartData'
 import type { Model } from './types'
 
 const m = (o: Partial<Model>) => ({ aaName: 'A', family: 'F', openWeights: true, parameters: 8e9, intelligenceIndex: 40, inputPerM: 1, outputPerM: 1, ...o }) as Model
@@ -29,8 +29,8 @@ describe('chartData', () => {
     expect(median([])).toBeNull()
     expect(familyStats([m({}), m({ intelligenceIndex: 50 })])[0]).toMatchObject({ best: 50, medianPrice: 1 })
   })
-  it('builds decade ticks for log axes', () => {
-    expect(logTicks([0.05, 0, 20])).toEqual([0.01, 0.1, 1, 10, 100])
-    expect(logTicks([])).toEqual([])
+  it('fits a log axis to the data, with decade ticks', () => {
+    expect(logAxis([0.03, 0, 200])).toEqual({ domain: [0.02, 300], ticks: [0.1, 1, 10, 100] })
+    expect(logAxis([])).toBeNull()
   })
 })

@@ -237,15 +237,8 @@ export async function fetchHfModelInfos(
 
   fs.mkdirSync(cacheDir, { recursive: true })
 
-  const toFetch = opts.force
-    ? hfIds
-    : hfIds.filter((id) => {
-        const cacheFile = path.join(cacheDir, `${normalizeHfModelKey(id)}.json`)
-        if (opts.noCache) return true
-        if (!fs.existsSync(cacheFile)) return true
-        const stat = fs.statSync(cacheFile)
-        return Date.now() - stat.mtimeMs >= opts.leaderboardMaxAgeMs
-      })
+  // fetchHfModelInfo serves fresh cache files itself: ask for every id.
+  const toFetch = hfIds
 
   if (opts.verbose) console.log(`  fetching HF model info for ${toFetch.length}/${hfIds.length} models`)
 
