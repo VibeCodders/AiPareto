@@ -6,7 +6,8 @@ import type { Model } from './types'
 export function bestVariants(models: Model[]): Model[] {
   const best = new Map<string, Model>()
   for (const m of models) {
-    const key = m.aaName.replace(/\s*\([^()]*\)\s*$/, '').toLowerCase()
+    // OpenRouter rows are named "Vendor: Model", Artificial Analysis ones just "Model".
+    const key = m.aaName.replace(/\s*\([^()]*\)\s*$/, '').replace(/^[^:]+:\s*/, '').toLowerCase()
     const prev = best.get(key)
     if (!prev || (m.intelligenceIndex ?? -1) > (prev.intelligenceIndex ?? -1)) best.set(key, m)
   }

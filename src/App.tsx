@@ -20,6 +20,7 @@ import ComparePanel from './components/ComparePanel'
 import TopValuePanel from './components/TopValuePanel'
 import TrendChart from './components/TrendChart'
 import ModelCard from './components/ModelCard'
+import NumberField from './components/NumberField'
 import OverviewTab from './components/charts/OverviewTab'
 import LocalModelsTab from './components/charts/LocalModelsTab'
 import TrendsTab from './components/charts/TrendsTab'
@@ -606,11 +607,11 @@ export default function App() {
               <div className="task-inputs">
                 <label>
                   {t.taskIn}
-                  <input type="number" min={1} max={1000000} step={100} value={taskInput} onChange={(e) => setTaskInput(Math.max(1, Number(e.target.value)))} />
+                  <NumberField min={1} max={1000000} step={100} value={taskInput} onChange={setTaskInput} />
                 </label>
                 <label>
                   {t.taskOut}
-                  <input type="number" min={1} max={1000000} step={100} value={taskOutput} onChange={(e) => setTaskOutput(Math.max(1, Number(e.target.value)))} />
+                  <NumberField min={1} max={1000000} step={100} value={taskOutput} onChange={setTaskOutput} />
                 </label>
               </div>
             )}
@@ -688,13 +689,13 @@ export default function App() {
         <div className="control-row wrap">
           <label className="task-inputs">
             {t.priceRange}
-            <input type="number" min={0} step={0.1} value={minPrice} onChange={(e) => setMinPrice(Math.max(0, Number(e.target.value)))} title={t.minPrice} />
+            <NumberField min={0} step={0.1} value={minPrice} onChange={setMinPrice} title={t.minPrice} />
             {' – '}
-            <input type="number" min={0} step={0.1} value={maxPrice} onChange={(e) => setMaxPrice(Math.max(0, Number(e.target.value)))} title={t.maxPrice} />
+            <NumberField min={0} step={0.1} value={maxPrice} onChange={setMaxPrice} title={t.maxPrice} />
           </label>
           <label className="task-inputs">
             {t.minContext}
-            <input type="number" min={0} step={1000} value={minContext} onChange={(e) => setMinContext(Math.max(0, Number(e.target.value)))} />
+            <NumberField min={0} step={1000} value={minContext} onChange={setMinContext} />
           </label>
           <label className="task-inputs">
             {t.releasedFrom}

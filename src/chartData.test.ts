@@ -34,3 +34,14 @@ describe('chartData', () => {
     expect(logAxis([])).toBeNull()
   })
 })
+
+describe('bestVariants with vendor-prefixed names', () => {
+  it('counts one model once', () => {
+    const rows = [
+      { aaName: 'Anthropic: Claude Opus 5', intelligenceIndex: 50 },
+      { aaName: 'Claude Opus 5 (Low)', intelligenceIndex: 39 },
+      { aaName: 'Anthropic: Claude Opus 5 (batch)', intelligenceIndex: null },
+    ]
+    expect(bestVariants(rows as never).map((m) => m.intelligenceIndex)).toEqual([50])
+  })
+})
