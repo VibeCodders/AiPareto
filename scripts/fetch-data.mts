@@ -31,7 +31,6 @@
  *   --older-than HOURS  Only refresh leaderboards cache if older than this (default 24).
  *   --detail-max-age HOURS Only refresh detail page cache if older than this (default 24).
  *   --refresh         Incremental refresh: only re-crawl models with missing or stale scores.
- *   --refresh-known   Incremental refresh: re-crawl ALL known models, even if cache is fresh.
  *   --skip-perf       Skip performance extraction (faster incremental updates).
  *   --skip-arena      Skip LMSYS Chatbot Arena data fetching.
  *   --skip-benchlm    Skip BenchLM.ai data fetching.
@@ -43,7 +42,8 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { extractFlightChunks, extractModelObjects, extractObjectsContaining, extractPerfFromDetail, parseModelRegistry, type AAModelData, type AAModelMeta } from './aa-utils.mts'
+import { extractFlightChunks, extractModelObjects, type AAModelData } from './aa-utils.mts'
+import { applyPerf, mergeVariants, parseLeaderboard, toModelMeta, type AALeaderboardModel } from './aa-models.mts'
 import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildArenaLookup, buildBenchLMLookup, matchArenaModel, matchBenchLMModel } from './arena-utils.mts'
 import { buildHfModelInfoLookup, fetchHfModelInfos, matchHfModel } from './hf-utils.mts'
 import { buildLiteLLMLookup, fetchLiteLLMModels, matchLiteLLMModel, type LiteLLMModel } from './litellm-utils.mts'
@@ -56,7 +56,6 @@ const TMP = path.join(ROOT, '.tmp')
 const PAGES_DIR = path.join(TMP, 'aa_pages')
 const OUT_DIR = path.join(ROOT, 'src', 'data')
 const OR_CACHE = path.join(TMP, 'openrouter.json')
-const AA_MODELS_CACHE = path.join(TMP, 'aa_models.html')
 const ARENA_TEXT_CACHE = path.join(TMP, 'arena_text.json')
 const ARENA_CODE_CACHE = path.join(TMP, 'arena_code.json')
 const BENCHLM_CACHE = path.join(TMP, 'benchlm.json')
@@ -75,7 +74,6 @@ interface Flags {
   leaderboardMaxAgeMs: number
   detailMaxAgeMs: number
   refresh: boolean
-  refreshKnown: boolean
   verbose: boolean
   dryRun: boolean
   skipPerf: boolean
@@ -99,7 +97,6 @@ export function parseFlags(): Flags {
     leaderboardMaxAgeMs: DEFAULT_LEADERBOARD_MAX_AGE_MS,
     detailMaxAgeMs: DEFAULT_DETAIL_MAX_AGE_MS,
     refresh: false,
-    refreshKnown: false,
     verbose: false,
     dryRun: false,
     skipPerf: false,
@@ -127,7 +124,6 @@ export function parseFlags(): Flags {
       flags.detailMaxAgeMs = Number.isNaN(v) ? DEFAULT_DETAIL_MAX_AGE_MS : Math.max(1, v) * 60 * 60 * 1000
     }
     else if (a === '--refresh') flags.refresh = true
-    else if (a === '--refresh-known') flags.refreshKnown = true
     else if (a === '--verbose') flags.verbose = true
     else if (a === '--dry-run') flags.dryRun = true
     else if (a === '--skip-perf') flags.skipPerf = true
@@ -151,7 +147,6 @@ Flags:
   --older-than HOURS Only refresh leaderboards cache if older than this (default 24).
   --detail-max-age HOURS Only refresh detail page cache if older than this (default 24).
   --refresh          Incremental refresh: only re-crawl models with missing or stale scores.
-  --refresh-known    Incremental refresh: re-crawl ALL known models, even if cache is fresh.
   --skip-perf        Skip performance extraction (faster incremental updates).
     --skip-arena       Skip LMSYS Chatbot Arena data fetching.
     --skip-benchlm     Skip BenchLM.ai data fetching.
@@ -427,27 +422,9 @@ async function fetchOpenRouter(flags: Flags): Promise<ORModel[]> {
   return json.data
 }
 
-async function fetchAAModelsPage(flags: Flags): Promise<{ registry: AAModelMeta[]; scored: AAModelData[] }> {
-  const now = Date.now()
-  const useCache = !flags.noCache && !flags.force && fs.existsSync(AA_MODELS_CACHE) && (now - fs.statSync(AA_MODELS_CACHE).mtimeMs) < flags.leaderboardMaxAgeMs
-  let html: string
-  if (useCache) {
-    console.log(`  using cached AA models page (${AA_MODELS_CACHE})`)
-    html = fs.readFileSync(AA_MODELS_CACHE, 'utf8')
-  } else {
-    html = await get('https://artificialanalysis.ai/models', { timeout: flags.timeout, retries: flags.retries })
-    if (!flags.noCache) fs.writeFileSync(AA_MODELS_CACHE, html)
-  }
-  const raw = extractFlightChunks(html).join('')
-  const registry = parseModelRegistry(raw)
-  const scored = extractModelObjects(raw)
-  return { registry, scored }
-}
-
-async function fetchAALeaderboards(flags: Flags): Promise<AAModelData[]> {
+async function fetchAALeaderboard(flags: Flags): Promise<AALeaderboardModel[]> {
   const file = path.join(TMP, 'aa_leaderboards.html')
-  const now = Date.now()
-  const useCache = !flags.force && fs.existsSync(file) && (now - fs.statSync(file).mtimeMs) < flags.leaderboardMaxAgeMs
+  const useCache = !flags.noCache && !flags.force && fs.existsSync(file) && (Date.now() - fs.statSync(file).mtimeMs) < flags.leaderboardMaxAgeMs
   let html: string
   if (useCache) {
     html = fs.readFileSync(file, 'utf8')
@@ -455,7 +432,7 @@ async function fetchAALeaderboards(flags: Flags): Promise<AAModelData[]> {
     html = await get('https://artificialanalysis.ai/leaderboards/models', { timeout: flags.timeout, retries: flags.retries })
     if (!flags.noCache) fs.writeFileSync(file, html)
   }
-  return extractObjectsContaining(extractFlightChunks(html).join(''), '"codingIndex"')
+  return parseLeaderboard(extractFlightChunks(html).join(''))
 }
 
 // ---------------------------------------------------------------------------
@@ -554,55 +531,30 @@ async function getDetailHtml(slug: string, flags: Flags): Promise<string> {
   return html
 }
 
-interface DetailResult {
-  data: AAModelData | null
-  html: string
-}
-
-async function fetchAADetail(slug: string, flags: Flags): Promise<DetailResult> {
-  const html = await getDetailHtml(slug, flags)
-  const raw = extractFlightChunks(html).join('')
-  const objs = extractModelObjects(raw)
-  const data = objs.find((o) => o.release?.slug === slug) ?? objs[0] ?? null
-  return { data, html }
-}
-
-async function crawlDetails(slugs: string[], flags: Flags): Promise<Map<string, DetailResult>> {
-  const results = new Map<string, DetailResult>()
-  const queue = [...slugs]
+/**
+ * Crawl one detail page per release and collect every model variant found in it.
+ * Only the parsed objects are retained: keeping the HTML (~1 MB per page) of
+ * hundreds of pages alive is what used to exhaust the Node heap in CI.
+ */
+async function crawlDetails(releaseSlugs: string[], flags: Flags): Promise<Map<string, AAModelData>> {
+  const models = new Map<string, AAModelData>()
   let next = 0
   let done = 0
   const worker = async () => {
-    while (true) {
-      const i = next++
-      const slug = queue[i]
-      if (!slug) return
-      let attempts = 0
-      let result: DetailResult | undefined
-      while (attempts < flags.retries && !result) {
-        try {
-          result = await fetchAADetail(slug, flags)
-        } catch (e) {
-          attempts++
-          if (attempts < 3) {
-            const backoff = flags.delayMs * Math.pow(2, attempts - 1)
-            const jitter = Math.random() * backoff * 0.5
-            await new Promise((r) => setTimeout(r, backoff + jitter))
-          }
-        }
+    while (next < releaseSlugs.length) {
+      const slug = releaseSlugs[next++]
+      try {
+        const html = await getDetailHtml(slug, flags)
+        mergeVariants(models, extractModelObjects(extractFlightChunks(html).join('')))
+        console.log(`  [${++done}/${releaseSlugs.length}] ${slug}`)
+      } catch (e) {
+        console.warn(`  [${++done}/${releaseSlugs.length}] ${slug} FAILED: ${e}`)
       }
-      if (result) {
-        results.set(slug, result)
-        console.log(`  [${++done}/${queue.length}] ${slug} ${result.data?.intelligenceIndex != null ? `II=${result.data.intelligenceIndex.toFixed(1)}` : '(no score)'}${attempts > 0 ? ' (retry)' : ''}`)
-      } else {
-        console.warn(`  [${++done}/${queue.length}] ${slug} FAILED after ${attempts} attempts`)
-      }
-      const nextDelay = flags.delayMs * (1 + Math.random() * 0.5)
-      await new Promise((r) => setTimeout(r, nextDelay))
+      await new Promise((r) => setTimeout(r, flags.delayMs * (1 + Math.random() * 0.5)))
     }
   }
-  await Promise.all(Array.from({ length: Math.min(flags.concurrency, Math.max(1, queue.length)) }, worker))
-  return results
+  await Promise.all(Array.from({ length: Math.min(flags.concurrency, releaseSlugs.length) }, worker))
+  return models
 }
 
 function parseEffort(name: string): string | null {
@@ -706,26 +658,6 @@ function parseParams(text: string, data: AAModelData | null | undefined): { para
   return result
 }
 
-async function fetchPerfForSlug(slug: string, details: Map<string, DetailResult>, flags: Flags): Promise<{ outputSpeed: number | null; latencySeconds: number | null; contextWindowTokens: number | null } | null> {
-  const cached = details.get(slug)
-  let attempts = 0
-  while (attempts < 2) {
-    try {
-      const html = cached?.html ?? await getDetailHtml(slug, flags)
-      const perf = extractPerfFromDetail(html, slug)
-      return perf
-    } catch (e) {
-      attempts++
-      if (attempts < 2) {
-        await new Promise((r) => setTimeout(r, flags.delayMs))
-      } else {
-        return null
-      }
-    }
-  }
-  return null
-}
-
 export async function run(flags: Flags): Promise<void> {
   const t0 = Date.now()
   fs.mkdirSync(PAGES_DIR, { recursive: true })
@@ -738,15 +670,15 @@ export async function run(flags: Flags): Promise<void> {
   const orModels = await fetchOpenRouter(flags)
   console.log(`  ${orModels.length} models (${Date.now() - t1}ms)`)
 
-  console.log('— fetching Artificial Analysis models page…')
+  console.log('— fetching Artificial Analysis leaderboard…')
   const t2 = Date.now()
-  const { registry, scored } = await fetchAAModelsPage(flags)
-  console.log(`  registry: ${registry.length} models, ${scored.length} scored on page (${Date.now() - t2}ms)`)
-
-  console.log('— fetching Artificial Analysis leaderboards page…')
-  const t3 = Date.now()
-  const leaderboard = await fetchAALeaderboards(flags)
-  console.log(`  ${leaderboard.length} full model objects (coding index etc.) (${Date.now() - t3}ms)`)
+  const leaderboard = await fetchAALeaderboard(flags)
+  const releaseSlugs = [...new Set(leaderboard.map((m) => m.release.slug))]
+  console.log(`  ${leaderboard.length} models, ${releaseSlugs.length} releases (${Date.now() - t2}ms)`)
+  if (flags.status) {
+    console.log(`\n— status: ${releaseSlugs.length} detail pages would be read`)
+    return
+  }
 
   // Fetch LMSYS Chatbot Arena data
   let arena: ArenaData = { text: null, code: null }
@@ -786,6 +718,11 @@ export async function run(flags: Flags): Promise<void> {
     console.log('— LiteLLM data skipped (--skip-litellm)')
   }
 
+  console.log(`— crawling ${releaseSlugs.length} detail pages (concurrency=${flags.concurrency}, delay=${flags.delayMs}ms)…`)
+  const scoreBySlug = await crawlDetails(releaseSlugs, flags)
+  if (scoreBySlug.size === 0) throw new Error('no models found on Artificial Analysis detail pages (page layout changed?)')
+
+  const registry = [...scoreBySlug.values()].map(toModelMeta)
   const active = registry.filter((m) => !m.deprecated)
   // A model is a candidate for ingestion when it is undated (newly added and not
   // yet dated by the source) or released on/after the cutoff. New releases often
@@ -793,78 +730,7 @@ export async function run(flags: Flags): Promise<void> {
   // estimated at runtime by the similarity model, so partial data is fine.
   const recentCutoff = '2025-01-01'
   const recent = active.filter((m) => !m.releaseDate || m.releaseDate >= recentCutoff)
-  console.log(`  active: ${active.length}, candidate (undated or >= ${recentCutoff}): ${recent.length}`)
-  if (!flags.noCache) {
-    fs.writeFileSync(path.join(TMP, 'aa_active.json'), JSON.stringify(active, null, 2))
-  }
-
-  const haveSlugs = new Set(scored.map((o) => o.release?.slug).filter((s): s is string => Boolean(s)))
-  const topSlugs = [...haveSlugs]
-
-  const scoreBySlug = new Map<string, AAModelData>()
-  for (const o of scored) if (o.release?.slug) scoreBySlug.set(o.release.slug, o)
-  for (const o of leaderboard) {
-    const key = o.slug ?? o.release?.slug
-    if (key) scoreBySlug.set(key, o)
-  }
-
-  let crawlSlugs: string[]
-  if (flags.refresh) {
-    const now = Date.now()
-    const staleOrMissing = recent.filter((m) => {
-      const file = slugToFile(m.slug)
-      if (flags.noCache || flags.force) return true
-      if (!fs.existsSync(file)) return true
-      const age = now - fs.statSync(file).mtimeMs
-      return age >= flags.detailMaxAgeMs
-    })
-    let staleKnownOutsideRecent: string[] = []
-    if (knownSlugs.size > 0) {
-      for (const slug of knownSlugs) {
-        if (recent.some((m) => m.slug === slug)) continue
-        const file = slugToFile(slug)
-        if (flags.noCache || flags.force || flags.refreshKnown) {
-          staleKnownOutsideRecent.push(slug)
-          continue
-        }
-        if (!fs.existsSync(file)) {
-          staleKnownOutsideRecent.push(slug)
-          continue
-        }
-        const age = now - fs.statSync(file).mtimeMs
-        if (age >= flags.detailMaxAgeMs) staleKnownOutsideRecent.push(slug)
-      }
-    }
-    const totalRefresh = [...new Set([...staleOrMissing.map((m) => m.slug), ...staleKnownOutsideRecent])]
-    console.log(`— refreshing ${totalRefresh.length} models with stale/missing cache (concurrency=${flags.concurrency})…`)
-    crawlSlugs = totalRefresh
-  } else {
-    crawlSlugs = [...new Set([...recent.map((m) => m.slug), ...topSlugs])].filter((s) => !haveSlugs.has(s))
-    console.log(`— crawling ${crawlSlugs.length} detail pages (concurrency=${flags.concurrency}, delay=${flags.delayMs}ms, already have ${topSlugs.length})…`)
-  }
-  if (flags.status) {
-    console.log(`\n— status: ${crawlSlugs.length} models would be crawled in ${flags.refresh ? 'refresh' : 'full'} mode`)
-    if (crawlSlugs.length > 0) {
-      console.log('  slugs:', crawlSlugs.slice(0, 50).join(', ') + (crawlSlugs.length > 50 ? ', …' : ''))
-    }
-    return
-  }
-
-  const details = await crawlDetails(crawlSlugs, flags)
-  console.log(`  got scores for ${details.size} detail pages`)
-
-  for (const [slug, d] of details) {
-    const prev = scoreBySlug.get(slug)
-    if (!prev) {
-      scoreBySlug.set(slug, d.data!)
-    } else if (d.data) {
-      const merged = { ...prev, ...d.data }
-      if (d.data.agenticIndex == null && prev.agenticIndex != null) {
-        merged.agenticIndex = prev.agenticIndex
-      }
-      scoreBySlug.set(slug, merged)
-    }
-  }
+  console.log(`  ${registry.length} variants, active: ${active.length}, candidate (undated or >= ${recentCutoff}): ${recent.length}`)
 
   const orById = new Map(orModels.map((m) => [m.id, m]))
   const orIdSet = new Set(orById.keys())
@@ -1188,40 +1054,15 @@ export async function run(flags: Flags): Promise<void> {
      if (r.hfTruthfulQA === undefined) r.hfTruthfulQA = null
    }
 
-  console.log(`— extracting perf for ${rows.length} models (concurrency=${flags.concurrency})…`)
-
   const modelsPath = path.join(OUT_DIR, 'models.json')
   const metaPath = path.join(OUT_DIR, 'meta.json')
   const previous = fs.existsSync(modelsPath) ? (JSON.parse(fs.readFileSync(modelsPath, 'utf8')) as Array<Record<string, unknown>>) : []
 
+  // Speed/latency come from the leaderboard; rows it does not list keep the
+  // previous values through mergeWithPrevious().
   if (!flags.skipPerf) {
-    const existingPerfBySlug = new Map<string, { outputSpeed: number | null; latencySeconds: number | null; contextWindowTokens: number | null }>()
-    for (const r of previous) {
-      const slug = r.slug as string | undefined
-      if (slug && (r.outputSpeed != null || r.latencySeconds != null)) {
-        existingPerfBySlug.set(slug, {
-          outputSpeed: r.outputSpeed as number | null,
-          latencySeconds: r.latencySeconds as number | null,
-          contextWindowTokens: r.contextTokens as number | null,
-        })
-      }
-    }
-
-    const perfResults = await extractPerfParallel(rows, details, flags, existingPerfBySlug)
-    for (let i = 0; i < rows.length; i++) {
-      const row = rows[i] as Record<string, unknown>
-      const perf = perfResults[i]
-      if (perf) {
-        row.outputSpeed = perf.outputSpeed != null ? round1(perf.outputSpeed) : null
-        row.latencySeconds = perf.latencySeconds != null ? round1(perf.latencySeconds) : null
-        if ((row.contextTokens as number | null) == null && perf.contextWindowTokens != null) row.contextTokens = perf.contextWindowTokens
-      }
-    }
-    const perfOk = perfResults.filter((p) => p != null && (p.outputSpeed != null || p.latencySeconds != null)).length
-    const perfMissing = perfResults.filter((p) => p == null || (p.outputSpeed == null && p.latencySeconds == null)).length
-    console.log(`  perf ok: ${perfOk}, missing both: ${perfMissing}`)
-  } else {
-    console.log(`  perf extraction skipped`)
+    const perfOk = applyPerf(rows, leaderboard)
+    console.log(`  perf ok: ${perfOk}/${rows.length}`)
   }
 
   const paramRows = rows as Array<Record<string, unknown>>
@@ -1387,52 +1228,6 @@ export async function run(flags: Flags): Promise<void> {
   }
 
   console.log(`\n— done in ${Date.now() - t0}ms`)
-}
-
-async function extractPerfParallel(
-  rows: Array<Record<string, unknown>>,
-  details: Map<string, DetailResult>,
-  flags: Flags,
-  existingPerfBySlug: Map<string, { outputSpeed: number | null; latencySeconds: number | null; contextWindowTokens: number | null }> | null = null,
-): Promise<Array<{ outputSpeed: number | null; latencySeconds: number | null; contextWindowTokens: number | null } | null>> {
-  const results = new Array<(null | { outputSpeed: number | null; latencySeconds: number | null; contextWindowTokens: number | null })>(rows.length)
-  const queue: number[] = []
-  for (let i = 0; i < rows.length; i++) queue.push(i)
-  let next = 0
-  const failures: string[] = []
-  const worker = async () => {
-    while (true) {
-      const idx = queue[next++]
-      if (idx == null) return
-      const row = rows[idx] as Record<string, unknown>
-      const slug = row.slug as string
-      if (!details.has(slug) && existingPerfBySlug) {
-        const existing = existingPerfBySlug.get(slug)
-        if (existing) {
-          results[idx] = existing
-          continue
-        }
-        // Skip perf extraction for OpenRouter-only models (no AA detail page to crawl).
-        // Their outputSpeed/latencySeconds will be estimated at runtime.
-        if (row.aaName == null) {
-          results[idx] = null
-          continue
-        }
-      }
-      const perf = await fetchPerfForSlug(slug, details, flags)
-      results[idx] = perf
-      if (perf == null || (perf.outputSpeed == null && perf.latencySeconds == null)) {
-        failures.push(slug)
-      }
-      console.log(`  [${idx + 1}/${rows.length}] perf ${slug}: speed=${perf?.outputSpeed ?? '-'} lat=${perf?.latencySeconds ?? '-'}`)
-    }
-  }
-  const workers = Math.min(flags.concurrency, Math.max(1, rows.length))
-  await Promise.all(Array.from({ length: workers }, worker))
-  if (failures.length) {
-    console.warn(`  perf extraction failed for: ${failures.slice(0, 20).join(', ')}${failures.length > 20 ? ', …' : ''}`)
-  }
-  return results
 }
 
 function round1(n: number): number {

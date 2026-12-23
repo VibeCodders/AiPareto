@@ -2,9 +2,8 @@ name: Refresh model data
 
 on:
   schedule:
-    # 05:00 UTC daily — OpenRouter/Artificial Analysis catalogs move slowly,
-    # once a day is enough to stay current without hammering their pages.
-    - cron: '0 5 * * *'
+    # 05:00 UTC on Monday and Thursday: the catalogs move slowly.
+    - cron: '0 5 * * 1,4'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +41,6 @@ jobs:
           GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
 
       - name: Assert no models removed
-        if: always()
         run: |
           removed="${{ steps.fetch.outputs.removed_count }}"
           if [ "$removed" -gt 0 ]; then
@@ -51,14 +49,8 @@ jobs:
           fi
           echo "PASS: No models removed (preserved ${{ steps.fetch.outputs.preserved_count }} from previous run)."
 
-      - name: Typecheck
-        if: steps.fetch.outputs.changed == 'true'
-        run: npx tsc -b
-
-      - name: Build (sanity check before committing)
-        if: steps.fetch.outputs.changed == 'true'
-        run: npm run build
-
+      # No typecheck/build here: deploy.yml (triggered below) does both and only
+      # publishes if they pass.
       - name: Commit and push
         if: steps.fetch.outputs.changed == 'true'
         env:
@@ -67,7 +59,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/models.json src/data/meta.json
-          git commit -m "chore: daily model data refresh" -m "$SUMMARY"
+          git commit -m "chore: model data refresh" -m "$SUMMARY"
           git push
 
       # Pushes made with the default GITHUB_TOKEN don't trigger other workflows'

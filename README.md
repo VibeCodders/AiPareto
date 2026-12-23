@@ -41,7 +41,10 @@ npm run coverage # unit test + report di copertura (soglia in vite.config)
 
 La suite (vitest) copre le utility condivise (`pareto`, `compare`, `urlState`, `estimation`,
 `csv`, `download`, `chartExport`, colonne visibili, `estMarkup`, `modelMeta`, `budgetFrontier`).
-La CI esegue typecheck, test, **copertura con soglia minima** e build prima del deploy su GitHub Pages.
+La CI esegue i test con **copertura con soglia minima** e la build (che include il typecheck) prima del
+deploy su GitHub Pages.
+
+I dati si aggiornano da soli il lunedì e il giovedì (`.github/workflows/refresh-data.yml`).
 
 ## Dati
 
