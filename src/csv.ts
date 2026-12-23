@@ -1,6 +1,6 @@
 import type { CostView, Model } from './types'
 import type { T } from './i18n'
-import { blendedCostOf, contextValueOf, costOf, efficiencyScoreOf, speedAdjustedScoreOf, valueScoreOf } from './pareto'
+import { blendedCostOf, contextValueOf, costOf, efficiencyScoreOf, speedAdjustedScoreOf, valueScoreOf, type EfficiencyOpts } from './pareto'
 import { estimatedFieldCount } from './estimation'
 import { downloadBlob } from './download'
 
@@ -28,7 +28,7 @@ function cell(value: string): string {
  * `filterSummary`, if given, is written as a leading `#`-commented line so the file
  * self-documents which filters were active when it was generated.
  */
-export function exportModelsCsv(models: Model[], costView: CostView, taskInput: number, taskOutput: number, t: T, filterSummary?: string, filenameSuffix = ''): void {
+export function exportModelsCsv(models: Model[], costView: CostView, taskInput: number, taskOutput: number, t: T, filterSummary?: string, filenameSuffix = '', efficiency?: EfficiencyOpts): void {
   const headers = [
     'id',
     t.model,
@@ -68,13 +68,13 @@ export function exportModelsCsv(models: Model[], costView: CostView, taskInput: 
     'estimated',
   ]
 
-  // Self-contained normalization reference for the Efficiency Score, local to this export's model set.
+  // The score shown on screen when given; otherwise equal weights, normalized on this export's models.
   const norm = {
     value: Math.max(1, ...models.map((m) => valueScoreOf(m, costView, taskInput, taskOutput) ?? 0)),
     speed: Math.max(1, ...models.map((m) => speedAdjustedScoreOf(m) ?? 0)),
     context: Math.max(1, ...models.map((m) => contextValueOf(m) ?? 0)),
   }
-  const weights = { value: 1, speed: 1, context: 1 }
+  const opts = efficiency ?? { weights: { value: 1, speed: 1, context: 1 }, norm }
 
   const rows = models.map((m) => {
     const blended = blendedCostOf(m)
@@ -108,7 +108,7 @@ export function exportModelsCsv(models: Model[], costView: CostView, taskInput: 
       num(valueScoreOf(m, costView, taskInput, taskOutput, 'agenticIndex')),
       num(speedAdjustedScoreOf(m)),
       num(contextValueOf(m)),
-      num(efficiencyScoreOf(m, costView, taskInput, taskOutput, { weights, norm })),
+      num(efficiencyScoreOf(m, costView, taskInput, taskOutput, opts)),
       m.parameters != null ? String(m.parameters) : '',
       m.activeParameters != null ? String(m.activeParameters) : '',
       m.hfDownloads != null ? String(m.hfDownloads) : '',

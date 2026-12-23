@@ -338,7 +338,9 @@ export function frontierDeltaOf(point: Point, frontierSortedByX: Point[], lowerI
   }
   if (!ref || ref.score === 0) return null
   if (ref.model.slug === point.model.slug) return 0
-  return lowerIsBetter ? ((point.score - ref.score) / ref.score) * 100 : ((ref.score - point.score) / ref.score) * 100
+  // Some metrics (Omniscience) are negative: the size of the gap is relative to |frontier score|.
+  const behind = lowerIsBetter ? point.score - ref.score : ref.score - point.score
+  return (behind / Math.abs(ref.score)) * 100
 }
 
 /** Whether point `a` Pareto-dominates `b` on the current X (cost or metric) and Y axes. */

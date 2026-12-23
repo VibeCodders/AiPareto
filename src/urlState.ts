@@ -132,7 +132,9 @@ export function parseUrl(search: string, allFamilies: string[], metricMax: Recor
   const costRaw = p.get('cost')
   const famRaw = p.get('f')
   let families: string[] | null = null
-  if (famRaw) {
+  if (famRaw === 'none') {
+    families = []
+  } else if (famRaw) {
     const valid = famRaw.split(',').filter((f) => allFamilies.includes(f))
     families = valid.length ? valid : null
   }
@@ -150,7 +152,8 @@ export function parseUrl(search: string, allFamilies: string[], metricMax: Recor
     logScale: p.get('log') !== '0',
     includeEfforts: p.get('efforts') !== '0',
     maxEffortOnly: p.get('maxeffort') === '1',
-    minScore: clampInt(p.get('min'), 0, max, defaultMinScore(metric, max)),
+    // Value Score's scale follows the cost view, unknown here: the app clamps it once loaded.
+    minScore: clampFloat(p.get('min'), 0, metric === 'valueScore' ? Number.MAX_SAFE_INTEGER : max, defaultMinScore(metric, max)),
     query: p.get('q') ?? '',
     families,
     selectedId: p.get('sel') || null,
@@ -202,8 +205,8 @@ export function toSearch(s: UrlState, allFamilies: string[], metricMax: Record<M
   const max = metricMax[s.metric] || 1
   if (s.minScore !== defaultMinScore(s.metric, max)) p.set('min', String(s.minScore))
   if (s.query) p.set('q', s.query)
-  if (s.families && s.families.length > 0 && s.families.length !== allFamilies.length) {
-    p.set('f', s.families.join(','))
+  if (s.families && s.families.length !== allFamilies.length) {
+    p.set('f', s.families.join(',') || 'none')
   }
   if (s.selectedId) p.set('sel', s.selectedId)
   if (presetId) p.set('p', presetId)

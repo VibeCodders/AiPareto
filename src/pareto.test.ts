@@ -463,3 +463,10 @@ describe('formatUsd / formatParams', () => {
     expect(formatParams(1.5e12)).toBe('1.5T')
   })
 })
+
+describe('frontierDeltaOf with negative scores', () => {
+  it('stays positive for a point behind the frontier', () => {
+    const at = (slug: string, x: number, score: number) => ({ model: { slug } as never, x, score })
+    expect(frontierDeltaOf(at('b', 2, -20), [at('a', 1, -10)], false)).toBe(100)
+  })
+})

@@ -80,7 +80,7 @@ export default function TopValuePanel({ items, metric, costView, taskInput, task
             className="btn"
             disabled={rows.length === 0}
             onClick={() =>
-              exportModelsCsv(rows.map((r) => r.model), costView, taskInput, taskOutput, t, `budget=${budget}${unit}`, '-top')
+              exportModelsCsv(rows.map((r) => r.model), costView, taskInput, taskOutput, t, `budget=${budget}${unit}`, '-top', efficiencyOpts)
             }
           >
             ⬇ {t.exportCsv}
