@@ -2399,7 +2399,7 @@
   {
     "id": "x-ai/grok-4.6",
     "name": "SpaceXAI: Grok 4.6",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-6-xhigh",
     "aaName": "Grok 4.6 (xhigh)",
     "effort": "xhigh",
@@ -2502,7 +2502,7 @@
   {
     "id": "moonshotai/kimi-k3",
     "name": "MoonshotAI: Kimi K3",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-k3",
     "aaName": "Kimi K3 (max)",
     "effort": "max",
@@ -2536,7 +2536,7 @@
   {
     "id": "moonshotai/kimi-k3.1-pro",
     "name": "MoonshotAI: Kimi K3.1 Pro",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-k3-1-pro",
     "aaName": "Kimi K3.1 Pro (Max)",
     "effort": "max",
@@ -2578,7 +2578,7 @@
   {
     "id": "moonshotai/kimi-k3",
     "name": "MoonshotAI: Kimi K3",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-k3-2-flash",
     "aaName": "Kimi K3.2 Flash (Max)",
     "effort": "max",
@@ -2661,7 +2661,7 @@
   {
     "id": "x-ai/grok-4.6",
     "name": "SpaceXAI: Grok 4.6",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-6-medium",
     "aaName": "Grok 4.6 (medium)",
     "effort": "medium",
@@ -3792,7 +3792,7 @@
   {
     "id": "z-ai/glm-5.4",
     "name": "Z.ai: GLM 5.4",
-    "family": "Z.ai",
+    "family": "Z AI",
     "slug": "glm-5-4",
     "aaName": "GLM-5.4 (Max)",
     "effort": "max",
@@ -4303,7 +4303,7 @@
   {
     "id": "x-ai/grok-4.6",
     "name": "SpaceXAI: Grok 4.6",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-6-low",
     "aaName": "Grok 4.6 (low)",
     "effort": "low",
@@ -4465,7 +4465,7 @@
   {
     "id": "moonshotai/kimi-k3",
     "name": "MoonshotAI: Kimi K3",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-k3-low",
     "aaName": "Kimi K3 (low)",
     "effort": "low",
@@ -4669,7 +4669,7 @@
   {
     "id": "x-ai/grok-4.7",
     "name": "SpaceXSI: Grok 4.7",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-7",
     "aaName": "Grok 4.7 (Xhigh)",
     "effort": "xhigh",
@@ -5044,7 +5044,7 @@
   {
     "id": "x-ai/grok-4.7",
     "name": "SpaceXSI: Grok 4.7",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-7-high",
     "aaName": "Grok 4.7 (High)",
     "effort": "high",
@@ -5891,7 +5891,7 @@
   {
     "id": "x-ai/grok-4.7",
     "name": "SpaceXSI: Grok 4.7",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-7-low",
     "aaName": "Grok 4.7 (Low)",
     "effort": "low",
@@ -6166,7 +6166,7 @@
   {
     "id": "z-ai/glm-5.4",
     "name": "Z.ai: GLM 5.4",
-    "family": "Z.ai",
+    "family": "Z AI",
     "slug": "glm-5-4-low",
     "aaName": "GLM-5.4 (Low)",
     "effort": "low",
@@ -6284,7 +6284,7 @@
   {
     "id": "moonshotai/kimi-k2.7-code",
     "name": "MoonshotAI: Kimi K2.7 Code",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-k2-7-code",
     "aaName": "Kimi K2.7 Code",
     "effort": null,
@@ -6380,7 +6380,7 @@
   {
     "id": "z-ai/glm-5.3-flash",
     "name": "Z.ai: GLM 5.3 Flash",
-    "family": "Z.ai",
+    "family": "Z AI",
     "slug": "glm-5-3-flash",
     "aaName": "GLM-5.3-Flash (Max)",
     "effort": "max",
@@ -6476,7 +6476,7 @@
   {
     "id": "aa:k2-mova-36b-mid5",
     "name": "K2 Horizon MoVA 36B A4B",
-    "family": "MBZUAI Institute of Foundation Models",
+    "family": "Institute of Foundation Models",
     "slug": "k2-mova-36b-mid5",
     "aaName": "K2 Horizon MoVA 36B A4B",
     "effort": null,
@@ -6721,7 +6721,7 @@
   {
     "id": "x-ai/grok-4.3",
     "name": "SpaceXAI: Grok 4.3",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-3-medium",
     "aaName": "Grok 4.3 (medium)",
     "effort": "medium",
@@ -6931,7 +6931,7 @@
   {
     "id": "x-ai/grok-4.3",
     "name": "SpaceXAI: Grok 4.3",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-3-low",
     "aaName": "Grok 4.3 (low)",
     "effort": "low",
@@ -7556,7 +7556,7 @@
   {
     "id": "aa:kat-coder-pro-v2",
     "name": "KAT Coder Pro V2",
-    "family": "KwaiKAT",
+    "family": "Kwaipilot",
     "slug": "kat-coder-pro-v2",
     "aaName": "KAT Coder Pro V2",
     "effort": null,
@@ -7613,7 +7613,7 @@
   {
     "id": "aa:k2-7b-ph2",
     "name": "K2 Horizon 7B",
-    "family": "MBZUAI Institute of Foundation Models",
+    "family": "Institute of Foundation Models",
     "slug": "k2-7b-ph2",
     "aaName": "K2 Horizon 7B",
     "effort": null,
@@ -8540,7 +8540,7 @@
   {
     "id": "aa:k2-4b-ph1",
     "name": "K2 Horizon 3.7B",
-    "family": "MBZUAI Institute of Foundation Models",
+    "family": "Institute of Foundation Models",
     "slug": "k2-4b-ph1",
     "aaName": "K2 Horizon 3.7B",
     "effort": null,
@@ -8865,7 +8865,7 @@
   {
     "id": "x-ai/grok-4.3",
     "name": "SpaceXAI: Grok 4.3",
-    "family": "SpaceXAI",
+    "family": "xAI",
     "slug": "grok-4-3-non-reasoning",
     "aaName": "Grok 4.3 (Non-reasoning)",
     "effort": "non-reasoning",
@@ -11652,7 +11652,7 @@
   {
     "id": "aa:kimi-linear-48b-a3b-instruct",
     "name": "Kimi Linear 48B A3B Instruct",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-linear-48b-a3b-instruct",
     "aaName": "Kimi Linear 48B A3B Instruct",
     "effort": null,
@@ -13266,7 +13266,7 @@
   {
     "id": "aa:k2-1b-final",
     "name": "K2 Horizon 0.9B",
-    "family": "MBZUAI Institute of Foundation Models",
+    "family": "Institute of Foundation Models",
     "slug": "k2-1b-final",
     "aaName": "K2 Horizon 0.9B",
     "effort": null,
@@ -13812,7 +13812,7 @@
   {
     "id": "z-ai/glm-5.4",
     "name": "Z.ai: GLM 5.4",
-    "family": "Z.ai",
+    "family": "Z AI",
     "slug": "glm-5-4-high",
     "aaName": "GLM-5.4 (High)",
     "effort": "high",
@@ -14400,7 +14400,7 @@
   {
     "id": "moonshotai/kimi-k3.1-pro",
     "name": "MoonshotAI: Kimi K3.1 Pro",
-    "family": "Kimi",
+    "family": "Moonshot",
     "slug": "kimi-k3-1-pro-high",
     "aaName": "Kimi K3.1 Pro (High)",
     "effort": "high",
@@ -15746,7 +15746,7 @@
   {
     "id": "allenai/olmo-3-32b-think",
     "name": "AllenAI: Olmo 3 32B Think",
-    "family": "Allenai",
+    "family": "Allen Institute for AI",
     "slug": "olmo-3-32b-think",
     "aaName": "AllenAI: Olmo 3 32B Think",
     "effort": null,
@@ -17231,7 +17231,7 @@
   {
     "id": "arcee-ai/virtuoso-large",
     "name": "Arcee AI: Virtuoso Large",
-    "family": "Arcee-ai",
+    "family": "Arcee AI",
     "slug": "virtuoso-large",
     "aaName": "Arcee AI: Virtuoso Large",
     "effort": null,
@@ -17323,7 +17323,7 @@
   {
     "id": "bytedance-seed/seed-1.6",
     "name": "ByteDance Seed: Seed 1.6",
-    "family": "Bytedance-seed",
+    "family": "ByteDance Seed",
     "slug": "seed-1-6",
     "aaName": "ByteDance Seed: Seed 1.6",
     "effort": null,
@@ -17350,7 +17350,7 @@
   {
     "id": "bytedance-seed/seed-1.6-flash",
     "name": "ByteDance Seed: Seed 1.6 Flash",
-    "family": "Bytedance-seed",
+    "family": "ByteDance Seed",
     "slug": "seed-1-6-flash",
     "aaName": "ByteDance Seed: Seed 1.6 Flash",
     "effort": null,
@@ -17377,7 +17377,7 @@
   {
     "id": "bytedance-seed/seed-2-1-turbo",
     "name": "ByteDance Seed: Seed 2.1 Turbo",
-    "family": "Bytedance-seed",
+    "family": "ByteDance Seed",
     "slug": "seed-2-1-turbo",
     "aaName": "ByteDance Seed: Seed 2.1 Turbo",
     "effort": null,
@@ -17402,7 +17402,7 @@
   {
     "id": "bytedance-seed/seed-2.0-code",
     "name": "ByteDance Seed: Seed-2.0-Code",
-    "family": "Bytedance-seed",
+    "family": "ByteDance Seed",
     "slug": "seed-2-0-code",
     "aaName": "ByteDance Seed: Seed-2.0-Code",
     "effort": null,
@@ -17427,7 +17427,7 @@
   {
     "id": "bytedance-seed/seed-2.0-lite",
     "name": "ByteDance Seed: Seed-2.0-Lite",
-    "family": "Bytedance-seed",
+    "family": "ByteDance Seed",
     "slug": "seed-2-0-lite",
     "aaName": "ByteDance Seed: Seed-2.0-Lite",
     "effort": null,
@@ -17453,7 +17453,7 @@
   {
     "id": "bytedance-seed/seed-2.0-mini",
     "name": "ByteDance Seed: Seed-2.0-Mini",
-    "family": "Bytedance-seed",
+    "family": "ByteDance Seed",
     "slug": "seed-2-0-mini",
     "aaName": "ByteDance Seed: Seed-2.0-Mini",
     "effort": null,
@@ -17480,7 +17480,7 @@
   {
     "id": "bytedance/ui-tars-1.5-7b",
     "name": "ByteDance: UI-TARS 7B ",
-    "family": "Bytedance",
+    "family": "ByteDance Seed",
     "slug": "ui-tars-1-5-7b",
     "aaName": "ByteDance: UI-TARS 7B ",
     "effort": null,
@@ -20099,7 +20099,7 @@
   {
     "id": "ibm-granite/granite-4.0-h-micro",
     "name": "IBM: Granite 4.0 Micro",
-    "family": "Ibm-granite",
+    "family": "IBM",
     "slug": "granite-4-0-h-micro",
     "aaName": "IBM: Granite 4.0 Micro",
     "effort": null,
@@ -20523,7 +20523,7 @@
   {
     "id": "liquid/lfm-2.5-2.6b:free",
     "name": "LiquidAI: LFM2.5-2.6B (free)",
-    "family": "Liquid",
+    "family": "Liquid AI",
     "slug": "lfm-2-5-2-6b-free",
     "aaName": "LiquidAI: LFM2.5-2.6B (free)",
     "effort": null,
@@ -20549,7 +20549,7 @@
   {
     "id": "liquid/lfm-3-1.7b:free",
     "name": "LiquidAI: LFM3-1.7B (free)",
-    "family": "Liquid",
+    "family": "Liquid AI",
     "slug": "lfm-3-1-7b-free",
     "aaName": "LiquidAI: LFM3-1.7B (free)",
     "effort": null,
@@ -22594,7 +22594,7 @@
   {
     "id": "nousresearch/hermes-3-llama-3.1-405b",
     "name": "Nous: Hermes 3 405B Instruct",
-    "family": "Nousresearch",
+    "family": "Nous Research",
     "slug": "hermes-3-llama-3-1-405b",
     "aaName": "Nous: Hermes 3 405B Instruct",
     "effort": null,
@@ -22618,7 +22618,7 @@
   {
     "id": "nousresearch/hermes-3-llama-3.1-70b",
     "name": "Nous: Hermes 3 70B Instruct",
-    "family": "Nousresearch",
+    "family": "Nous Research",
     "slug": "hermes-3-llama-3-1-70b",
     "aaName": "Nous: Hermes 3 70B Instruct",
     "effort": null,
@@ -22645,7 +22645,7 @@
   {
     "id": "nousresearch/hermes-4-405b",
     "name": "Nous: Hermes 4 405B",
-    "family": "Nousresearch",
+    "family": "Nous Research",
     "slug": "hermes-4-405b",
     "aaName": "Nous: Hermes 4 405B",
     "effort": null,
@@ -22671,7 +22671,7 @@
   {
     "id": "nousresearch/hermes-4-70b",
     "name": "Nous: Hermes 4 70B",
-    "family": "Nousresearch",
+    "family": "Nous Research",
     "slug": "hermes-4-70b",
     "aaName": "Nous: Hermes 4 70B",
     "effort": null,
@@ -27207,7 +27207,7 @@
   {
     "id": "prime-intellect/intellect-4:free",
     "name": "Prime Intellect: INTELLECT-4 (free)",
-    "family": "Prime-intellect",
+    "family": "Prime Intellect",
     "slug": "intellect-4-free",
     "aaName": "Prime Intellect: INTELLECT-4 (free)",
     "effort": null,
@@ -29033,7 +29033,7 @@
   {
     "id": "rekaai/reka-edge",
     "name": "Reka Edge",
-    "family": "Rekaai",
+    "family": "Reka AI",
     "slug": "reka-edge",
     "aaName": "Reka Edge",
     "effort": null,
@@ -31400,7 +31400,7 @@
   {
     "id": "~anthropic/claude-fable-latest",
     "name": "Anthropic: Claude Fable Latest",
-    "family": "~anthropic",
+    "family": "Anthropic",
     "slug": "claude-fable-latest",
     "aaName": "Anthropic: Claude Fable Latest",
     "effort": null,
@@ -31425,7 +31425,7 @@
   {
     "id": "~anthropic/claude-haiku-latest",
     "name": "Anthropic: Claude Haiku Latest",
-    "family": "~anthropic",
+    "family": "Anthropic",
     "slug": "claude-haiku-latest",
     "aaName": "Anthropic: Claude Haiku Latest",
     "effort": null,
@@ -31450,7 +31450,7 @@
   {
     "id": "~anthropic/claude-opus-latest",
     "name": "Anthropic: Claude Opus Latest",
-    "family": "~anthropic",
+    "family": "Anthropic",
     "slug": "claude-opus-latest",
     "aaName": "Anthropic: Claude Opus Latest",
     "effort": null,
@@ -31476,7 +31476,7 @@
   {
     "id": "~anthropic/claude-sonnet-latest",
     "name": "Anthropic: Claude Sonnet Latest",
-    "family": "~anthropic",
+    "family": "Anthropic",
     "slug": "claude-sonnet-latest",
     "aaName": "Anthropic: Claude Sonnet Latest",
     "effort": null,
@@ -31501,7 +31501,7 @@
   {
     "id": "~deepseek/deepseek-flash-latest",
     "name": "DeepSeek: DeepSeek Flash Latest",
-    "family": "~deepseek",
+    "family": "DeepSeek",
     "slug": "deepseek-flash-latest",
     "aaName": "DeepSeek: DeepSeek Flash Latest",
     "effort": null,
@@ -31541,7 +31541,7 @@
   {
     "id": "~deepseek/deepseek-flash-latest:tee",
     "name": "DeepSeek: DeepSeek Flash Latest (TEE)",
-    "family": "~deepseek",
+    "family": "DeepSeek",
     "slug": "deepseek-flash-latest-tee",
     "aaName": "DeepSeek: DeepSeek Flash Latest (TEE)",
     "effort": null,
@@ -31583,7 +31583,7 @@
   {
     "id": "~deepseek/deepseek-pro-latest",
     "name": "DeepSeek: DeepSeek Pro Latest",
-    "family": "~deepseek",
+    "family": "DeepSeek",
     "slug": "deepseek-pro-latest",
     "aaName": "DeepSeek: DeepSeek Pro Latest",
     "effort": null,
@@ -31623,7 +31623,7 @@
   {
     "id": "~deepseek/deepseek-v4-flash-latest",
     "name": "DeepSeek: DeepSeek V4 Flash Latest",
-    "family": "~deepseek",
+    "family": "DeepSeek",
     "slug": "deepseek-v4-flash-latest",
     "aaName": "DeepSeek: DeepSeek V4 Flash Latest",
     "effort": null,
@@ -31649,7 +31649,7 @@
   {
     "id": "~google/gemini-carbon-latest",
     "name": "Google: Gemini Carbon Latest",
-    "family": "~google",
+    "family": "Google",
     "slug": "gemini-carbon-latest",
     "aaName": "Google: Gemini Carbon Latest",
     "effort": null,
@@ -31690,7 +31690,7 @@
   {
     "id": "~google/gemini-flash-latest",
     "name": "Google: Gemini Flash Latest",
-    "family": "~google",
+    "family": "Google",
     "slug": "gemini-flash-latest",
     "aaName": "Google: Gemini Flash Latest",
     "effort": null,
@@ -31715,7 +31715,7 @@
   {
     "id": "~google/gemini-helium-latest",
     "name": "Google: Gemini Helium Latest",
-    "family": "~google",
+    "family": "Google",
     "slug": "gemini-helium-latest",
     "aaName": "Google: Gemini Helium Latest",
     "effort": null,
@@ -31757,7 +31757,7 @@
   {
     "id": "~google/gemini-neon-latest",
     "name": "Google: Gemini Neon Latest",
-    "family": "~google",
+    "family": "Google",
     "slug": "gemini-neon-latest",
     "aaName": "Google: Gemini Neon Latest",
     "effort": null,
@@ -31798,7 +31798,7 @@
   {
     "id": "~google/gemini-pro-latest",
     "name": "Google: Gemini Pro Latest",
-    "family": "~google",
+    "family": "Google",
     "slug": "gemini-pro-latest",
     "aaName": "Google: Gemini Pro Latest",
     "effort": null,
@@ -31823,7 +31823,7 @@
   {
     "id": "~moonshotai/kimi-latest",
     "name": "MoonshotAI: Kimi Latest",
-    "family": "~moonshotai",
+    "family": "Moonshot",
     "slug": "kimi-latest",
     "aaName": "MoonshotAI: Kimi Latest",
     "effort": null,
@@ -31848,7 +31848,7 @@
   {
     "id": "~moonshotai/kimi-latest:tee",
     "name": "MoonshotAI: Kimi Latest (TEE)",
-    "family": "~moonshotai",
+    "family": "Moonshot",
     "slug": "kimi-latest-tee",
     "aaName": "MoonshotAI: Kimi Latest (TEE)",
     "effort": null,
@@ -31890,7 +31890,7 @@
   {
     "id": "~moonshotai/kimi-pro-latest",
     "name": "MoonshotAI: Kimi Pro Latest",
-    "family": "~moonshotai",
+    "family": "Moonshot",
     "slug": "kimi-pro-latest",
     "aaName": "MoonshotAI: Kimi Pro Latest",
     "effort": null,
@@ -31932,7 +31932,7 @@
   {
     "id": "~moonshotai/kimi-pro-latest:tee",
     "name": "MoonshotAI: Kimi Pro Latest (TEE)",
-    "family": "~moonshotai",
+    "family": "Moonshot",
     "slug": "kimi-pro-latest-tee",
     "aaName": "MoonshotAI: Kimi Pro Latest (TEE)",
     "effort": null,
@@ -31974,7 +31974,7 @@
   {
     "id": "~openai/gpt-astra-latest",
     "name": "OpenAI: GPT Astra Latest",
-    "family": "~openai",
+    "family": "OpenAI",
     "slug": "gpt-astra-latest",
     "aaName": "OpenAI: GPT Astra Latest",
     "effort": null,
@@ -32014,7 +32014,7 @@
   {
     "id": "~openai/gpt-latest",
     "name": "OpenAI GPT Latest",
-    "family": "~openai",
+    "family": "OpenAI",
     "slug": "gpt-latest",
     "aaName": "OpenAI GPT Latest",
     "effort": null,
@@ -32039,7 +32039,7 @@
   {
     "id": "~openai/gpt-luna-latest",
     "name": "OpenAI: GPT Luna Latest",
-    "family": "~openai",
+    "family": "OpenAI",
     "slug": "gpt-luna-latest",
     "aaName": "OpenAI: GPT Luna Latest",
     "effort": null,
@@ -32079,7 +32079,7 @@
   {
     "id": "~openai/gpt-mini-latest",
     "name": "OpenAI: GPT Mini Latest",
-    "family": "~openai",
+    "family": "OpenAI",
     "slug": "gpt-mini-latest",
     "aaName": "OpenAI: GPT Mini Latest",
     "effort": null,
@@ -32104,7 +32104,7 @@
   {
     "id": "~openai/gpt-sol-latest",
     "name": "OpenAI: GPT Sol Latest",
-    "family": "~openai",
+    "family": "OpenAI",
     "slug": "gpt-sol-latest",
     "aaName": "OpenAI: GPT Sol Latest",
     "effort": null,
@@ -32144,7 +32144,7 @@
   {
     "id": "~openai/gpt-terra-latest",
     "name": "OpenAI: GPT Terra Latest",
-    "family": "~openai",
+    "family": "OpenAI",
     "slug": "gpt-terra-latest",
     "aaName": "OpenAI: GPT Terra Latest",
     "effort": null,
@@ -32184,7 +32184,7 @@
   {
     "id": "~recursive/flint-latest:free",
     "name": "Recursive: Flint Latest (free)",
-    "family": "~recursive",
+    "family": "Recursive",
     "slug": "flint-latest-free",
     "aaName": "Recursive: Flint Latest (free)",
     "effort": null,
@@ -32225,7 +32225,7 @@
   {
     "id": "~unbiased/pareto-latest",
     "name": "Pareto Latest",
-    "family": "~unbiased",
+    "family": "Unbiased",
     "slug": "pareto-latest",
     "aaName": "Pareto Latest",
     "effort": null,
@@ -32267,7 +32267,7 @@
   {
     "id": "~x-ai/grok-latest",
     "name": "xAI: Grok Latest",
-    "family": "~x-ai",
+    "family": "xAI",
     "slug": "grok-latest",
     "aaName": "xAI: Grok Latest",
     "effort": null,
@@ -32292,7 +32292,7 @@
   {
     "id": "~z-ai/glm-flash-latest",
     "name": "Z.ai: GLM Flash Latest",
-    "family": "~z-ai",
+    "family": "Z AI",
     "slug": "glm-flash-latest",
     "aaName": "Z.ai: GLM Flash Latest",
     "effort": null,
@@ -32332,7 +32332,7 @@
   {
     "id": "~z-ai/glm-flash-latest:tee",
     "name": "Z.ai: GLM Flash Latest (TEE)",
-    "family": "~z-ai",
+    "family": "Z AI",
     "slug": "glm-flash-latest-tee",
     "aaName": "Z.ai: GLM Flash Latest (TEE)",
     "effort": null,
@@ -32374,7 +32374,7 @@
   {
     "id": "~z-ai/glm-latest",
     "name": "Z.ai: GLM Latest",
-    "family": "~z-ai",
+    "family": "Z AI",
     "slug": "glm-latest",
     "aaName": "Z.ai: GLM Latest",
     "effort": null,
@@ -32399,7 +32399,7 @@
   {
     "id": "~z-ai/glm-latest:free",
     "name": "Z.ai: GLM Latest (free)",
-    "family": "~z-ai",
+    "family": "Z AI",
     "slug": "glm-latest-free",
     "aaName": "Z.ai: GLM Latest (free)",
     "effort": null,
@@ -32440,7 +32440,7 @@
   {
     "id": "~z-ai/glm-latest:tee",
     "name": "Z.ai: GLM Latest (TEE)",
-    "family": "~z-ai",
+    "family": "Z AI",
     "slug": "glm-latest-tee",
     "aaName": "Z.ai: GLM Latest (TEE)",
     "effort": null,
