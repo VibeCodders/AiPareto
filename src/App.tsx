@@ -27,6 +27,7 @@ import TrendsTab from './components/charts/TrendsTab'
 import { CHART_STRINGS } from './i18nCharts'
 import { TABS, initialTab, type Tab } from './tabs'
 import { effortVariants } from './chartData'
+import { planModel } from './planModel'
 import { AXIS_METRICS, COST_VIEWS, METRICS, VALUE_SCORE_BASES, costViewLabelOf, metricLabelOf, xNameLabelOf } from './metricDefs'
 
 const BASE_MODELS = modelsData as unknown as Model[]
@@ -133,8 +134,9 @@ export default function App() {
 
   // Synthesize combined Model items with subscriptions calculated dynamically based on usageFactor
   const ALL_ITEMS = useMemo(() => {
-    const subModels: Model[] = SUBSCRIPTIONS.map((sub) => {
-      const baseModel = DISPLAY_BASE.find((m) => m.slug === sub.modelSlug || m.id === sub.modelId) || DISPLAY_BASE[0]
+    const subModels: Model[] = SUBSCRIPTIONS.flatMap((sub): EstimatedModel[] => {
+      const baseModel = planModel(DISPLAY_BASE, sub)
+      if (!baseModel) return []
       const actualTokensMonthly = sub.estimatedTokensMonthly * usageFactor
       const effectiveCostPerM = (sub.priceMonthly / actualTokensMonthly) * 1e6
       // What paying per-token for the underlying model would cost at the same estimated usage, for comparison.
@@ -158,7 +160,7 @@ export default function App() {
       subEstimatedMetrics.add('cacheWritePerM')
       subEstimatedMetrics.add('inputPerM')
 
-      return {
+      return [{
         ...baseModel,
         id: `sub:${sub.id}`,
         name: sub.name,
@@ -177,7 +179,7 @@ export default function App() {
         cacheReadPerM: subCacheReadPerM,
         cacheWritePerM: subCacheWritePerM,
         estimatedMetrics: subEstimatedMetrics,
-      }
+      }]
     })
     return [...DISPLAY_BASE, ...subModels]
   }, [usageFactor, DISPLAY_BASE])
