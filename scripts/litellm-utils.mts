@@ -1,3 +1,4 @@
+import { findByName } from './name-match.mts'
 import fs from 'node:fs'
 import path from 'node:path'
 import { get } from './shared.mts'
@@ -119,19 +120,5 @@ export function matchLiteLLMModel(
     }
   }
 
-  const checkStrs = candidates.map((c) => normalizeLiteLLMId(c))
-  const best: { entry: LiteLLMModel; score: number }[] = []
-  for (const [key, entry] of lookup) {
-    for (const cs of checkStrs) {
-      if (cs && (key.includes(cs) || cs.includes(key))) {
-        const score = Math.min(cs.length, key.length) / Math.max(cs.length, key.length)
-        best.push({ entry, score })
-      }
-    }
-  }
-  if (best.length > 0) {
-    best.sort((a, b) => b.score - a.score)
-    if (best[0].score >= 0.6) return best[0].entry
-  }
-  return null
+  return findByName(candidates, lookup)
 }

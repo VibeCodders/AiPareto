@@ -107,6 +107,7 @@ export const AA_TO_OR: Record<string, string> = {
   // Mistral
   'mistral-medium-3-5': 'mistralai/mistral-medium-3-5',
   'mistral-large-3': 'mistralai/mistral-large-2512',
+  'devstral-2': 'mistralai/devstral-2512',
   'mistral-small-4': 'mistralai/mistral-small-2603',
   'mistral-small-4-non-reasoning': 'mistralai/mistral-small-2603',
   'ministral-3-14b': 'mistralai/ministral-14b-2512',
@@ -144,7 +145,11 @@ export const AA_TO_OR: Record<string, string> = {
   'step-3-7-flash': 'stepfun/step-3.7-flash',
 
   // Tencent
+  'amazon-ergo': 'amazon/ergo-1.0',
+  'deepseek-v4-flash-0420-non-reasoning': 'deepseek/deepseek-v4-flash',
   hy3: 'tencent/hy3',
+  'tencent-hy4': 'tencent/hy4',
+  'tencent-hy4-flash': 'tencent/hy4-flash',
 
   // Cohere
   'command-a': 'cohere/command-a',
