@@ -1,6 +1,6 @@
 /**
  * Helpers for fetching and matching data from:
- *  - LMSYS Chatbot Arena (via api.wulong.dev) — ELO scores from human-preference battles.
+ *  - LMArena — ELO scores from human-preference battles.
  *  - BenchLM.ai — aggregated benchmark scores across categories.
  *
  * Both sources use model names that don't perfectly match AA slugs or OpenRouter ids,
@@ -10,7 +10,7 @@ import { findByName } from './name-match.mts'
 import { norm } from './shared.mts'
 
 // ---------------------------------------------------------------------------
-// Arena (LMSYS Chatbot Arena) types and fetchers
+// Arena (LMArena) types and fetchers
 // ---------------------------------------------------------------------------
 
 export interface ArenaModel {
@@ -101,8 +101,10 @@ export function buildArenaLookup(leaderboard: ArenaLeaderboard | null): Map<stri
   const map = new Map<string, ArenaModel>()
   if (!leaderboard) return map
   for (const m of leaderboard.models) {
-    const key = normaliseArenaName(m.model)
-    if (key && !map.has(key)) map.set(key, m)
+    // With and without the "(Max)" note: the first, best ranked, keeps the bare name.
+    for (const key of [norm(m.model), normaliseArenaName(m.model)]) {
+      if (key && !map.has(key)) map.set(key, m)
+    }
   }
   return map
 }
@@ -136,6 +138,10 @@ export function matchArenaModel(
   lookup: Map<string, ArenaModel>,
 ): ArenaModel | null {
   const candidates = [slug, aaName ?? '', orId?.split('/').slice(1).join('/') ?? ''].filter(Boolean)
+
+  // The name with its effort note, when the leaderboard lists that very variant.
+  const variant = lookup.get(norm(aaName ?? ''))
+  if (variant) return variant
 
   for (const c of candidates) {
     const n = normaliseArenaName(c)

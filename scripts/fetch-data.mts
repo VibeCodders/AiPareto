@@ -5,7 +5,7 @@
  *  - OpenRouter public API (https://openrouter.ai/api/v1/models) — token prices.
  *  - Artificial Analysis https://artificialanalysis.ai/models — model registry +
  *    per-model detail pages for Intelligence Index / Agentic Index / Omniscience.
- *  - LMSYS Chatbot Arena (https://arena.ai/leaderboard) — human-preference ELO scores.
+ *  - LMArena (https://arena.ai/leaderboard) — human-preference ELO scores.
  *  - BenchLM.ai (https://benchlm.ai/api/data/leaderboard) — aggregated benchmark scores.
  *  - LiteLLM (https://github.com/BerriAI/litellm) — aggregated model pricing and
  *    context-window data from dozens of providers (OpenAI, Anthropic, Bedrock,
@@ -32,7 +32,7 @@
  *   --detail-max-age HOURS Only refresh detail page cache if older than this (default 24).
  *   --refresh         Incremental refresh: only re-crawl models with missing or stale scores.
  *   --skip-perf       Skip performance extraction (faster incremental updates).
- *   --skip-arena      Skip LMSYS Chatbot Arena data fetching.
+ *   --skip-arena      Skip LMArena data fetching.
  *   --skip-benchlm    Skip BenchLM.ai data fetching.
  *   --skip-litellm    Skip LiteLLM pricing/context enrichment.
  *   --skip-hf         Skip Hugging Face Hub data fetching.
@@ -44,10 +44,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { extractFlightChunks, extractModelObjects, type AAModelData } from './aa-utils.mts'
 import { dropNegativePrices, usd } from './price-rules.mts'
+import { ARENA_CONFIGS, ARENA_PAGE, applyArena, arenaUrl, parseArenaPage } from './arena-source.mts'
 import { cleanRows, round3, inheritable } from './data-rules.mts'
 import { unifyFamilies } from './families.mts'
 import { applyPerf, mergeVariants, parseLeaderboard, toModelMeta, type AALeaderboardModel } from './aa-models.mts'
-import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildArenaLookup, buildBenchLMLookup, matchArenaModel, matchBenchLMModel } from './arena-utils.mts'
+import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildBenchLMLookup, matchBenchLMModel } from './arena-utils.mts'
 import { buildHfModelInfoLookup, fetchHfModelInfos, matchHfModel } from './hf-utils.mts'
 import { buildLiteLLMLookup, fetchLiteLLMModels, matchLiteLLMModel, type LiteLLMModel } from './litellm-utils.mts'
 import { AA_TO_OR } from './model-map.ts'
@@ -151,7 +152,7 @@ Flags:
   --detail-max-age HOURS Only refresh detail page cache if older than this (default 24).
   --refresh          Incremental refresh: only re-crawl models with missing or stale scores.
   --skip-perf        Skip performance extraction (faster incremental updates).
-    --skip-arena       Skip LMSYS Chatbot Arena data fetching.
+    --skip-arena       Skip LMArena data fetching.
     --skip-benchlm     Skip BenchLM.ai data fetching.
     --skip-litellm     Skip LiteLLM pricing/context enrichment.
     --skip-hf          Skip Hugging Face Hub data fetching.
@@ -439,26 +440,36 @@ async function fetchAALeaderboard(flags: Flags): Promise<AALeaderboardModel[]> {
 }
 
 // ---------------------------------------------------------------------------
-// LMSYS Chatbot Arena (via api.wulong.dev)
+// LMArena (official dataset on Hugging Face)
 // ---------------------------------------------------------------------------
 
-async function fetchArenaLeaderboard(name: string, cacheFile: string, flags: Flags): Promise<ArenaLeaderboard | null> {
+async function fetchArenaLeaderboard(name: keyof typeof ARENA_CONFIGS, cacheFile: string, flags: Flags): Promise<ArenaLeaderboard | null> {
   const now = Date.now()
   const useCache = !flags.noCache && !flags.force && fs.existsSync(cacheFile) && (now - fs.statSync(cacheFile).mtimeMs) < flags.leaderboardMaxAgeMs
   try {
-    let json: string
     if (useCache) {
       console.log(`  using cached Arena ${name} data (${cacheFile})`)
-      json = fs.readFileSync(cacheFile, 'utf8')
-    } else {
-      json = await get(`https://api.wulong.dev/arena-ai-leaderboards/v1/leaderboard?name=${name}`, {
+      return JSON.parse(fs.readFileSync(cacheFile, 'utf8')) as ArenaLeaderboard
+    }
+    const models: ArenaLeaderboard['models'] = []
+    let total = 1
+    for (let offset = 0; offset < total; offset += ARENA_PAGE) {
+      const page = parseArenaPage(await get(arenaUrl(ARENA_CONFIGS[name], offset), {
         timeout: flags.timeout,
         retries: flags.retries,
         headers: { 'Accept': 'application/json' },
-      })
-      if (!flags.noCache) fs.writeFileSync(cacheFile, json)
+      }))
+      models.push(...page.models)
+      total = page.total
     }
-    return JSON.parse(json) as ArenaLeaderboard
+    if (models.length === 0) throw new Error('empty leaderboard')
+    const leaderboard: ArenaLeaderboard = {
+      meta: { leaderboard: name, source_url: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset', fetched_at: new Date().toISOString(), last_updated: '', model_count: models.length },
+      models,
+    }
+    if (!flags.noCache) fs.writeFileSync(cacheFile, JSON.stringify(leaderboard))
+    console.log(`  Arena ${name}: ${models.length} models`)
+    return leaderboard
   } catch (e) {
     console.warn(`  ⚠ failed to fetch Arena ${name} leaderboard: ${e}`)
     return null
@@ -683,10 +694,10 @@ export async function run(flags: Flags): Promise<void> {
     return
   }
 
-  // Fetch LMSYS Chatbot Arena data
+  // Fetch LMArena data
   let arena: ArenaData = { text: null, code: null }
   if (!flags.skipArena) {
-    console.log('— fetching LMSYS Chatbot Arena leaderboards…')
+    console.log('— fetching LMArena leaderboards…')
     const t3a = Date.now()
     arena = await fetchArena(flags)
     const textCount = arena.text?.models.length ?? 0
@@ -738,9 +749,6 @@ export async function run(flags: Flags): Promise<void> {
   const orById = new Map(orModels.map((m) => [m.id, m]))
   const orIdSet = new Set(orById.keys())
 
-  // Build lookup maps for the new sources
-  const arenaTextLookup = buildArenaLookup(arena.text)
-  const arenaCodeLookup = buildArenaLookup(arena.code)
   const benchlmLookup = buildBenchLMLookup(benchlm)
 
   let rows: Array<Record<string, unknown>> = []
@@ -769,9 +777,7 @@ export async function run(flags: Flags): Promise<void> {
       const syntheticId = `aa:${m.slug}`
       const family = m.creator?.name ?? 'Unknown'
       if (score == null) includedWithoutScore.push(`${m.slug} (no OR match, synthetic entry)`)
-      // Match Arena and BenchLM data for synthetic rows
-      const arenaTextModel = matchArenaModel(m.slug, m.name, undefined, arenaTextLookup)
-      const arenaCodeModel = matchArenaModel(m.slug, m.name, undefined, arenaCodeLookup)
+      // Match BenchLM data for synthetic rows
       const benchlmModel = matchBenchLMModel(m.slug, m.name, undefined, benchlmLookup)
 
       rows.push({
@@ -796,10 +802,6 @@ export async function run(flags: Flags): Promise<void> {
         cacheReadPerM: null,
         cacheWritePerM: null,
         maxCompletionTokens: null,
-        arenaElo: arenaTextModel?.score ?? null,
-        arenaVotes: arenaTextModel?.votes ?? null,
-        arenaCodeElo: arenaCodeModel?.score ?? null,
-        arenaCodeVotes: arenaCodeModel?.votes ?? null,
         benchlmScore: benchlmModel?.overallScore ?? null,
         benchlmCodingScore: benchlmModel?.categoryScores?.coding ?? null,
         huggingFaceId: null,
@@ -816,9 +818,7 @@ export async function run(flags: Flags): Promise<void> {
       unmatched.push(`${m.slug} -> ${orId} (not on OpenRouter; ingested as synthetic entry)`)
       if (score == null) includedWithoutScore.push(`${m.slug} (no OR match, synthetic entry)`)
 
-      // Match Arena and BenchLM data for stale mapping rows
-      const arenaTextModel2 = matchArenaModel(m.slug, m.name, orId, arenaTextLookup)
-      const arenaCodeModel2 = matchArenaModel(m.slug, m.name, orId, arenaCodeLookup)
+      // Match BenchLM data for stale mapping rows
       const benchlmModel2 = matchBenchLMModel(m.slug, m.name, orId, benchlmLookup)
 
       rows.push({
@@ -843,10 +843,6 @@ export async function run(flags: Flags): Promise<void> {
         cacheReadPerM: null,
         cacheWritePerM: null,
         maxCompletionTokens: null,
-        arenaElo: arenaTextModel2?.score ?? null,
-        arenaVotes: arenaTextModel2?.votes ?? null,
-        arenaCodeElo: arenaCodeModel2?.score ?? null,
-        arenaCodeVotes: arenaCodeModel2?.votes ?? null,
         benchlmScore: benchlmModel2?.overallScore ?? null,
         benchlmCodingScore: benchlmModel2?.categoryScores?.coding ?? null,
         huggingFaceId: null,
@@ -859,9 +855,7 @@ export async function run(flags: Flags): Promise<void> {
     // benchmarks are estimated at runtime.
     if (score == null) includedWithoutScore.push(m.slug)
 
-    // Match Arena and BenchLM data for mapped AA→OR rows
-    const arenaTextModel3 = matchArenaModel(m.slug, m.name, or.id, arenaTextLookup)
-    const arenaCodeModel3 = matchArenaModel(m.slug, m.name, or.id, arenaCodeLookup)
+    // Match BenchLM data for mapped AA→OR rows
     const benchlmModel3 = matchBenchLMModel(m.slug, m.name, or.id, benchlmLookup)
 
     rows.push({
@@ -886,10 +880,6 @@ export async function run(flags: Flags): Promise<void> {
       cacheReadPerM: usd(or.pricing.input_cache_read),
       cacheWritePerM: usd(or.pricing.input_cache_write),
       maxCompletionTokens: or.top_provider?.max_completion_tokens ?? null,
-      arenaElo: arenaTextModel3?.score ?? null,
-      arenaVotes: arenaTextModel3?.votes ?? null,
-      arenaCodeElo: arenaCodeModel3?.score ?? null,
-      arenaCodeVotes: arenaCodeModel3?.votes ?? null,
       benchlmScore: benchlmModel3?.overallScore ?? null,
       benchlmCodingScore: benchlmModel3?.categoryScores?.coding ?? null,
       huggingFaceId: or.hugging_face_id ?? null,
@@ -913,10 +903,8 @@ export async function run(flags: Flags): Promise<void> {
     // by the estimation system at runtime. Even unpriced OpenRouter models
     // are ingested; missing prices are estimated at runtime.
 
-    // Match Arena and BenchLM data for OpenRouter-only models
+    // Match BenchLM data for OpenRouter-only models
     const orSlug = norm(rest) || rest
-    const arenaTextModel4 = matchArenaModel(orSlug, or.name, or.id, arenaTextLookup)
-    const arenaCodeModel4 = matchArenaModel(orSlug, or.name, or.id, arenaCodeLookup)
     const benchlmModel4 = matchBenchLMModel(orSlug, or.name, or.id, benchlmLookup)
 
     rows.push({
@@ -941,10 +929,6 @@ export async function run(flags: Flags): Promise<void> {
       cacheReadPerM: usd(or.pricing.input_cache_read),
       cacheWritePerM: usd(or.pricing.input_cache_write),
       maxCompletionTokens: or.top_provider?.max_completion_tokens ?? null,
-      arenaElo: arenaTextModel4?.score ?? null,
-      arenaVotes: arenaTextModel4?.votes ?? null,
-      arenaCodeElo: arenaCodeModel4?.score ?? null,
-      arenaCodeVotes: arenaCodeModel4?.votes ?? null,
       benchlmScore: benchlmModel4?.overallScore ?? null,
       benchlmCodingScore: benchlmModel4?.categoryScores?.coding ?? null,
       huggingFaceId: or.hugging_face_id ?? null,
@@ -1100,6 +1084,8 @@ export async function run(flags: Flags): Promise<void> {
   // Aliases and duplicate entries are removed on purpose, after the check above.
   const { rows: finalRows, dropped } = cleanRows(merged)
   dropNegativePrices(finalRows)
+  applyArena(finalRows, arena.text, 'arenaElo', 'arenaVotes')
+  applyArena(finalRows, arena.code, 'arenaCodeElo', 'arenaCodeVotes')
   unifyFamilies(finalRows)
   finalRows.sort(compareModels)
   verifyNoDuplicates(finalRows)
@@ -1146,7 +1132,7 @@ export async function run(flags: Flags): Promise<void> {
     }
   }
 
-  const arenaMatched = rows.filter((r) => r.arenaElo != null || r.arenaCodeElo != null).length
+  const arenaMatched = finalRows.filter((r) => r.arenaElo != null || r.arenaCodeElo != null).length
   const benchlmMatched = rows.filter((r) => r.benchlmScore != null).length
   const hfMatched = rows.filter((r) => r.hfDownloads != null || r.hfMMLU != null || r.hfGSM8K != null || r.hfHumanEval != null || r.hfARC != null || r.hfWinogrande != null || r.hfHellaSwag != null || r.hfTruthfulQA != null).length
 
@@ -1160,7 +1146,7 @@ export async function run(flags: Flags): Promise<void> {
       ...(!flags.skipLitellm && litellmModels.length > 0 ? { litellm: 'https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json' } : {}),
       ...(!flags.skipHf && hfTotalIds > 0 ? { hfHub: 'https://huggingface.co/api/models' } : {}),
     },
-    note: 'Prices are USD per 1M tokens from OpenRouter. Scores are Artificial Analysis Intelligence Index (and friends). Arena ELO from LMSYS Chatbot Arena. BenchLM scores from BenchLM.ai. LiteLLM provides additional pricing/context from aggregated provider lists. HF benchmark scores (MMLU, GSM8K, HumanEval, ARC, Winogrande, HellaSwag, TruthfulQA) from Hugging Face Hub. Missing values are estimated at runtime via k-NN similarity.',
+    note: 'Prices are USD per 1M tokens from OpenRouter. Scores are Artificial Analysis Intelligence Index (and friends). Arena ELO from LMArena. BenchLM scores from BenchLM.ai. LiteLLM provides additional pricing/context from aggregated provider lists. HF benchmark scores (MMLU, GSM8K, HumanEval, ARC, Winogrande, HellaSwag, TruthfulQA) from Hugging Face Hub. Missing values are estimated at runtime via k-NN similarity.',
     preservation: {
       total: finalRows.length,
       added,

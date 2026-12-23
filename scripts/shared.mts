@@ -101,13 +101,11 @@ export async function get(
   let permanent = false
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), timeout)
       const res = await fetch(url, {
         headers: { 'User-Agent': UA, ...headers },
-        signal: controller.signal,
+        // Covers the body too: a server that stalls mid-answer must not hang the run.
+        signal: AbortSignal.timeout(timeout),
       })
-      clearTimeout(timer)
       if (!res.ok) {
         const err = new Error(`GET ${url} -> ${res.status} ${res.statusText}`)
         // Retry only on rate-limits / server errors. 4xx (except 429) are
