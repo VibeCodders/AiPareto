@@ -26,11 +26,16 @@ import LocalModelsTab from './components/charts/LocalModelsTab'
 import TrendsTab from './components/charts/TrendsTab'
 import { CHART_STRINGS } from './i18nCharts'
 import { TABS, initialTab, type Tab } from './tabs'
+import { effortVariants } from './chartData'
 import { AXIS_METRICS, COST_VIEWS, METRICS, VALUE_SCORE_BASES, costViewLabelOf, metricLabelOf, xNameLabelOf } from './metricDefs'
 
 const BASE_MODELS = modelsData as unknown as Model[]
 const SUBSCRIPTIONS = subscriptionsData as SubscriptionPlan[]
 const META = metaData as { fetchedAt: string }
+
+// Rows the lists show: a variant named by two sources appears once. Decided on measured
+// values, so that an estimate never picks the row.
+const LISTED = new Set(effortVariants(BASE_MODELS).map((m) => m.slug))
 
 const ALL_FAMILIES = [...new Set([...BASE_MODELS.map((m) => m.family), ...SUBSCRIPTIONS.map((s) => s.provider)])].sort()
 
@@ -177,6 +182,8 @@ export default function App() {
     return [...DISPLAY_BASE, ...subModels]
   }, [usageFactor, DISPLAY_BASE])
 
+
+  const listedItems = useMemo(() => ALL_ITEMS.filter((m) => m.isSubscription || LISTED.has(m.slug)), [ALL_ITEMS])
 
   // Reactive to costView/taskInput/taskOutput/valueScoreBase since valueScore's scale depends on the chosen cost basis and benchmark.
   const METRIC_MAX = useMemo(() => computeMetricMax(ALL_ITEMS, costView, taskInput, taskOutput, valueScoreBase), [ALL_ITEMS, costView, taskInput, taskOutput, valueScoreBase])
@@ -380,7 +387,7 @@ export default function App() {
   const points: Point[] = useMemo(() => {
     const q = query.trim().toLowerCase()
     const lower = isLowerBetter(metric)
-    return ALL_ITEMS.filter((m) => {
+    return listedItems.filter((m) => {
       if (m.isSubscription) {
         if (!showSubscriptions) return false
         if (maxMonthlyCost > 0 && (m.subscription?.priceMonthly ?? 0) > maxMonthlyCost) return false
@@ -419,7 +426,7 @@ export default function App() {
       })
       .filter((p): p is Point => p != null)
       .sort((a, b) => a.x - b.x)
-  }, [ALL_ITEMS, showSubscriptions, subscriptionOnly, maxMonthlyCost, families, metric, minScore, maxEffortOnly, includeEfforts, query, costView, taskInput, taskOutput, reasoningOnly, openWeightsOnly, minPrice, maxPrice, minContext, releasedFrom, valueScoreBase, efficiencyOpts, xMetric])
+  }, [listedItems, showSubscriptions, subscriptionOnly, maxMonthlyCost, families, metric, minScore, maxEffortOnly, includeEfforts, query, costView, taskInput, taskOutput, reasoningOnly, openWeightsOnly, minPrice, maxPrice, minContext, releasedFrom, valueScoreBase, efficiencyOpts, xMetric])
 
   // On the X axis "better" means cheaper for cost views, but for a metric it depends on the metric.
   const xLowerIsBetter = useMemo(() => (xMetric == null ? true : isLowerBetter(xMetric)), [xMetric])
@@ -836,7 +843,7 @@ export default function App() {
       </section>
 
       <TopValuePanel
-        items={ALL_ITEMS}
+        items={listedItems}
         metric={metric}
         costView={costView}
         taskInput={taskInput}

@@ -9,6 +9,15 @@ const variantName = (m: Model) => m.aaName.replace(/^[^:]+:\s*/, '').replace(/\s
 /** The model behind a variant, whatever its effort level. */
 export const modelName = (m: Model) => variantName(m).replace(/\s*\([^()]*\)\s*$/, '')
 
+// Which of two entries for one variant to show: measured, then priced, then not a
+// serving option such as "(batch)", then the higher score.
+const rank = (m: Model) => [m.intelligenceIndex != null, m.inputPerM != null, !/\((batch|tee|free|fast)\)\s*$/i.test(m.aaName), m.intelligenceIndex ?? 0].map(Number)
+const outranks = (a: Model, b: Model) => {
+  const [x, y] = [rank(a), rank(b)]
+  const i = x.findIndex((v, k) => v !== y[k])
+  return i >= 0 && x[i] > y[i]
+}
+
 /**
  * One entry per effort variant of each model: the same variant named by two
  * sources counts once, and an unmeasured entry is left out when the model has
@@ -18,7 +27,7 @@ export function effortVariants(models: Model[]): Model[] {
   const variants = new Map<string, Model>()
   for (const m of models) {
     const prev = variants.get(variantName(m))
-    if (!prev || (m.intelligenceIndex ?? -1) > (prev.intelligenceIndex ?? -1)) variants.set(variantName(m), m)
+    if (!prev || outranks(m, prev)) variants.set(variantName(m), m)
   }
   const list = [...variants.values()]
   const measured = new Set(list.filter((m) => m.intelligenceIndex != null).map(modelName))
