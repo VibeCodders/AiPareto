@@ -1,4 +1,4 @@
-import { bestVariants } from '../../chartData'
+import { effortVariants } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { blendedCostOf, formatTokens } from '../../pareto'
 import type { Model } from '../../types'
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function TrendsTab({ models, s, lang, onSelect }: Props) {
-  const list = bestVariants(models)
+  const list = effortVariants(models)
   /** Split into open/proprietary series, skipping models without both values. */
   const series = (x: (m: Model) => number | null, y: (m: Model) => number | null): Series[] =>
     [true, false].map((open) => ({

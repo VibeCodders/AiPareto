@@ -2,17 +2,31 @@
 import { blendedCostOf } from './pareto'
 import type { Model } from './types'
 
-/** One entry per model: effort variants are collapsed onto the highest-scoring one. */
-export function bestVariants(models: Model[]): Model[] {
-  const best = new Map<string, Model>()
+// OpenRouter rows are named "Vendor: Model", Artificial Analysis ones just "Model";
+// "(batch)", "(free)"… are ways of serving a model, not versions of it.
+const variantName = (m: Model) => m.aaName.replace(/^[^:]+:\s*/, '').replace(/\s*\((batch|tee|free|fast)\)\s*$/i, '').toLowerCase()
+
+/** The model behind a variant, whatever its effort level. */
+export const modelName = (m: Model) => variantName(m).replace(/\s*\([^()]*\)\s*$/, '')
+
+/**
+ * One entry per effort variant of each model: the same variant named by two
+ * sources counts once, and an unmeasured entry is left out when the model has
+ * measured ones.
+ */
+export function effortVariants(models: Model[]): Model[] {
+  const variants = new Map<string, Model>()
   for (const m of models) {
-    // OpenRouter rows are named "Vendor: Model", Artificial Analysis ones just "Model".
-    const key = m.aaName.replace(/\s*\([^()]*\)\s*$/, '').replace(/^[^:]+:\s*/, '').toLowerCase()
-    const prev = best.get(key)
-    if (!prev || (m.intelligenceIndex ?? -1) > (prev.intelligenceIndex ?? -1)) best.set(key, m)
+    const prev = variants.get(variantName(m))
+    if (!prev || (m.intelligenceIndex ?? -1) > (prev.intelligenceIndex ?? -1)) variants.set(variantName(m), m)
   }
-  return [...best.values()]
+  const list = [...variants.values()]
+  const measured = new Set(list.filter((m) => m.intelligenceIndex != null).map(modelName))
+  return list.filter((m) => m.intelligenceIndex != null || !measured.has(modelName(m)))
 }
+
+/** How many distinct models a list of variants holds. */
+export const modelCount = (models: Model[]) => new Set(models.map(modelName)).size
 
 export const QUANT_BYTES = { q4: 0.5, q8: 1, fp16: 2 } as const
 export type Quant = keyof typeof QUANT_BYTES
@@ -26,7 +40,7 @@ export type LocalModel = Model & { parameters: number; intelligenceIndex: number
 
 /** Open-weights models with both size and score; `maxVramGb` 0 means no limit. */
 export function localModels(models: Model[], quant: Quant, maxVramGb: number): LocalModel[] {
-  return bestVariants(models).filter(
+  return effortVariants(models).filter(
     (m): m is LocalModel =>
       m.openWeights && !!m.parameters && m.intelligenceIndex != null && (maxVramGb <= 0 || vramGb(m.parameters, quant) <= maxVramGb),
   )
@@ -85,7 +99,7 @@ export function familyStats(models: Model[], n = 12): FamilyStat[] {
   for (const [family, list] of groups) {
     const [top] = topBy(list, (m) => m.intelligenceIndex, 1)
     if (!top) continue
-    const prices = list.map((m) => blendedCostOf(m)).filter((p): p is number => p != null && p > 0)
+    const prices = [...new Map(list.map((m) => [modelName(m), m])).values()].map((m) => blendedCostOf(m)).filter((p): p is number => p != null && p > 0)
     out.push({ family, best: top.value, bestModel: top.model, medianPrice: median(prices) })
   }
   return out.sort((a, b) => b.best - a.best).slice(0, n)

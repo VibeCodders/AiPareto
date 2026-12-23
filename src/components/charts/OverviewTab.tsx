@@ -1,4 +1,4 @@
-import { bestVariants, familyStats, scorePerDollar, topBy, type Ranked } from '../../chartData'
+import { effortVariants, familyStats, modelCount, scorePerDollar, topBy, type Ranked } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { formatUsd } from '../../pareto'
 import type { Model } from '../../types'
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export default function OverviewTab({ models, s, onSelect }: Props) {
-  const list = bestVariants(models)
+  const list = effortVariants(models)
   const intel = topBy(list, (m) => m.intelligenceIndex)
   const value = topBy(list, (m) => scorePerDollar(m))
   const speed = topBy(list, (m) => m.outputSpeed)
@@ -23,7 +23,7 @@ export default function OverviewTab({ models, s, onSelect }: Props) {
     rows.map((r) => ({ key: r.model.slug, label: r.model.aaName, value: r.value, text: r.value.toFixed(digits), onClick: () => onSelect(r.model.slug) }))
 
   const tiles = [
-    { label: s.models, value: String(list.length), sub: `${s.openShare}: ${open.length}` },
+    { label: s.models, value: String(modelCount(list)), sub: `${s.openShare}: ${modelCount(open)}` },
     { label: s.bestModel, value: intel[0]?.value.toFixed(1) ?? '—', sub: intel[0]?.model.aaName },
     { label: s.bestOpen, value: bestOpen?.value.toFixed(1) ?? '—', sub: bestOpen?.model.aaName },
     { label: s.bestValue, value: value[0]?.value.toFixed(0) ?? '—', sub: value[0]?.model.aaName },

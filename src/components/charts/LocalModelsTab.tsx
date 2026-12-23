@@ -59,7 +59,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
             x: m.parameters,
             y: m.intelligenceIndex,
             details: [m.family, `${s.needs} (${quant.toUpperCase()}): ${memory(m.parameters)}`],
-            label: frontier.has(m.slug) ? m.aaName.replace(/\s*\(.*\)$/, '').replace(/^[^:]+:\s*/, '') : undefined,
+            label: frontier.has(m.slug) ? m.aaName.replace(/^[^:]+:\s*/, '') : undefined,
           })),
         }]}
       />
