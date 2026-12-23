@@ -1,5 +1,5 @@
 /** Home page tabs, kept in the URL hash so filter query strings stay unchanged. */
-export const TABS = ['overview', 'cost', 'local', 'trends', 'table'] as const
+export const TABS = ['overview', 'families', 'cost', 'local', 'trends', 'table'] as const
 export type Tab = (typeof TABS)[number]
 
 /** Without a hash, shared links that carry filters open the cost chart, as before. */

@@ -22,6 +22,7 @@ import TrendChart from './components/TrendChart'
 import ModelCard from './components/ModelCard'
 import NumberField from './components/NumberField'
 import OverviewTab from './components/charts/OverviewTab'
+import FamiliesTab from './components/charts/FamiliesTab'
 import LocalModelsTab from './components/charts/LocalModelsTab'
 import TrendsTab from './components/charts/TrendsTab'
 import { CHART_STRINGS } from './i18nCharts'
@@ -124,6 +125,7 @@ export default function App() {
   const t = STRINGS[lang]
   const chartStrings = CHART_STRINGS[lang]
   const [tab, setTab] = useState<Tab>(() => initialTab(window.location.hash, window.location.search))
+  const [tabFamily, setTabFamily] = useState('')
   const selectTab = (next: Tab) => {
     setTab(next)
     window.history.replaceState(null, '', `${window.location.search}#${next}`)
@@ -536,6 +538,7 @@ export default function App() {
       </nav>
 
       {tab === 'overview' && <OverviewTab models={BASE_MODELS} s={chartStrings} onSelect={setSelectedId} />}
+      {tab === 'families' && <FamiliesTab models={BASE_MODELS} s={chartStrings} lang={lang} family={tabFamily} onFamily={setTabFamily} onSelect={setSelectedId} />}
       {tab === 'local' && <LocalModelsTab models={BASE_MODELS} s={chartStrings} onSelect={setSelectedId} />}
       {tab === 'trends' && <TrendsTab models={BASE_MODELS} s={chartStrings} lang={lang} onSelect={setSelectedId} />}
 
