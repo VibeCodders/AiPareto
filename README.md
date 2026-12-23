@@ -61,7 +61,7 @@ generati da:
 - **Hugging Face Hub** (`https://huggingface.co/api/models`): conteggio download, tag e
   parametri stimati da file safetensors — per i modelli open-weights, come indicatore di
   popolarità. I modelli vengono abbinati all'ID Hugging Face fornito da OpenRouter.
-- **LMSYS Chatbot Arena** (via `api.wulong.dev`): ELO umani per preferenze conversazionali (text e code).
+- **LMArena** (dataset ufficiale `lmarena-ai/leaderboard-dataset` su Hugging Face): ELO umani per preferenze conversazionali (text e code).
 - **BenchLM.ai** (`https://benchlm.ai/api/data/leaderboard`): punteggi aggregati da benchmark multi-categoria.
 
 Per rigenerare i dati:
@@ -89,8 +89,8 @@ singole fonti; `--skip-perf` per velocizzare gli aggiornamenti incrementali;
 `--force` per ignorare tutte le cache.
 
 **Nota:** il crawl di Artificial Analysis è uno snapshot non ufficiale; la mappa dei modelli
-va aggiornata a mano quando escono modelli nuovi (vedi `scripts/match-models.mts` per trovare
-i candidati OpenRouter). L'auto-match di fallback copre la maggior parte dei casi, ma
+va aggiornata a mano quando escono modelli nuovi (`scripts/check-freshness.mts` segnala le voci
+non più valide). L'auto-match di fallback copre la maggior parte dei casi, ma
 aggiungere voci esplicite alla mappa garantisce corrispondenze più affidabili.
 
 ## Deploy su GitHub Pages

@@ -23,7 +23,7 @@ Incremental refresh wrapper. Runs fetch-data with --refresh enabled by default.
     --no-refresh      Disable incremental refresh (run full fetch).
     --refresh-known   Re-crawl ALL known models, even if cache is fresh.
     --skip-perf       Skip performance extraction (faster).
-    --skip-arena      Skip LMSYS Chatbot Arena data fetching.
+    --skip-arena      Skip LMArena data fetching.
     --skip-benchlm    Skip BenchLM.ai data fetching.
     --skip-litellm    Skip LiteLLM pricing/context enrichment.
     --skip-hf         Skip Hugging Face Hub data fetching.

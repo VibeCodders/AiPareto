@@ -60,11 +60,11 @@ export interface Model {
   hfHellaSwag: number | null
   /** TruthfulQA score (0-shot, 0-100) from Hugging Face. */
   hfTruthfulQA: number | null
-  /** LMSYS Chatbot Arena ELO (text conversation battles). */
+  /** LMArena ELO (text conversation battles). */
   arenaElo: number | null
   /** Number of Arena text battles rated. */
   arenaVotes: number | null
-  /** LMSYS Chatbot Arena ELO (code generation battles). */
+  /** LMArena ELO (code generation battles). */
   arenaCodeElo: number | null
   /** Number of Arena code battles rated. */
   arenaCodeVotes: number | null
