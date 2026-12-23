@@ -462,6 +462,9 @@ export function formatMetric(metric: MetricKey, v: number | null | undefined): s
       return `${formatTokens(v)}/$`
     case 'efficiencyScore':
       return v.toFixed(0)
+    case 'tau2':
+    case 'hle':
+      return v.toFixed(2)
     case 'arenaElo':
     case 'arenaCodeElo':
       return String(Math.round(v))
@@ -482,7 +485,8 @@ export function formatAxisTick(metric: MetricKey, v: number): string {
     case 'contextValue':
       return formatTokens(v)
     default:
-      return String(Math.round(v))
+      // Small scales (HLE, Tau2) need their decimals.
+      return String(Math.abs(v) < 10 ? Number(v.toFixed(2)) : Math.round(v))
   }
 }
 

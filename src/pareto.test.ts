@@ -470,3 +470,11 @@ describe('frontierDeltaOf with negative scores', () => {
     expect(frontierDeltaOf(at('b', 2, -20), [at('a', 1, -10)], false)).toBe(100)
   })
 })
+
+describe('0–1 metrics', () => {
+  it('are not rounded to 0 or 1', () => {
+    expect(formatMetric('hle', 0.45)).toBe('0.45')
+    expect(formatAxisTick('tau2', 0.6)).toBe('0.6')
+    expect(formatAxisTick('intelligenceIndex', 40)).toBe('40')
+  })
+})
