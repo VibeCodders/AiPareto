@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { bestVariants, familyStats, localModels, logAxis, median, scorePerDollar, sizeFrontier, topBy, vramGb } from './chartData'
+import { effortVariants, modelCount, familyStats, localModels, logAxis, median, scorePerDollar, sizeFrontier, topBy, vramGb } from './chartData'
 import type { Model } from './types'
 
 const m = (o: Partial<Model>) => ({ aaName: 'A', family: 'F', openWeights: true, parameters: 8e9, intelligenceIndex: 40, inputPerM: 1, outputPerM: 1, ...o }) as Model
 
 describe('chartData', () => {
-  it('collapses effort variants onto the best one', () => {
-    const out = bestVariants([m({ aaName: 'X (low)', intelligenceIndex: 10 }), m({ aaName: 'X (max)', intelligenceIndex: 20 })])
-    expect(out.map((x) => x.intelligenceIndex)).toEqual([20])
+  it('keeps every effort variant', () => {
+    const out = effortVariants([m({ aaName: 'X (low)', intelligenceIndex: 10 }), m({ aaName: 'X (max)', intelligenceIndex: 20 })])
+    expect(out).toHaveLength(2)
+    expect(modelCount(out)).toBe(1)
+  })
+  it('counts a variant once across sources and serving options', () => {
+    const out = effortVariants([
+      m({ aaName: 'Y (low)', intelligenceIndex: 39 }),
+      m({ aaName: 'Vendor: Y (low)', intelligenceIndex: 38 }),
+      m({ aaName: 'Vendor: Y (batch)', intelligenceIndex: null }),
+    ])
+    expect(out.map((v) => v.intelligenceIndex)).toEqual([39])
   })
   it('filters local models by memory', () => {
     expect(vramGb(8e9, 'q4')).toBeCloseTo(4.8)
@@ -32,16 +41,5 @@ describe('chartData', () => {
   it('fits a log axis to the data, with decade ticks', () => {
     expect(logAxis([0.03, 0, 200])).toEqual({ domain: [0.02, 300], ticks: [0.1, 1, 10, 100] })
     expect(logAxis([])).toBeNull()
-  })
-})
-
-describe('bestVariants with vendor-prefixed names', () => {
-  it('counts one model once', () => {
-    const rows = [
-      { aaName: 'Anthropic: Claude Opus 5', intelligenceIndex: 50 },
-      { aaName: 'Claude Opus 5 (Low)', intelligenceIndex: 39 },
-      { aaName: 'Anthropic: Claude Opus 5 (batch)', intelligenceIndex: null },
-    ]
-    expect(bestVariants(rows as never).map((m) => m.intelligenceIndex)).toEqual([50])
   })
 })
