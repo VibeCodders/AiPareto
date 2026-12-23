@@ -1,3 +1,4 @@
+import NumberField from './NumberField'
 import { useMemo } from 'react'
 import type { CostView, MetricKey, Model, ValueScoreBase } from '../types'
 import type { TopValueSort } from '../urlState'
@@ -65,13 +66,7 @@ export default function TopValuePanel({ items, metric, costView, taskInput, task
         <div className="compare-actions">
           <label className="task-inputs">
             {t.topValueBudget} ({unit})
-            <input
-              type="number"
-              min={0}
-              step={5}
-              value={budget}
-              onChange={(e) => onBudgetChange(Math.max(0, Number(e.target.value)))}
-            />
+            <NumberField min={0} step={5} value={budget} onChange={onBudgetChange} />
           </label>
           <button className="btn" disabled={rows.length === 0} onClick={() => onCompare(rows.map((r) => r.model.slug))}>
             ＋ {t.topValueCompare}
