@@ -4,7 +4,8 @@ import metaData from './data/meta.json'
 import subscriptionsData from './data/subscriptions.json'
 import type { CostView, EfficiencyWeights, MetricKey, Model, Point, SubscriptionPlan, ValueScoreBase } from './types'
 import { blendedCostOf, computeFrontier, computeMetric, costUnitLabel, dominates, formatAxisTick, formatMetric, formatTokens, costOf, frontierDeltaOf, frontierUpgradeOf, priceRatiosOf, type FrontierUpgrade } from './pareto'
-import { isLowerBetter } from './urlState'
+import { defaultMinScore, isLowerBetter } from './urlState'
+import { passesThreshold, thresholdStep } from './threshold'
 import { STRINGS, type Lang } from './i18n'
 import { DEFAULT_BUDGET, DEFAULT_TABLE_SORT, DEFAULT_TOP_VALUE_SORT, parseUrl, toSearch, type TopValueSort, type UrlState } from './urlState'
 import { deletePreset, getPreset, listPresets, savePreset, type Preset } from './presets'
@@ -258,13 +259,8 @@ export default function App() {
   }
 
   const selectMetric = (key: MetricKey) => {
-    if (key === 'valueScore') {
-      setMinScore(0)
-    } else if (isLowerBetter(key)) {
-      setMinScore((prev) => (prev === 0 ? METRIC_MAX[key] : Math.min(prev, METRIC_MAX[key])))
-    } else {
-      setMinScore((prev) => (prev >= METRIC_MAX[key] ? 0 : Math.min(prev, METRIC_MAX[key])))
-    }
+    // A threshold has no meaning on another metric's scale: start again from "show everything".
+    if (key !== metric) setMinScore(defaultMinScore(key, METRIC_MAX[key]))
     setMetric(key)
   }
 
@@ -395,9 +391,7 @@ export default function App() {
       if (openWeightsOnly && !m.openWeights) return false
       const score = computeMetric(m, metric, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts)
       if (score == null) return false
-      // For lower-is-better metrics the slider caps the maximum shown value.
-      // 0 means "no minimum": some metrics (Omniscience) are negative.
-      if (lower ? score > minScore : minScore > 0 && score < minScore) return false
+      if (!passesThreshold(score, minScore, lower)) return false
       if (maxEffortOnly && m.effort != null && m.effort !== 'max') return false
       if (!includeEfforts && m.effort != null) return false
       if (q && !`${m.aaName} ${m.name} ${m.id}`.toLowerCase().includes(q)) return false
@@ -497,7 +491,7 @@ export default function App() {
     if (minContext > 0) parts.push(`minContext=${minContext}`)
     if (releasedFrom) parts.push(`releasedFrom=${releasedFrom}`)
     if (query.trim()) parts.push(`query=${query.trim()}`)
-    if (minScore > 0) parts.push(`minScore=${minScore}`)
+    if (minScore !== defaultMinScore(metric, METRIC_MAX[metric])) parts.push(`minScore=${minScore}`)
     if (maxEffortOnly) parts.push('maxEffortOnly')
     if (!includeEfforts) parts.push('noEfforts')
     return parts.join('; ')
@@ -650,7 +644,7 @@ export default function App() {
           </label>
           <label className="range">
             {isLowerBetter(metric) ? t.maxLatency : t.minScore}: <b>{minScore}</b>
-            <input type="range" min={0} max={Math.max(METRIC_MAX[metric], 1)} step={1} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} />
+            <input type="range" min={0} max={Math.max(METRIC_MAX[metric], 1)} step={thresholdStep(METRIC_MAX[metric])} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} />
           </label>
           <input className="search" type="search" placeholder={t.search} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
@@ -879,17 +873,17 @@ export default function App() {
         />
       )}
 
-      {(tab === 'cost' || tab === 'table') && <ComparePanel models={ALL_ITEMS} compareIds={compareIds} costView={costView} taskInput={taskInput} taskOutput={taskOutput} valueScoreBase={valueScoreBase} efficiencyOpts={efficiencyOpts} t={t} onRemove={toggleCompare} onClear={() => setCompareIds([])} onExport={() => exportModelsCsv(ALL_ITEMS.filter((m: Model) => compareIds.includes(m.slug)), costView, taskInput, taskOutput, t, buildFilterSummary(), '-compare')} />}
+      {(tab === 'cost' || tab === 'table') && <ComparePanel models={ALL_ITEMS} compareIds={compareIds} costView={costView} taskInput={taskInput} taskOutput={taskOutput} valueScoreBase={valueScoreBase} efficiencyOpts={efficiencyOpts} t={t} onRemove={toggleCompare} onClear={() => setCompareIds([])} onExport={() => exportModelsCsv(ALL_ITEMS.filter((m: Model) => compareIds.includes(m.slug)), costView, taskInput, taskOutput, t, buildFilterSummary(), '-compare', efficiencyOpts)} />}
 
 
       {tab === 'table' && (
       <section className="table-section">
         <div className="table-head">
           <h2>{t.table}</h2>
-          <button className="csv-btn" style={{ marginRight: 8 }} onClick={() => exportModelsCsv(frontier.map((p) => p.model), costView, taskInput, taskOutput, t, buildFilterSummary(), '-frontier')} title={t.exportFrontierCsv}>
+          <button className="csv-btn" style={{ marginRight: 8 }} onClick={() => exportModelsCsv(frontier.map((p) => p.model), costView, taskInput, taskOutput, t, buildFilterSummary(), '-frontier', efficiencyOpts)} title={t.exportFrontierCsv}>
             ⬇ {t.exportFrontierCsv}
           </button>
-          <button className="csv-btn" onClick={() => exportModelsCsv(visibleModels, costView, taskInput, taskOutput, t, buildFilterSummary())}>
+          <button className="csv-btn" onClick={() => exportModelsCsv(visibleModels, costView, taskInput, taskOutput, t, buildFilterSummary(), '', efficiencyOpts)}>
             ⬇ {t.exportCsv}
           </button>
         </div>

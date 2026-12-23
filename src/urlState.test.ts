@@ -198,3 +198,15 @@ describe('topValueSort serialization', () => {
     expect(toSearch(parseUrl('', FAMILIES, METRIC_MAX), FAMILIES, METRIC_MAX)).not.toContain('tsort')
   })
 })
+describe('shared links', () => {
+  it('keeps a decimal threshold', () => {
+    expect(parseUrl('?metric=hle&min=0.45', FAMILIES, { ...METRIC_MAX, hle: 1 }).minScore).toBe(0.45)
+  })
+  it('does not clamp valueScore, whose scale depends on the cost view', () => {
+    expect(parseUrl('?metric=valueScore&min=900', FAMILIES, { ...METRIC_MAX, valueScore: 100 }).minScore).toBe(900)
+  })
+  it('keeps an empty family selection', () => {
+    const none = { ...parseUrl('', FAMILIES, METRIC_MAX), families: [] }
+    expect(parseUrl(`?${toSearch(none, FAMILIES, METRIC_MAX)}`, FAMILIES, METRIC_MAX).families).toEqual([])
+  })
+})
