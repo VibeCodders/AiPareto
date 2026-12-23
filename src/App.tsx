@@ -396,7 +396,8 @@ export default function App() {
       const score = computeMetric(m, metric, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts)
       if (score == null) return false
       // For lower-is-better metrics the slider caps the maximum shown value.
-      if (lower ? score > minScore : score < minScore) return false
+      // 0 means "no minimum": some metrics (Omniscience) are negative.
+      if (lower ? score > minScore : minScore > 0 && score < minScore) return false
       if (maxEffortOnly && m.effort != null && m.effort !== 'max') return false
       if (!includeEfforts && m.effort != null) return false
       if (q && !`${m.aaName} ${m.name} ${m.id}`.toLowerCase().includes(q)) return false

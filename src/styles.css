@@ -909,3 +909,9 @@ section.chart-card { margin-bottom: 12px; }
 @media (max-width: 560px) { .chart-grid, .chart-grid.wide { grid-template-columns: 1fr; } }
 .family-details summary { cursor: pointer; }
 .family-details[open] summary { margin-bottom: 8px; }
+
+/* Phones: let filter groups wrap instead of overflowing the card. */
+@media (max-width: 560px) {
+  .control-row, .control-group { flex-wrap: wrap; }
+  .usage-select { max-width: 100%; }
+}

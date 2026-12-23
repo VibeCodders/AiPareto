@@ -3,6 +3,7 @@ import { Area, CartesianGrid, Cell, ComposedChart, Line, ResponsiveContainer, Sc
 import type { Model, Point } from '../types'
 import { formatTokens, formatUsd, niceCeil } from '../pareto'
 import { shortNameOf } from '../modelMeta'
+import { spacedLabels } from '../chartLabels'
 import type { T } from '../i18n'
 
 export const FRONTIER_COLOR = '#f59e0b'
@@ -116,8 +117,8 @@ interface ShapeProps {
 
 // late-bound so the shape function can read fresh chart state without re-creating the series
 const onSelectRef: { current?: (id: string) => void } = {}
-const chartStateRef: { current: { sizeBy: SizeBy; showLabels: boolean; highlighted: Set<string>; estimated: Set<string>; width: number } } = {
-  current: { sizeBy: 'none', showLabels: false, highlighted: new Set(), estimated: new Set(), width: 0 },
+const chartStateRef: { current: { sizeBy: SizeBy; showLabels: boolean; highlighted: Set<string>; estimated: Set<string>; labelled: Set<string> } } = {
+  current: { sizeBy: 'none', showLabels: false, highlighted: new Set(), estimated: new Set(), labelled: new Set() },
 }
 
 /** Radius of a point for a raw sizing value, mapped log-linearly across the domain. */
@@ -226,20 +227,19 @@ function ScatterShape(props: ShapeProps) {
     />
   )
 
-  // Short name next to frontier points (alternating above/below to reduce overlap).
+  // Short name up and left of each frontier point: the step line leaves that area empty.
   let nameLabel: React.ReactNode = null
-  if (model && props.payload?.isFrontier && st.showLabels) {
-    const nearRight = st.width > 0 && cx > st.width - 110
-    const above = (props.index ?? 0) % 2 === 0
+  if (model && st.showLabels && st.labelled.has(model.slug)) {
     const name = shortNameOf(model)
+    const fitsLeft = cx - r - 4 - name.length * 5.5 > 50
     nameLabel = (
       <text
-        x={nearRight ? cx - r - 7 : cx + r + 7}
-        y={above ? cy - 7 : cy + 15}
+        x={fitsLeft ? cx - r - 4 : cx + r + 6}
+        y={fitsLeft ? cy - 5 : cy + 14}
         fontSize={10}
-        fill="var(--text-muted)"
-        textAnchor={nearRight ? 'end' : 'start'}
-        style={{ pointerEvents: 'none', userSelect: 'none' }}
+        fill="var(--text)"
+        textAnchor={fitsLeft ? 'end' : 'start'}
+        style={{ pointerEvents: 'none', userSelect: 'none', paintOrder: 'stroke', stroke: 'var(--card)', strokeWidth: 3 }}
       >
         {name}
       </text>
@@ -285,16 +285,16 @@ function sizeLegendItems(sizeBy: SizeBy): { value: number; label: string }[] {
 const onSvgReadyRef: { current?: (svg: SVGSVGElement | null) => void } = {}
 
 export default function ParetoChart({ points, frontier, frontierSlugs, logScale, colorFor, metricName, xName, xUnit, xIsMetric, formatScore, formatTick, t, onSelect, sizeBy, showLabels, highlightedSlugs, estimatedSlugs, estimatesActive, onSvgReady }: Props) {
-  const [wrapWidth, setWrapWidth] = useState(0)
   const wrapRef = useRef<HTMLDivElement>(null)
   onSelectRef.current = onSelect
   onSvgReadyRef.current = onSvgReady
-  chartStateRef.current = { sizeBy, showLabels, highlighted: highlightedSlugs, estimated: estimatedSlugs, width: wrapWidth }
+  chartStateRef.current = { sizeBy, showLabels, highlighted: highlightedSlugs, estimated: estimatedSlugs, labelled: chartStateRef.current.labelled }
 
   // ---- Zoom & pan -------------------------------------------------------------
   // null domains mean "full view"; once zoomed they hold the visible data-space range.
   const [zoom, setZoom] = useState<{ x: [number, number] | null; y: [number, number] | null }>({ x: null, y: null })
   const [dragging, setDragging] = useState(false)
+  const pannedRef = useRef(false)
   const dragRef = useRef<{ clientX: number; clientY: number; x0: [number, number]; y0: [number, number] } | null>(null)
 
   const xFull = useMemo<[number, number]>(() => {
@@ -311,7 +311,8 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
 
   const yFull = useMemo<[number, number]>(() => {
     const max = points.reduce((m, p) => Math.max(m, p.score), 0)
-    return [0, niceCeil(max)]
+    const min = points.reduce((m, p) => Math.min(m, p.score), 0)
+    return [min < 0 ? -niceCeil(-min) : 0, niceCeil(max)]
   }, [points])
 
   const resetZoom = () => setZoom({ x: null, y: null })
@@ -386,6 +387,7 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
     if (e.button !== 0) return
     dragRef.current = { clientX: e.clientX, clientY: e.clientY, x0: zoom.x ?? xFull, y0: zoom.y ?? yFull }
     setDragging(true)
+    pannedRef.current = false
     e.preventDefault()
   }
 
@@ -396,6 +398,7 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
     if (!rect) return
     const dxPx = e.clientX - d.clientX
     const dyPx = e.clientY - d.clientY
+    if (Math.abs(dxPx) + Math.abs(dyPx) > 4) pannedRef.current = true
     let nx: [number, number]
     if (!xIsMetric && logScale) {
       const [lo, hi] = d.x0
@@ -416,17 +419,6 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
   }
   // ----------------------------------------------------------------------------
 
-  // Track the wrapper's pixel width so labels near the right edge can flip to anchor-end.
-  useEffect(() => {
-    const wrap = wrapRef.current
-    if (!wrap) return
-    const update = () => setWrapWidth(wrap.clientWidth)
-    update()
-    const ro = new ResizeObserver(update)
-    ro.observe(wrap)
-    return () => ro.disconnect()
-  }, [])
-
   // Keep the host app's SVG reference fresh (recharts renders its <svg> asynchronously on
   // mount/resize and swaps the node), so the PNG export always serializes the current chart.
   useEffect(() => {
@@ -441,6 +433,12 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
     mo.observe(wrap, { childList: true, subtree: true })
     return () => mo.disconnect()
   }, [])
+
+  // Names need about 14px of height on a 540px plot: skip the ones that would stack.
+  chartStateRef.current.labelled = spacedLabels(
+    frontier.map((p) => ({ key: p.model.slug, score: p.score })),
+    (yFull[1] - yFull[0]) * 0.028,
+  )
 
   const data = useMemo(
     () =>
@@ -462,6 +460,9 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
       onMouseUp={endDrag}
       onMouseLeave={endDrag}
       onDoubleClick={resetZoom}
+      onClickCapture={(e) => {
+        if (pannedRef.current) e.stopPropagation()
+      }}
     >
       {zoomed && (
         <button className="zoom-reset" onClick={resetZoom} title={t.resetZoom}>
@@ -497,6 +498,7 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
             dataKey="score"
             type="number"
             domain={zoom.y ?? yFull}
+            allowDataOverflow
             tickFormatter={(v: number) => formatTick(v)}
             stroke="var(--axis)"
             tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
@@ -508,7 +510,7 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
             isAnimationActive={false}
           />
           {/* Soft fill under the frontier so the "best region" reads at a glance. */}
-          <Area data={frontierSorted} dataKey="score" type="stepAfter" stroke="none" fill={FRONTIER_COLOR} fillOpacity={0.07} isAnimationActive={false} />
+          <Area data={frontierSorted} dataKey="score" type="stepAfter" baseValue={yFull[0]} stroke="none" fill={FRONTIER_COLOR} fillOpacity={0.07} isAnimationActive={false} />
           {/* Its own `data` so the frontier step-line only ever traces the frontier points,
               even though the chart's shared data (above) is now the full point set. */}
           <Line data={frontierSorted} dataKey="score" type="stepAfter" stroke={FRONTIER_COLOR} strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />

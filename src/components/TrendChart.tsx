@@ -18,7 +18,7 @@ interface Props {
 }
 
 interface TrendPoint {
-  released: string
+  released: number
   best: number
   name: string
 }
@@ -50,12 +50,13 @@ export default function TrendChart({ models, metric, metricName, costView, taskI
         best = d.score
         bestName = d.name
       }
-      points.push({ released: d.released, best, name: bestName })
+      points.push({ released: Date.parse(d.released), best, name: bestName })
     }
     return points
   }, [models, metric, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts, lower])
 
   if (data.length === 0) return null
+  const day = (v: number) => new Date(v).toISOString().slice(0, 10)
 
   return (
     <div className="trend-wrap">
@@ -66,10 +67,11 @@ export default function TrendChart({ models, metric, metricName, costView, taskI
       <ResponsiveContainer width="100%" height={220}>
         <LineChart data={data} margin={{ top: 8, right: 18, bottom: 8, left: 4 }}>
           <CartesianGrid stroke="var(--grid)" strokeDasharray="3 3" />
-          <XAxis dataKey="released" stroke="var(--axis)" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} minTickGap={40} />
+          <XAxis dataKey="released" type="number" domain={['dataMin', 'dataMax']} tickFormatter={day} stroke="var(--axis)" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} minTickGap={40} />
           <YAxis stroke="var(--axis)" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} tickFormatter={(v: number) => formatAxisTick(metric, v)} />
           <Tooltip
             contentStyle={{ background: 'var(--card)', border: '1px solid var(--grid)', borderRadius: 8, fontSize: 12 }}
+            labelFormatter={(v) => day(Number(v))}
             formatter={(value, _name, item) => {
               const payload = (item as { payload?: TrendPoint })?.payload
               return [typeof value === 'number' ? formatMetric(metric, value) : String(value ?? ''), payload?.name ?? metricName]
