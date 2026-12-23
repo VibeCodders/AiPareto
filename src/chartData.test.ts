@@ -10,6 +10,14 @@ describe('chartData', () => {
     expect(out).toHaveLength(2)
     expect(modelCount(out)).toBe(1)
   })
+  it('prefers the priced, plain entry of a variant', () => {
+    const out = effortVariants([
+      m({ aaName: 'Z (batch)', inputPerM: 0.5 }),
+      m({ aaName: 'Vendor: Z', inputPerM: 1 }),
+      m({ aaName: 'Z', inputPerM: null }),
+    ])
+    expect(out.map((v) => v.aaName)).toEqual(['Vendor: Z'])
+  })
   it('counts a variant once across sources and serving options', () => {
     const out = effortVariants([
       m({ aaName: 'Y (low)', intelligenceIndex: 39 }),
