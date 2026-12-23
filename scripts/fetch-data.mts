@@ -44,6 +44,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { extractFlightChunks, extractModelObjects, type AAModelData } from './aa-utils.mts'
 import { dropNegativePrices, usd } from './price-rules.mts'
+import { unifyFamilies } from './families.mts'
 import { applyPerf, mergeVariants, parseLeaderboard, toModelMeta, type AALeaderboardModel } from './aa-models.mts'
 import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildArenaLookup, buildBenchLMLookup, matchArenaModel, matchBenchLMModel } from './arena-utils.mts'
 import { buildHfModelInfoLookup, fetchHfModelInfos, matchHfModel } from './hf-utils.mts'
@@ -1096,6 +1097,7 @@ export async function run(flags: Flags): Promise<void> {
   const finalRows = mergeWithPrevious(rows, previous)
   verifyPreservation(finalRows, previous)
   dropNegativePrices(finalRows)
+  unifyFamilies(finalRows)
   finalRows.sort(compareModels)
   verifyNoDuplicates(finalRows)
 
