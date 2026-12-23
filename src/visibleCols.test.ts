@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_COLS, pickVisibleCols } from './components/ModelTable'
+import { DEFAULT_COLS, pickVisibleCols } from './tableCols'
 
 const VALID = ['subscription', 'outputSpeed', 'arenaElo', 'hfDownloads']
 
