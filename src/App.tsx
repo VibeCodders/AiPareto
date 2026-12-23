@@ -3,83 +3,34 @@ import modelsData from './data/models.json'
 import metaData from './data/meta.json'
 import subscriptionsData from './data/subscriptions.json'
 import type { CostView, EfficiencyWeights, MetricKey, Model, Point, SubscriptionPlan, ValueScoreBase } from './types'
-import { blendedCostOf, computeFrontier, computeMetric, costUnitLabel, dominates, formatAxisTick, formatCostChangePct, formatDelta, formatMetric, formatParams, formatStepUpGain, formatTokens, formatUsd, costOf, frontierDeltaOf, frontierUpgradeOf, priceRatiosOf, type EfficiencyOpts, type FrontierUpgrade } from './pareto'
+import { blendedCostOf, computeFrontier, computeMetric, costUnitLabel, dominates, formatAxisTick, formatMetric, formatTokens, costOf, frontierDeltaOf, frontierUpgradeOf, priceRatiosOf, type FrontierUpgrade } from './pareto'
 import { isLowerBetter } from './urlState'
-import { STRINGS, type Lang, type T } from './i18n'
+import { STRINGS, type Lang } from './i18n'
 import { DEFAULT_BUDGET, DEFAULT_TABLE_SORT, DEFAULT_TOP_VALUE_SORT, parseUrl, toSearch, type TopValueSort, type UrlState } from './urlState'
 import { deletePreset, getPreset, listPresets, savePreset, type Preset } from './presets'
 import { exportModelsCsv } from './csv'
 import { downloadChartPng } from './chartExport'
 import { useTransientFlag } from './useTransientFlag'
-import { estimateModels, estimatedFieldCount, isCostEstimated, isEstimated, isFieldEstimated, type EstimatedModel } from './estimation'
-import { BENCHMARK_VALUE_ROWS, bestSlugsFor, winCount } from './compare'
+import { estimateModels, isCostEstimated, isEstimated, type EstimatedModel } from './estimation'
 import { colorFor } from './modelMeta'
 import ParetoChart, { type SizeBy } from './components/ParetoChart'
 import ModelTable from './components/ModelTable'
 import ComparePanel from './components/ComparePanel'
 import TopValuePanel from './components/TopValuePanel'
 import TrendChart from './components/TrendChart'
-import StatCell from './components/StatCell'
+import ModelCard from './components/ModelCard'
+import OverviewTab from './components/charts/OverviewTab'
+import LocalModelsTab from './components/charts/LocalModelsTab'
+import TrendsTab from './components/charts/TrendsTab'
+import { CHART_STRINGS } from './i18nCharts'
+import { TABS, initialTab, type Tab } from './tabs'
+import { AXIS_METRICS, COST_VIEWS, METRICS, VALUE_SCORE_BASES, costViewLabelOf, metricLabelOf, xNameLabelOf } from './metricDefs'
 
 const BASE_MODELS = modelsData as unknown as Model[]
 const SUBSCRIPTIONS = subscriptionsData as SubscriptionPlan[]
 const META = metaData as { fetchedAt: string }
 
 const ALL_FAMILIES = [...new Set([...BASE_MODELS.map((m) => m.family), ...SUBSCRIPTIONS.map((s) => s.provider)])].sort()
-
-type MetricLabelKey =
-  | 'intel'
-  | 'coding'
-  | 'agentic'
-  | 'tau2'
-  | 'hle'
-  | 'omniscience'
-  | 'outputSpeed'
-  | 'latency'
-  | 'context'
-  | 'valueScore'
-  | 'speedAdjustedScore'
-  | 'contextValue'
-  | 'efficiencyScore'
-  | 'arenaElo'
-  | 'benchlmScore'
-
-// Community/HF benchmarks offered when picking an X-axis metric. Kept out of METRICS so
-// the Y-axis badge row stays focused on the main scores (they're still selectable via URL).
-const COMMON_METRICS: Array<{ key: MetricKey; labelKey: keyof T }> = [
-  { key: 'hfMMLU', labelKey: 'hfMMLU' },
-  { key: 'hfGSM8K', labelKey: 'hfGSM8K' },
-  { key: 'hfHumanEval', labelKey: 'hfHumanEval' },
-  { key: 'hfARC', labelKey: 'hfARC' },
-  { key: 'hfWinogrande', labelKey: 'hfWinogrande' },
-  { key: 'hfHellaSwag', labelKey: 'hfHellaSwag' },
-  { key: 'hfTruthfulQA', labelKey: 'hfTruthfulQA' },
-  { key: 'arenaCodeElo', labelKey: 'arenaCodeElo' },
-]
-
-const METRICS: Array<{ key: MetricKey; labelKey: MetricLabelKey; higherIsBetter: boolean }> = [
-  { key: 'intelligenceIndex', labelKey: 'intel', higherIsBetter: true },
-  { key: 'codingIndex', labelKey: 'coding', higherIsBetter: true },
-  { key: 'agenticIndex', labelKey: 'agentic', higherIsBetter: true },
-  { key: 'tau2', labelKey: 'tau2', higherIsBetter: true },
-  { key: 'hle', labelKey: 'hle', higherIsBetter: true },
-  { key: 'omniscience', labelKey: 'omniscience', higherIsBetter: true },
-  { key: 'outputSpeed', labelKey: 'outputSpeed', higherIsBetter: true },
-  { key: 'latencySeconds', labelKey: 'latency', higherIsBetter: false },
-  { key: 'contextTokens', labelKey: 'context', higherIsBetter: true },
-  { key: 'valueScore', labelKey: 'valueScore', higherIsBetter: true },
-  { key: 'speedAdjustedScore', labelKey: 'speedAdjustedScore', higherIsBetter: true },
-  { key: 'contextValue', labelKey: 'contextValue', higherIsBetter: true },
-  { key: 'efficiencyScore', labelKey: 'efficiencyScore', higherIsBetter: true },
-  { key: 'arenaElo', labelKey: 'arenaElo', higherIsBetter: true },
-  { key: 'benchlmScore', labelKey: 'benchlmScore', higherIsBetter: true },
-]
-
-const VALUE_SCORE_BASES: Array<{ key: ValueScoreBase; labelKey: 'intel' | 'coding' | 'agentic' }> = [
-  { key: 'intelligenceIndex', labelKey: 'intel' },
-  { key: 'codingIndex', labelKey: 'coding' },
-  { key: 'agenticIndex', labelKey: 'agentic' },
-]
 
 function computeMetricMax(models: Model[], costView: CostView, taskInput: number, taskOutput: number, valueScoreBase: ValueScoreBase = 'intelligenceIndex'): Record<MetricKey, number> {
   const base = Object.fromEntries(
@@ -103,35 +54,6 @@ const LS_THEME = 'ai-pareto-theme'
 const urlParams = new URLSearchParams(window.location.search)
 const urlHasLang = urlParams.get('lang') != null
 const urlHasTheme = urlParams.get('theme') != null
-
-// Every metric we can place on an axis (Y badges + X-axis community benchmarks).
-const AXIS_METRICS: Array<{ key: MetricKey; labelKey: keyof T }> = [...METRICS, ...COMMON_METRICS]
-
-function metricLabelOf(t: T, key: MetricKey): string {
-  // Resolves any MetricKey to its label without assuming it lives in METRICS — a URL could
-  // select a community benchmark not shown as a Y-axis badge, which used to throw on a
-  // missing entry (null-asserted lookup).
-  const found = AXIS_METRICS.find((m) => m.key === key)
-  return found ? t[found.labelKey] : key
-}
-
-function costViewLabelOf(t: T, key: CostView): string {
-  return t[COST_VIEWS.find((v) => v.key === key)!.labelKey]
-}
-
-function xNameLabelOf(t: T, xMetric: MetricKey | null, costView: CostView, taskInput: number, taskOutput: number, kTokens: (n: number) => string): string {
-  if (xMetric != null) return metricLabelOf(t, xMetric)
-  if (costView === 'task') return `${t.costViewTask} (${kTokens(taskInput)} → ${kTokens(taskOutput)})`
-  return costViewLabelOf(t, costView)
-}
-
-const COST_VIEWS: Array<{ key: CostView; labelKey: 'costViewInput' | 'costViewBlended' | 'costViewCache' | 'costViewOutput' | 'costViewTask' }> = [
-  { key: 'input', labelKey: 'costViewInput' },
-  { key: 'blended', labelKey: 'costViewBlended' },
-  { key: 'cache', labelKey: 'costViewCache' },
-  { key: 'output', labelKey: 'costViewOutput' },
-  { key: 'task', labelKey: 'costViewTask' },
-]
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (urlHasLang ? INITIAL.lang : (localStorage.getItem(LS_LANG) === 'en' ? 'en' : 'it')))
@@ -192,6 +114,12 @@ export default function App() {
   const [pngSaved, triggerPngSaved] = useTransientFlag()
 
   const t = STRINGS[lang]
+  const chartStrings = CHART_STRINGS[lang]
+  const [tab, setTab] = useState<Tab>(() => initialTab(window.location.hash, window.location.search))
+  const selectTab = (next: Tab) => {
+    setTab(next)
+    window.history.replaceState(null, '', `${window.location.search}#${next}`)
+  }
 
   // Fills missing benchmark/spec values (flagged as estimates) when the user opts in.
   const DISPLAY_BASE: Model[] = useMemo(() => (estimateMissing ? estimateModels(BASE_MODELS) : BASE_MODELS), [estimateMissing])
@@ -594,6 +522,19 @@ export default function App() {
       </header>
 
 
+      <nav className="tabs" aria-label={t.title}>
+        {TABS.map((key) => (
+          <button key={key} type="button" className={tab === key ? 'on' : ''} aria-current={tab === key ? 'page' : undefined} onClick={() => selectTab(key)}>
+            {chartStrings.tabs[key]}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'overview' && <OverviewTab models={BASE_MODELS} s={chartStrings} onSelect={setSelectedId} />}
+      {tab === 'local' && <LocalModelsTab models={BASE_MODELS} s={chartStrings} onSelect={setSelectedId} />}
+      {tab === 'trends' && <TrendsTab models={BASE_MODELS} s={chartStrings} lang={lang} onSelect={setSelectedId} />}
+
+      {(tab === 'cost' || tab === 'table') && (
       <section className="controls">
         <div className="control-row">
           <div className="control-group">
@@ -788,8 +729,10 @@ export default function App() {
         </div>
 
 
-        <div className="control-row wrap family-row">
-          <span className="control-label">{t.family}</span>
+        {/* Collapsed by default: with ~140 families the chips would push the chart off screen. */}
+        <details className="family-details">
+          <summary className="control-label">{t.family} ({families.size}/{ALL_FAMILIES.length})</summary>
+          <div className="control-row wrap family-row">
           {ALL_FAMILIES.map((f) => (
             <button key={f} className={`chip ${families.has(f) ? 'on' : ''}`} style={families.has(f) ? { borderColor: colorFor(f) } : undefined} onClick={() => toggleFamily(f)}>
               <span className="chip-dot" style={{ background: colorFor(f) }} />
@@ -798,7 +741,8 @@ export default function App() {
           ))}
           <button className="chip subtle" onClick={() => setFamilies(new Set(ALL_FAMILIES))}>{t.all}</button>
           <button className="chip subtle" onClick={() => setFamilies(new Set())}>{t.none}</button>
-        </div>
+          </div>
+        </details>
 
         <div className="control-row wrap preset-row">
           <span className="control-label">{t.presets}</span>
@@ -845,7 +789,10 @@ export default function App() {
           )}
         </div>
       </section>
+      )}
 
+      {tab === 'cost' && (
+      <>
       <section className="chart-section">
         {displayedPoints.length === 0 ? (
           <div className="empty-state">{t.noResults}</div>
@@ -910,6 +857,8 @@ export default function App() {
         onSortChange={setTopValueSort}
         onCompare={(ids) => setCompareIds((prev) => [...new Set([...prev, ...ids])])}
       />
+      </>
+      )}
 
       {selected && (
         <ModelCard
@@ -931,9 +880,10 @@ export default function App() {
         />
       )}
 
-      <ComparePanel models={ALL_ITEMS} compareIds={compareIds} costView={costView} taskInput={taskInput} taskOutput={taskOutput} valueScoreBase={valueScoreBase} efficiencyOpts={efficiencyOpts} t={t} onRemove={toggleCompare} onClear={() => setCompareIds([])} onExport={() => exportModelsCsv(ALL_ITEMS.filter((m: Model) => compareIds.includes(m.slug)), costView, taskInput, taskOutput, t, buildFilterSummary(), '-compare')} />
+      {(tab === 'cost' || tab === 'table') && <ComparePanel models={ALL_ITEMS} compareIds={compareIds} costView={costView} taskInput={taskInput} taskOutput={taskOutput} valueScoreBase={valueScoreBase} efficiencyOpts={efficiencyOpts} t={t} onRemove={toggleCompare} onClear={() => setCompareIds([])} onExport={() => exportModelsCsv(ALL_ITEMS.filter((m: Model) => compareIds.includes(m.slug)), costView, taskInput, taskOutput, t, buildFilterSummary(), '-compare')} />}
 
 
+      {tab === 'table' && (
       <section className="table-section">
         <div className="table-head">
           <h2>{t.table}</h2>
@@ -974,169 +924,11 @@ export default function App() {
           />
         )}
       </section>
+      )}
 
       <footer className="footer muted">
         {t.fetchedAt}: {new Date(META.fetchedAt).toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB')} · © Artificial Analysis (Intelligence Index) · OpenRouter (pricing)
       </footer>
     </div>
-  )
-}
-
-function ModelCard({
-  model,
-  metric,
-  frontier,
-  frontierDelta,
-  frontierUpgrade,
-  dominatedCount,
-  costView,
-  taskInput,
-  taskOutput,
-  valueScoreBase,
-  efficiencyOpts,
-  t,
-  inCompare,
-  onToggleCompare,
-  comparedModels,
-}: {
-  model: Model
-  metric: MetricKey
-  frontier: boolean
-  frontierDelta: number | null
-  frontierUpgrade: FrontierUpgrade | null
-  dominatedCount: number
-  costView: CostView
-  taskInput: number
-  taskOutput: number
-  valueScoreBase: ValueScoreBase
-  efficiencyOpts: EfficiencyOpts
-  t: T
-  inCompare: boolean
-  onToggleCompare: () => void
-  comparedModels: Model[]
-}) {
-  const score = computeMetric(model, metric, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts)
-  const scoreEstimated = isEstimated(model, metric, valueScoreBase)
-  const blended = blendedCostOf(model)
-
-  const estInput = isFieldEstimated(model, 'inputPerM')
-  const estOutput = isFieldEstimated(model, 'outputPerM')
-  const estCache = isFieldEstimated(model, 'cacheReadPerM')
-  const estCacheWrite = isFieldEstimated(model, 'cacheWritePerM')
-  const estBlended = isCostEstimated(model, 'blended')
-  const estSpeed = isFieldEstimated(model, 'outputSpeed')
-  const estLatency = isFieldEstimated(model, 'latencySeconds')
-  const estContext = isFieldEstimated(model, 'contextTokens')
-  const estParameters = isFieldEstimated(model, 'parameters')
-  const estActiveParameters = isFieldEstimated(model, 'activeParameters')
-  const hasAnyEstimate = estimatedFieldCount(model)
-
-  // Subscriptions are synthesized items (id = "sub:…") that don't exist on OpenRouter/AA —
-  // link to the underlying plan's model instead.
-  // Whether this model holds the best value for the current metric among the compared set
-  // (reuses the same best-value-per-row logic as the compare panel).
-  const isBestAmongCompared = useMemo(() => {
-    if (comparedModels.length === 0) return false
-    const value = (m: Model) => computeMetric(m, metric, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts)
-    return bestSlugsFor(comparedModels, !isLowerBetter(metric), value).includes(model.slug)
-  }, [comparedModels, metric, model.slug, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts])
-
-  // How many benchmark/derived rows this model is the best at among the compared set.
-  const comparedWins = useMemo(() => {
-    if (comparedModels.length === 0) return null
-    const derived = (k: MetricKey) => (m: Model) => computeMetric(m, k, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts)
-    const rows: Array<{ higherIsBetter: boolean; value: (m: Model) => number | null }> = [
-      ...BENCHMARK_VALUE_ROWS,
-      { higherIsBetter: true, value: derived('valueScore') },
-      { higherIsBetter: true, value: derived('speedAdjustedScore') },
-      { higherIsBetter: true, value: derived('contextValue') },
-      { higherIsBetter: true, value: derived('efficiencyScore') },
-      // Cost rows too, so the win tag covers the compare panel's full set (cheapest wins).
-      { higherIsBetter: false, value: (m) => m.inputPerM },
-      { higherIsBetter: false, value: (m) => m.outputPerM },
-      { higherIsBetter: false, value: (m) => m.cacheReadPerM },
-      { higherIsBetter: false, value: (m) => blendedCostOf(m) },
-    ]
-    return { wins: winCount(model, comparedModels, rows), total: rows.length }
-  }, [model, comparedModels, costView, taskInput, taskOutput, valueScoreBase, efficiencyOpts])
-
-  const orId = model.isSubscription ? model.subscription?.modelId : model.id
-  const aaSlug = model.isSubscription ? model.subscription?.modelSlug : model.slug
-  return (
-    <section className="model-card">
-      <div className="mc-head">
-        <h2>{model.aaName}</h2>
-        <div className="mc-tags">
-          {frontier && <span className="tag tag-frontier">{t.frontier}</span>}
-          {model.effort && <span className="tag">{model.effort}</span>}
-          {model.isReasoning && <span className="tag">reasoning</span>}
-          {model.openWeights && <span className="tag tag-open">open weights</span>}
-          {isBestAmongCompared && <span className="tag tag-open" title={t.bestInCompareTitle}>★ {t.bestInCompare}: {metricLabelOf(t, metric)}</span>}
-          {comparedWins && <span className="tag" title={t.bestInCompareTitle}>🏅 {comparedWins.wins}/{comparedWins.total} {t.winsAmong}</span>}
-          {hasAnyEstimate > 0 && <span className="tag tag-est" title={t.estimatedHint}>≈ {hasAnyEstimate} {t.estimatedFields}</span>}
-          <button className={`btn compare-toggle ${inCompare ? 'on' : ''}`} onClick={onToggleCompare}>
-            {inCompare ? `✓ ${t.removeFromCompare}` : `+ ${t.addToCompare}`}
-          </button>
-        </div>
-      </div>
-      <div className="mc-grid">
-        <StatCell label={t.family} value={model.family} />
-        <StatCell label={metricLabelOf(t, metric)} estimated={scoreEstimated} title={t.estimated} value={formatMetric(metric, score)} />
-        <div><span className="muted">{t.vsFrontier}</span><b className={frontierDelta != null && frontierDelta > 0.05 ? 'delta-behind' : 'delta-ok'}>{formatDelta(frontierDelta)}</b></div>
-        {/* How much % the cost changes to reach the first frontier model with a strictly better score. */}
-        <div>
-          <span className="muted">{t.frontierCostGap}</span>
-          <b title={frontierUpgrade ? `${frontierUpgrade.model.aaName} · ${formatStepUpGain(metric, frontierUpgrade.scoreGain)} ${metricLabelOf(t, metric)} · ${formatUsd(costOf(model, costView, taskInput, taskOutput))} → ${formatUsd(costOf(frontierUpgrade.model, costView, taskInput, taskOutput))}` : undefined}>
-            {frontierUpgrade ? `${formatCostChangePct(frontierUpgrade.costDeltaPct)} ${t.cost}` : '—'}
-          </b>
-        </div>
-        <div><span className="muted">{t.dominates}</span><b title={t.dominatesHint}>{dominatedCount}</b></div>
-        <StatCell label={t.input} estimated={estInput} title={t.estimated} value={<>{formatUsd(model.inputPerM)}/1M</>} />
-        <StatCell label={t.output} estimated={estOutput} title={t.estimated} value={<>{formatUsd(model.outputPerM)}/1M</>} />
-        <StatCell label={t.cache} estimated={estCache} title={t.estimated} value={<>{formatUsd(model.cacheReadPerM)}/1M</>} />
-        <StatCell label={t.cacheWrite} estimated={estCacheWrite} title={t.estimated} value={<>{formatUsd(model.cacheWritePerM)}/1M</>} />
-        <StatCell label={t.blended} estimated={estBlended} title={t.estimated} value={<>{formatUsd(blended)}/1M</>} />
-        <StatCell label={t.outputSpeed} estimated={estSpeed} title={t.estimated} value={formatMetric('outputSpeed', model.outputSpeed)} />
-        <StatCell label={t.latency} estimated={estLatency} title={t.estimated} value={formatMetric('latencySeconds', model.latencySeconds)} />
-        <StatCell label={t.context} estimated={estContext} title={t.estimated} value={formatTokens(model.contextTokens)} />
-        <StatCell label={t.parameters} estimated={estParameters} title={t.estimated} value={formatParams(model.parameters)} />
-        <StatCell label={t.activeParameters} estimated={estActiveParameters} title={t.estimated} value={formatParams(model.activeParameters)} />
-        <StatCell label={t.release} value={model.released ?? '—'} />
-      </div>
-      {frontierUpgrade && (
-        <div className="mc-upgrade">
-          <span className="tag tag-open">{t.frontierUpgrade}</span>{' '}
-          {frontierUpgrade.model.aaName}{' '}
-          <b>
-            {isLowerBetter(metric) ? '−' : '+'}{formatMetric(metric, frontierUpgrade.scoreGain)} {metricLabelOf(t, metric)}
-            · {Math.round(frontierUpgrade.costDeltaPct)}% {t.cost}
-          </b>
-        </div>
-      )}
-      {model.isSubscription && model.subscription && (
-        <div className="mc-subscription">
-          {model.paygoEquivalentMonthly != null && (
-            <div className="mc-paygo">
-              <span className="muted">{t.paygoEquivalent}:</span>{' '}
-              <b>{formatUsd(model.paygoEquivalentMonthly)}/mo</b>{' '}
-              {model.paygoEquivalentMonthly < model.subscription.priceMonthly ? (
-                <span className="tag tag-open">{formatUsd(model.subscription.priceMonthly - model.paygoEquivalentMonthly)} {t.paygoCheaper}</span>
-              ) : (
-                <span className="tag">{formatUsd(model.paygoEquivalentMonthly - model.subscription.priceMonthly)} {t.paygoPricier}</span>
-              )}
-            </div>
-          )}
-          {model.subscription.methodology && (
-            <div className="mc-methodology muted">
-              <span className="muted">{t.methodology}:</span> {model.subscription.methodology}
-            </div>
-          )}
-        </div>
-      )}
-      <div className="mc-links">
-        <a href={`https://openrouter.ai/${orId}`} target="_blank" rel="noreferrer">{t.openRouterLink} ↗</a>
-        <a href={`https://artificialanalysis.ai/models/${aaSlug}`} target="_blank" rel="noreferrer">{t.aaLink} ↗</a>
-      </div>
-    </section>
   )
 }

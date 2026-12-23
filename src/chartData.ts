@@ -1,0 +1,100 @@
+/** Pure data shaping for the overview, local-model and trend charts. */
+import { blendedCostOf } from './pareto'
+import type { Model } from './types'
+
+/** One entry per model: effort variants are collapsed onto the highest-scoring one. */
+export function bestVariants(models: Model[]): Model[] {
+  const best = new Map<string, Model>()
+  for (const m of models) {
+    const key = m.aaName.replace(/\s*\([^()]*\)\s*$/, '').toLowerCase()
+    const prev = best.get(key)
+    if (!prev || (m.intelligenceIndex ?? -1) > (prev.intelligenceIndex ?? -1)) best.set(key, m)
+  }
+  return [...best.values()]
+}
+
+export const QUANT_BYTES = { q4: 0.5, q8: 1, fp16: 2 } as const
+export type Quant = keyof typeof QUANT_BYTES
+
+/** Rough memory to run a model: weights plus 20% for KV cache and runtime. */
+export function vramGb(parameters: number, quant: Quant): number {
+  return (parameters * QUANT_BYTES[quant] * 1.2) / 1e9
+}
+
+export type LocalModel = Model & { parameters: number; intelligenceIndex: number }
+
+/** Open-weights models with both size and score; `maxVramGb` 0 means no limit. */
+export function localModels(models: Model[], quant: Quant, maxVramGb: number): LocalModel[] {
+  return bestVariants(models).filter(
+    (m): m is LocalModel =>
+      m.openWeights && !!m.parameters && m.intelligenceIndex != null && (maxVramGb <= 0 || vramGb(m.parameters, quant) <= maxVramGb),
+  )
+}
+
+/** Models no smaller model can match: ascending size, strictly rising score. */
+export function sizeFrontier(models: LocalModel[]): LocalModel[] {
+  const sorted = [...models].sort((a, b) => a.parameters - b.parameters || b.intelligenceIndex - a.intelligenceIndex)
+  let best = -Infinity
+  return sorted.filter((m) => {
+    if (m.intelligenceIndex <= best) return false
+    best = m.intelligenceIndex
+    return true
+  })
+}
+
+export interface Ranked {
+  model: Model
+  value: number
+}
+
+export function topBy(models: Model[], value: (m: Model) => number | null, n = 10): Ranked[] {
+  return models
+    .map((model) => ({ model, value: value(model) }))
+    .filter((r): r is Ranked => r.value != null && Number.isFinite(r.value))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, n)
+}
+
+/** Intelligence points per USD (blended), only for models scoring at least `minScore`. */
+export function scorePerDollar(m: Model, minScore = 30): number | null {
+  const price = blendedCostOf(m)
+  if (m.intelligenceIndex == null || m.intelligenceIndex < minScore || !price || price <= 0) return null
+  return m.intelligenceIndex / price
+}
+
+export function median(values: number[]): number | null {
+  if (values.length === 0) return null
+  const s = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(s.length / 2)
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+}
+
+export interface FamilyStat {
+  family: string
+  best: number
+  bestModel: Model
+  medianPrice: number | null
+}
+
+/** Best score and median blended price of the `n` strongest families. */
+export function familyStats(models: Model[], n = 12): FamilyStat[] {
+  const groups = new Map<string, Model[]>()
+  for (const m of models) groups.set(m.family, [...(groups.get(m.family) ?? []), m])
+  const out: FamilyStat[] = []
+  for (const [family, list] of groups) {
+    const [top] = topBy(list, (m) => m.intelligenceIndex, 1)
+    if (!top) continue
+    const prices = list.map((m) => blendedCostOf(m)).filter((p): p is number => p != null && p > 0)
+    out.push({ family, best: top.value, bestModel: top.model, medianPrice: median(prices) })
+  }
+  return out.sort((a, b) => b.best - a.best).slice(0, n)
+}
+
+/** Powers of ten enclosing the values: readable ticks (and domain) for a log axis. */
+export function logTicks(values: number[]): number[] {
+  const positive = values.filter((v) => v > 0)
+  if (positive.length === 0) return []
+  const from = Math.floor(Math.log10(Math.min(...positive)))
+  const to = Math.ceil(Math.log10(Math.max(...positive)))
+  return Array.from({ length: to - from + 1 }, (_, i) => Number('1e' + (from + i)))
+}

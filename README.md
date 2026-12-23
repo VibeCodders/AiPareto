@@ -6,6 +6,7 @@ sull'asse X il costo (prezzi OpenRouter, USD per 1M token), sull'asse Y il punte
 
 ## Funzionalità
 
+- **Schede**: Panoramica (riquadri e classifiche), Costo / qualità, Modelli locali (open: parametri × intelligenza, con filtro sulla memoria disponibile), Tendenze, Tabella.
 - Scatter costo × punteggio con **frontiera di Pareto** (punti non dominati), area ombreggiata sotto la frontiera e **etichette dei modelli** sui punti di frontiera (attivabili/disattivabili).
 - **Terza dimensione sul grafico**: dimensione dei punti proporzionale a finestra di contesto o velocità di output (con legenda), oppure uniforme.
 - **Anello di evidenziazione** sul grafico per i modelli selezionati e per quelli nel confronto.
