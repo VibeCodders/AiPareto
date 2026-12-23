@@ -2,7 +2,9 @@
 import type { Lang } from './i18n'
 
 const it = {
-  tabs: { overview: 'Panoramica', cost: 'Costo / qualità', local: 'Modelli locali', trends: 'Tendenze', table: 'Tabella' },
+  tabs: { overview: 'Panoramica', families: 'Famiglie', cost: 'Costo / qualità', local: 'Modelli locali', trends: 'Tendenze', table: 'Tabella' },
+  family: 'Famiglia', allFamilies: 'Tutte le famiglie', familiesTitle: 'Panoramica per famiglia', bestScore: 'Miglior punteggio', medianPrice: 'Prezzo mediano', priceUnit: 'USD/1M, 80/20',
+  intelPrice: 'Intelligenza e prezzo', allVariants: 'Intelligenza, tutte le varianti', topValueAll: 'Top per valore (punti per $)', showAll: 'Mostra tutte', showLess: 'Mostra meno',
   models: 'Modelli', openShare: 'Open weights', bestModel: 'Più intelligente', bestOpen: 'Miglior open', bestValue: 'Miglior valore',
   topIntel: 'Top per intelligenza', topValue: 'Top per valore (punti per $, punteggio ≥ 30)', topSpeed: 'Top per velocità (token/s)',
   familyBest: 'Miglior punteggio per famiglia', familyPrice: 'Prezzo mediano per famiglia (USD/1M, 80/20)',
@@ -14,7 +16,9 @@ const it = {
 }
 
 const en: typeof it = {
-  tabs: { overview: 'Overview', cost: 'Cost / quality', local: 'Local models', trends: 'Trends', table: 'Table' },
+  tabs: { overview: 'Overview', families: 'Families', cost: 'Cost / quality', local: 'Local models', trends: 'Trends', table: 'Table' },
+  family: 'Family', allFamilies: 'All families', familiesTitle: 'Overview by family', bestScore: 'Best score', medianPrice: 'Median price', priceUnit: 'USD/1M, 80/20',
+  intelPrice: 'Intelligence vs price', allVariants: 'Intelligence, every variant', topValueAll: 'Top by value (points per $)', showAll: 'Show all', showLess: 'Show fewer',
   models: 'Models', openShare: 'Open weights', bestModel: 'Most intelligent', bestOpen: 'Best open', bestValue: 'Best value',
   topIntel: 'Top by intelligence', topValue: 'Top by value (points per $, score ≥ 30)', topSpeed: 'Top by speed (tokens/s)',
   familyBest: 'Best score per family', familyPrice: 'Median price per family (USD/1M, 80/20)',
