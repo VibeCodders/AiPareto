@@ -43,6 +43,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { extractFlightChunks, extractModelObjects, type AAModelData } from './aa-utils.mts'
+import { dropNegativePrices, usd } from './price-rules.mts'
 import { applyPerf, mergeVariants, parseLeaderboard, toModelMeta, type AALeaderboardModel } from './aa-models.mts'
 import { type ArenaData, type ArenaLeaderboard, type BenchLMLeaderboard, buildArenaLookup, buildBenchLMLookup, matchArenaModel, matchBenchLMModel } from './arena-utils.mts'
 import { buildHfModelInfoLookup, fetchHfModelInfos, matchHfModel } from './hf-utils.mts'
@@ -1094,6 +1095,7 @@ export async function run(flags: Flags): Promise<void> {
 
   const finalRows = mergeWithPrevious(rows, previous)
   verifyPreservation(finalRows, previous)
+  dropNegativePrices(finalRows)
   finalRows.sort(compareModels)
   verifyNoDuplicates(finalRows)
 
@@ -1232,11 +1234,6 @@ export async function run(flags: Flags): Promise<void> {
 
 function round1(n: number): number {
   return Math.round(n * 10) / 10
-}
-
-function usd(n: number | null | undefined): number | null {
-  if (n == null) return null
-  return Math.round(n * 1e6 * 10000) / 10000
 }
 
 function main() {
