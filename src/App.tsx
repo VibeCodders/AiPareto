@@ -648,10 +648,6 @@ export default function App() {
             <input type="checkbox" checked={estimateMissing} onChange={(e) => setEstimateMissing(e.target.checked)} />
             {t.estimateMissing}
           </label>
-          <label className="check">
-            <input type="checkbox" checked={paretoOnly} onChange={(e) => setParetoOnly(e.target.checked)} />
-            {t.paretoOnly}
-          </label>
           <label className="range">
             {isLowerBetter(metric) ? t.maxLatency : t.minScore}: <b>{minScore}</b>
             <input type="range" min={0} max={Math.max(METRIC_MAX[metric], 1)} step={1} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} />
@@ -814,6 +810,8 @@ export default function App() {
             onSelect={(id) => setSelectedId(id)}
             sizeBy={sizeBy}
             showLabels={showLabels}
+            paretoOnly={paretoOnly}
+            onParetoOnly={setParetoOnly}
             highlightedSlugs={new Set([...(selectedId ? [selectedId] : []), ...compareIds])}
             estimatedSlugs={new Set(displayedPoints.filter((p) => p.scoreEstimated || p.xEstimated).map((p) => p.model.slug))}
             estimatesActive={estimateMissing}

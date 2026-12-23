@@ -915,3 +915,8 @@ section.chart-card { margin-bottom: 12px; }
   .control-row, .control-group { flex-wrap: wrap; }
   .usage-select { max-width: 100%; }
 }
+
+.chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.chart-head h3 { margin: 0; }
+.pareto-toggles { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.pareto-toggles .badge { cursor: pointer; font-size: 12px; padding: 3px 10px; }

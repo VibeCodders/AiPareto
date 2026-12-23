@@ -4,6 +4,7 @@ import type { Model, Point } from '../types'
 import { formatTokens, formatUsd, niceCeil } from '../pareto'
 import { shortNameOf } from '../modelMeta'
 import { spacedLabels } from '../chartLabels'
+import ParetoToggles from './charts/ParetoToggles'
 import type { T } from '../i18n'
 
 export const FRONTIER_COLOR = '#f59e0b'
@@ -31,6 +32,9 @@ interface Props {
   sizeBy: SizeBy
   /** Show short model names next to frontier points. */
   showLabels: boolean
+  /** Hide everything that is not on the frontier (filtering is done by the host). */
+  paretoOnly: boolean
+  onParetoOnly: (on: boolean) => void
   /** Models that get a highlight ring (e.g. in the compare panel or selected). */
   highlightedSlugs: Set<string>
   /** Models whose plotted score is an estimate; drawn with a dashed border. */
@@ -284,7 +288,7 @@ function sizeLegendItems(sizeBy: SizeBy): { value: number; label: string }[] {
 // Kept in a ref so the MutationObserver below always reports to the latest callback without re-subscribing.
 const onSvgReadyRef: { current?: (svg: SVGSVGElement | null) => void } = {}
 
-export default function ParetoChart({ points, frontier, frontierSlugs, logScale, colorFor, metricName, xName, xUnit, xIsMetric, formatScore, formatTick, t, onSelect, sizeBy, showLabels, highlightedSlugs, estimatedSlugs, estimatesActive, onSvgReady }: Props) {
+export default function ParetoChart({ points, frontier, frontierSlugs, logScale, colorFor, metricName, xName, xUnit, xIsMetric, formatScore, formatTick, t, onSelect, sizeBy, showLabels, paretoOnly, onParetoOnly, highlightedSlugs, estimatedSlugs, estimatesActive, onSvgReady }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   onSelectRef.current = onSelect
   onSvgReadyRef.current = onSvgReady
@@ -294,6 +298,7 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
   // null domains mean "full view"; once zoomed they hold the visible data-space range.
   const [zoom, setZoom] = useState<{ x: [number, number] | null; y: [number, number] | null }>({ x: null, y: null })
   const [dragging, setDragging] = useState(false)
+  const [highlight, setHighlight] = useState(true)
   const pannedRef = useRef(false)
   const dragRef = useRef<{ clientX: number; clientY: number; x0: [number, number]; y0: [number, number] } | null>(null)
 
@@ -305,7 +310,7 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
       if (p.x < min) min = p.x
       if (p.x > max) max = p.x
     }
-    if (!xIsMetric && logScale) return [min, max]
+    if (!xIsMetric && logScale) return [min / 1.15, max * 1.15]
     return [0, niceCeil(max)]
   }, [points, xIsMetric, logScale])
 
@@ -444,8 +449,8 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
     () =>
       [...points]
         .sort((a, b) => a.x - b.x)
-        .map((p) => ({ ...p, key: `${p.model.id}:${p.model.slug}`, isFrontier: frontierSlugs.has(p.model.slug) })),
-    [points, frontierSlugs],
+        .map((p) => ({ ...p, key: `${p.model.id}:${p.model.slug}`, isFrontier: highlight && frontierSlugs.has(p.model.slug) })),
+    [points, frontierSlugs, highlight],
   )
   const frontierSorted = useMemo(() => [...frontier].sort((a, b) => a.x - b.x), [frontier])
   const xTickFormatter = (v: number) => (xIsMetric ? formatTick(v) : formatUsd(v, v < 0.01 ? 4 : v < 1 ? 3 : 1))
@@ -470,9 +475,14 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
         </button>
       )}
       <div className="chart-legend">
-        <span className="legend-dot" style={{ background: FRONTIER_COLOR }} />
-        {t.frontier}
-        <span className="legend-muted">— {t.frontierNote}</span>
+        <ParetoToggles highlight={highlight} onHighlight={setHighlight} only={paretoOnly} onOnly={onParetoOnly} t={t} />
+        {highlight && (
+          <>
+            <span className="legend-dot" style={{ background: FRONTIER_COLOR }} />
+            {t.frontier}
+            <span className="legend-muted">— {t.frontierNote}</span>
+          </>
+        )}
         {estimatesActive && (
           <>
             <span className="legend-dash" aria-hidden />
@@ -510,10 +520,10 @@ export default function ParetoChart({ points, frontier, frontierSlugs, logScale,
             isAnimationActive={false}
           />
           {/* Soft fill under the frontier so the "best region" reads at a glance. */}
-          <Area data={frontierSorted} dataKey="score" type="stepAfter" baseValue={yFull[0]} stroke="none" fill={FRONTIER_COLOR} fillOpacity={0.07} isAnimationActive={false} />
+          {highlight && <Area data={frontierSorted} dataKey="score" type="stepAfter" baseValue={yFull[0]} stroke="none" fill={FRONTIER_COLOR} fillOpacity={0.07} isAnimationActive={false} />}
           {/* Its own `data` so the frontier step-line only ever traces the frontier points,
               even though the chart's shared data (above) is now the full point set. */}
-          <Line data={frontierSorted} dataKey="score" type="stepAfter" stroke={FRONTIER_COLOR} strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />
+          {highlight && <Line data={frontierSorted} dataKey="score" type="stepAfter" stroke={FRONTIER_COLOR} strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />}
           {/* activeShape must be set (even to the same shape) for recharts to track real
               per-point hover state at all — without it every point's `isActive` stays false. */}
           <Scatter name="models" data={data} isAnimationActive={false} shape={<ScatterShape />} activeShape={<ScatterShape />}>
