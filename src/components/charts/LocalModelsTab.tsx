@@ -44,6 +44,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
         hint={s.localHint}
         xName={s.params}
         yName={s.intel}
+        better={['low', 'high']}
         xLog
         formatX={(v) => formatParams(v)}
         onSelect={onSelect}

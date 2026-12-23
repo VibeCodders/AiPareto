@@ -152,6 +152,7 @@ export interface Strings {
   teamTier: string
   individualTier: string
   paretoOnly: string
+  paretoHighlight: string
   maxMonthlyCost: string
   resetFilters: string
   pointSize: string
@@ -339,6 +340,7 @@ export const STRINGS: Record<Lang, Strings> = {
     teamTier: 'Team/Business',
     individualTier: 'Individuale',
     paretoOnly: 'Solo Pareto',
+    paretoHighlight: 'Evidenzia Pareto',
     maxMonthlyCost: 'Costo mensile max',
     resetFilters: 'Azzera filtri',
     pointSize: 'Dimensione punti',
@@ -524,6 +526,7 @@ export const STRINGS: Record<Lang, Strings> = {
     teamTier: 'Team/Business',
     individualTier: 'Individual',
     paretoOnly: 'Pareto only',
+    paretoHighlight: 'Highlight Pareto',
     maxMonthlyCost: 'Max monthly cost',
     resetFilters: 'Reset filters',
     pointSize: 'Point size',

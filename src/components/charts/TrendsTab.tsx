@@ -30,12 +30,12 @@ export default function TrendsTab({ models, s, lang, onSelect }: Props) {
   return (
     <>
       <p className="muted">{s.measured}</p>
-      <ScatterCard title={s.timeline} xName={s.date} xFit yName={s.intel} formatX={month} onSelect={onSelect} empty={s.noData}
+      <ScatterCard title={s.timeline} better={['low', 'high']} xName={s.date} xFit yName={s.intel} formatX={month} onSelect={onSelect} empty={s.noData}
         series={series((m) => (m.released ? Date.parse(m.released) : null), (m) => m.intelligenceIndex)} />
       <div className="chart-grid wide">
-        <ScatterCard title={s.contextPrice} xName={s.context} yName={s.price} xLog yLog formatX={formatTokens} formatY={(v) => '$' + v} onSelect={onSelect} empty={s.noData}
+        <ScatterCard title={s.contextPrice} better={['high', 'low']} xName={s.context} yName={s.price} xLog yLog formatX={formatTokens} formatY={(v) => '$' + v} onSelect={onSelect} empty={s.noData}
           series={series((m) => m.contextTokens, (m) => blendedCostOf(m))} />
-        <ScatterCard title={s.speedIntel} xName={s.speed} yName={s.intel} formatX={(v) => String(Math.round(v))} onSelect={onSelect} empty={s.noData}
+        <ScatterCard title={s.speedIntel} better={['high', 'high']} xName={s.speed} yName={s.intel} formatX={(v) => String(Math.round(v))} onSelect={onSelect} empty={s.noData}
           series={series((m) => m.outputSpeed, (m) => m.intelligenceIndex)} />
       </div>
     </>

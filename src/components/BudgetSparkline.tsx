@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import ParetoToggles from './charts/ParetoToggles'
 import type { Point } from '../types'
 import { computeFrontier, formatUsd } from '../pareto'
 import { FRONTIER_COLOR } from './ParetoChart'
@@ -33,8 +34,11 @@ export default function BudgetSparkline({ points, budget, unit, t, onSelect }: P
   const scale = useMemo(() => budgetFrontierScale(points, budget, W, H), [points, budget])
   const best = useMemo(() => bestValuePoint(points), [points])
   const path = frontierStepPath(frontier, scale)
+  const [highlight, setHighlight] = useState(true)
+  const [only, setOnly] = useState(false)
 
   if (points.length === 0) return null
+  const shown = only ? points.filter((p) => frontierSlugs.has(p.model.slug)) : points
 
   return (
     <div className="budget-sparkline">
@@ -42,6 +46,7 @@ export default function BudgetSparkline({ points, budget, unit, t, onSelect }: P
         {t.budgetFrontierTitle}
         <span className="legend-muted">— {t.budgetFrontierHint}</span>
       </div>
+      <ParetoToggles highlight={highlight} onHighlight={setHighlight} only={only} onOnly={setOnly} t={t} />
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={t.budgetFrontierTitle}>
         {/* Baseline and plot frame */}
         <line x1={0} y1={H - 1} x2={W} y2={H - 1} stroke="var(--grid)" strokeWidth={1} />
@@ -54,12 +59,12 @@ export default function BudgetSparkline({ points, budget, unit, t, onSelect }: P
           </g>
         )}
         {/* Value frontier step line */}
-        {path && <path d={path} fill="none" stroke={FRONTIER_COLOR} strokeWidth={1.6} strokeLinejoin="round" />}
+        {highlight && path && <path d={path} fill="none" stroke={FRONTIER_COLOR} strokeWidth={1.6} strokeLinejoin="round" />}
         {/* In-budget points: amber diamonds for frontier picks, muted dots otherwise; squares for subscriptions */}
-        {points.map((p) => {
+        {shown.map((p) => {
           const cx = scale.x(p.x)
           const cy = scale.y(p.score)
-          const isFrontier = frontierSlugs.has(p.model.slug)
+          const isFrontier = highlight && frontierSlugs.has(p.model.slug)
           const isBest = best?.model.slug === p.model.slug
           const r = isFrontier ? 3.4 : 2.1
           const label = `${displayNameOf(p.model)} · ${formatUsd(p.x)}${unit} · ${t.valueScore} ${p.score.toFixed(1)}`
