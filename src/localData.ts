@@ -72,13 +72,16 @@ export const DEFAULT_LOCAL_FILTERS: LocalFilters = {
   scored: false, vision: false, open: false, nsfw: false, sort: 'downloads', desc: true,
 }
 
+/** The quantizations a repo is limited to: none when its full weights can be converted. */
+export const onlyFiles = (r: LocalRepo) => (r.formats.includes('safetensors') ? [] : r.quants)
+
 export function filterLocal(rows: LocalRow[], f: LocalFilters): LocalRow[] {
   const words = f.query.toLowerCase().split(/\s+/).filter(Boolean)
   const kept = rows.filter(
     (r) =>
       (f.nsfw || !r.nsfw) &&
       (f.kind === '' || (f.kind === 'variants' ? r.kind !== 'original' : r.kind === f.kind)) &&
-      (f.vram <= 0 || (r.params != null && bestFit(r.params, f.quant, `${r.id} ${r.base ?? ''}`, f.vram, f.ram) != null)) &&
+      (f.vram <= 0 || (r.params != null && bestFit(r.params, f.quant, `${r.id} ${r.base ?? ''}`, f.vram, f.ram, onlyFiles(r)) != null)) &&
       (!f.org || r.org === f.org) &&
       (!f.format || r.formats.includes(f.format)) &&
       (!f.license || r.license === f.license) &&
@@ -153,7 +156,7 @@ export function groupLocal(rows: LocalRow[]): LocalGroup[] {
   })
 }
 
-const CSV_COLUMNS = ['id', 'base', 'kind', 'method', 'params', 'score', 'inherited', 'downloads', 'likes', 'created', 'context', 'formats', 'uses', 'languages', 'license', 'gated', 'nsfw'] as const
+const CSV_COLUMNS = ['id', 'base', 'kind', 'method', 'params', 'score', 'inherited', 'downloads', 'likes', 'created', 'context', 'formats', 'quants', 'uses', 'languages', 'license', 'gated', 'nsfw'] as const
 
 /** Same dialect as the model table's export: semicolons and a BOM, for Excel. */
 export function localCsv(rows: LocalRow[]): string {

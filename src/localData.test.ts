@@ -6,7 +6,7 @@ import type { Model } from './types'
 
 const repo = (id: string, over: Partial<LocalRepo> = {}): LocalRepo => ({
   id, base: null, kind: 'original', params: 8e9, downloads: 10, likes: 1, created: '2026-01-01', license: 'mit',
-  context: null, formats: [], vision: false, gated: false, nsfw: false, uses: [], languages: [], method: null, ...over,
+  context: null, formats: [], quants: [], vision: false, gated: false, nsfw: false, uses: [], languages: [], method: null, ...over,
 })
 const model = { slug: 'q', aaName: 'Q', huggingFaceId: 'Qwen/Q', intelligenceIndex: 30 } as unknown as Model
 const rows = localRows(
@@ -81,5 +81,7 @@ describe('bestFit', () => {
     expect(bestFit(35e9, 'all', 'a/Big-35B-A3B', 12, 32)).toEqual({ quant: 'q8', place: 'offload' })
     expect(bestFit(35e9, 'all', 'a/Dense-35B', 12, 0)).toBeNull()
     expect(bestFit(35e9, 'all', 'a/Dense-35B', 0, 0)).toEqual({ quant: 'q2', place: 'gpu' })
+    expect(bestFit(9e9, 'all', 'a/Dense-9B', 12, 0, ['q4', 'fp16'])).toEqual({ quant: 'q4', place: 'gpu' })
+    expect(bestFit(9e9, 'q8', 'a/Dense-9B', 12, 0, ['q4'])).toBeNull()
   })
 })

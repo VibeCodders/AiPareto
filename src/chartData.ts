@@ -67,10 +67,12 @@ export function placement(parameters: number, quant: Quant, name: string, vram: 
 /**
  * The quantization to run a model with, and where; null when it does not fit. With 'all', the most
  * precise one that stays in the card, else the most precise with system memory. Without a memory
- * limit, the smallest.
+ * limit, the smallest. `published` are the only ones there are files for; empty when unknown.
  */
-export function bestFit(parameters: number, choice: QuantChoice, name: string, vram: number, ram: number): { quant: Quant; place: 'gpu' | 'offload' } | null {
-  const tried = choice !== 'all' ? [choice] : vram <= 0 ? QUANTS.slice(0, 1) : [...QUANTS].reverse()
+export function bestFit(parameters: number, choice: QuantChoice, name: string, vram: number, ram: number, published: readonly Quant[] = []): { quant: Quant; place: 'gpu' | 'offload' } | null {
+  const known = published.length ? published : QUANTS
+  // Without a limit nothing is filtered out: the choice only sets the estimate.
+  const tried = choice !== 'all' ? (vram <= 0 || known.includes(choice) ? [choice] : []) : vram <= 0 ? known.slice(0, 1) : [...known].reverse()
   for (const place of ['gpu', 'offload'] as const) {
     const quant = tried.find((q) => placement(parameters, q, name, vram, ram) === place)
     if (quant) return { quant, place }

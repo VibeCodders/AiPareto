@@ -1,7 +1,9 @@
 /** Turning Hugging Face Hub answers into local-model entries (pure, no I/O). */
+import { QUANT_LEVELS, type QuantLevel } from '../src/localTypes.ts'
 import { LANGUAGES, type LocalKind, type LocalRepo } from '../src/localTypes.ts'
 
 export interface HubModel {
+  siblings?: { rfilename: string }[]
   id: string
   tags?: string[]
   pipeline_tag?: string
@@ -115,6 +117,21 @@ export function methodOf(m: HubModel): LocalRepo['method'] {
 /** Outside this range the number is an embedder, a draft head or a broken header. */
 const plausible = (n: number | undefined) => (n != null && n >= 1e8 && n <= 1e13 ? n : null)
 
+/** The quantizations among a repo's GGUF files, read from their names. */
+export function quantsOf(files: string[]): QuantLevel[] {
+  const found = new Set<QuantLevel>()
+  for (const file of files) {
+    // Vision projectors, adapters and calibration data are not the model.
+    if (!/\.gguf$/i.test(file) || /mmproj|lora|imatrix\.gguf/i.test(file)) continue
+    const tag = [...file.slice(0, -'.gguf'.length).matchAll(/(?<![a-z0-9])(i?q[1-8](?:_[a-z0-9]+)*|b?f16|fp16|f32)(?=[-./]|$)/gi)].at(-1)?.[1].toLowerCase()
+    if (!tag) continue
+    const bits = /^i?q(\d)/.exec(tag)?.[1]
+    // IQ1 counts as Q2, the smallest level; 7 bits as 8.
+    found.add(!bits ? 'fp16' : bits <= '2' ? 'q2' : bits >= '7' ? 'q8' : (`q${bits}` as QuantLevel))
+  }
+  return QUANT_LEVELS.filter((q) => found.has(q))
+}
+
 export function toRepo(m: HubModel): LocalRepo {
   return {
     id: m.id,
@@ -127,6 +144,7 @@ export function toRepo(m: HubModel): LocalRepo {
     license: m.tags?.find((t) => t.startsWith('license:'))?.slice('license:'.length) ?? null,
     context: m.gguf?.context_length ?? null,
     formats: formatsOf(m),
+    quants: quantsOf(m.siblings?.map((f) => f.rfilename) ?? []),
     vision: m.pipeline_tag === 'image-text-to-text' || m.pipeline_tag === 'any-to-any',
     gated: !!m.gated,
     nsfw: !!m.tags?.includes('not-for-all-audiences') || /nsfw/i.test(m.id),

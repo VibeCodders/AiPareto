@@ -15,7 +15,7 @@ import { UA } from './shared.mts'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const OUT = path.join(ROOT, 'src', 'data', 'local.json')
 const API = 'https://huggingface.co/api/models'
-const EXPAND = ['tags', 'pipeline_tag', 'downloads', 'likes', 'createdAt', 'gated', 'safetensors', 'gguf']
+const EXPAND = ['tags', 'pipeline_tag', 'downloads', 'likes', 'createdAt', 'gated', 'safetensors', 'gguf', 'siblings']
 
 let requests = 0
 let failures = 0
@@ -47,7 +47,9 @@ async function request(url: string): Promise<{ body: unknown; link: string | nul
   }
 }
 
-const keep = (m: HubModel) => found.set(m.id, { ...m, gguf: m.gguf && { total: m.gguf.total, context_length: m.gguf.context_length } })
+// Only what is read later: tens of thousands of repos are held at once.
+const keep = (m: HubModel) =>
+  found.set(m.id, { ...m, gguf: m.gguf && { total: m.gguf.total, context_length: m.gguf.context_length }, siblings: m.siblings?.filter((f) => f.rfilename.endsWith('.gguf')) })
 const expanded = (params: Record<string, string> = {}) => {
   const query = new URLSearchParams(params)
   for (const field of EXPAND) query.append('expand[]', field)
