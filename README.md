@@ -6,10 +6,10 @@ sull'asse X il costo (prezzi OpenRouter, USD per 1M token), sull'asse Y il punte
 
 ## Funzionalità
 
-- **Schede**: Panoramica (riquadri e classifiche), Costo / qualità, Modelli locali (open: parametri × intelligenza, con filtro sulla memoria disponibile), Tendenze, Tabella.
+- **Pagine**, una per file HTML: `index.html` (Panoramica, riquadri e classifiche), `families.html`, `cost.html`, `local.html` (open: parametri × intelligenza, con filtro sulla memoria disponibile), `trends.html`, `table.html`, `compare.html`, più `model.html?sel=<slug>` per la scheda di un modello. I link tra pagine portano con sé i filtri; i vecchi link con `#scheda` vengono reindirizzati; `404.html` riporta all'indice dopo 5 secondi.
 - Scatter costo × punteggio con **frontiera di Pareto** (punti non dominati), area ombreggiata sotto la frontiera e **etichette dei modelli** sui punti di frontiera (attivabili/disattivabili).
 - **Terza dimensione sul grafico**: dimensione dei punti proporzionale a finestra di contesto o velocità di output (con legenda), oppure uniforme.
-- **Anello di evidenziazione** sul grafico per i modelli selezionati e per quelli nel confronto.
+- **Anello di evidenziazione** sul grafico per i modelli nel confronto.
 - **Esportazione del grafico in PNG** (2×, colori risolti dal tema corrente).
 - **Stima dei valori mancanti**: quando attivo, i benchmark/spec senza dato (Coding/Agentic Index, Tau2, velocità, latenza) vengono riempiti con un **k-NN pesato per similarità** (famiglia + punteggi normalizzati), deterministico e clampato ai range osservati. Le stime sono marcate con **≈** in tutta l'interfaccia (punti tratteggiati sul grafico, celle in corsivo in tabella/confronto, tag nella scheda modello, colonna `estimated` nel CSV). Anche i prezzi mancanti possono essere stimati (ratio di famiglia o k-NN) e sono marcati con `≈` nelle colonne costo.
 - **Asse X libero**: costo (input, blended 80/20, cache, output, task configurabile) oppure **qualunque metrica** (es. Coding vs Agentic, Contesto vs Intelligenza); la frontiera di Pareto si adatta automaticamente alla direzione "meglio se più alto/basso" di entrambi gli assi. La scala logaritmica si applica agli assi costo.
