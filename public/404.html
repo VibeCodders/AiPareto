@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Pagina non trovata — AI Pareto</title>
+    <!-- Self-contained: GitHub Pages serves this at any depth, where relative asset paths would break. -->
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 24px; font-family: system-ui, sans-serif; background: #0f1117; color: #e6e8ee; }
+      a { color: #6ea8fe; }
+      .light body { background: #f6f7f9; color: #1a1d24; }
+      .light a { color: #1d5fd1; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Pagina non trovata</h1>
+      <p id="countdown" aria-live="polite"></p>
+      <p><a id="home" href="/">Torna all'indice</a></p>
+    </main>
+    <script>
+      if (localStorage.getItem('ai-pareto-theme') === 'light') document.documentElement.className = 'light'
+      var en = localStorage.getItem('ai-pareto-lang') === 'en'
+      // A GitHub Pages project site lives under /<repo>/; anywhere else the site is at the root.
+      var home = location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/'
+      document.getElementById('home').href = home
+      if (en) {
+        document.documentElement.lang = 'en'
+        document.title = 'Page not found — AI Pareto'
+        document.getElementById('title').textContent = 'Page not found'
+        document.getElementById('home').textContent = 'Back to the index'
+      }
+      var left = 5
+      function tick() {
+        if (left === 0) return location.replace(home)
+        document.getElementById('countdown').textContent = en ? 'Back to the index in ' + left + ' s…' : "Ritorno all'indice tra " + left + ' s…'
+        left--
+        setTimeout(tick, 1000)
+      }
+      tick()
+    </script>
+  </body>
+</html>
