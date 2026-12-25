@@ -929,3 +929,4 @@ section.chart-card { margin-bottom: 12px; }
 .repo-table .variant-row .repo-cell { padding-left: 24px; }
 .tiles-compact { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .tiles-compact .tile b { font-size: 22px; }
+.section-title { font-size: 18px; margin: 24px 0 12px; }
