@@ -30,11 +30,12 @@ export function isRunnable(r: Pick<LocalRepo, 'id' | 'base'>): boolean {
 }
 
 /** Text and vision chat models only: image generators, embedders and so on are left out. */
-export function isLanguageModel(m: HubModel): boolean {
+/** `isParent`: chat models were made from it, which speaks for an untagged repo. */
+export function isLanguageModel(m: HubModel, isParent = false): boolean {
   if (m.tags?.some((t) => NOT_CHAT_TAGS.has(t))) return false
   const tag = m.pipeline_tag
   if (tag) return tag === 'text-generation' || tag === 'image-text-to-text' || tag === 'any-to-any'
-  return !!m.gguf || !!m.tags?.includes('conversational')
+  return isParent || !!m.gguf || !!m.tags?.includes('conversational')
 }
 
 const RELATION = /^base_model:(quantized|finetune|merge|adapter):(.+)$/
@@ -151,8 +152,9 @@ const PACKED = new Set(['gguf', 'mlx', 'awq', 'gptq', 'exl', 'bnb'])
  * packed weights count several parameters as one, and a GGUF repo may be read from a side file.
  */
 export function checkedParams(r: LocalRepo, baseParams: number | null): number | null {
-  if (r.params == null) return null
   const named = sizeInName(r.id)
+  // Some repos declare no size at all: the name is then the only source.
+  if (r.params == null) return named
   const packed = r.kind === 'quant' || r.formats.some((f) => PACKED.has(f)) || /nvfp4|mxfp|int[48]|[-_]\d[-_]?bit/i.test(r.id)
   const expected = named ?? (packed ? baseParams : null)
   if (expected != null && r.params < expected * 0.7) return expected
