@@ -47,6 +47,13 @@ export interface LocalFilters {
   org: string
   format: string
   license: string
+  use: string
+  language: string
+  method: string
+  minContext: number
+  minLikes: number
+  /** One line per original model, its variants folded under it. */
+  group: boolean
   minDownloads: number
   /** YYYY-MM-DD or ''. */
   from: string
@@ -59,7 +66,7 @@ export interface LocalFilters {
 }
 
 export const DEFAULT_LOCAL_FILTERS: LocalFilters = {
-  query: '', kind: '', vram: 0, quant: 'q4', org: '', format: '', license: '', minDownloads: 0, from: '',
+  query: '', kind: '', vram: 0, quant: 'q4', org: '', format: '', license: '', use: '', language: '', method: '', minContext: 0, minLikes: 0, group: false, minDownloads: 0, from: '',
   scored: false, vision: false, open: false, nsfw: false, sort: 'downloads', desc: true,
 }
 
@@ -73,6 +80,11 @@ export function filterLocal(rows: LocalRow[], f: LocalFilters): LocalRow[] {
       (!f.org || r.org === f.org) &&
       (!f.format || r.formats.includes(f.format)) &&
       (!f.license || r.license === f.license) &&
+      (!f.use || r.uses.includes(f.use)) &&
+      (!f.language || r.languages.includes(f.language)) &&
+      (!f.method || r.method === f.method) &&
+      (f.minContext <= 0 || (r.context ?? 0) >= f.minContext) &&
+      r.likes >= f.minLikes &&
       r.downloads >= f.minDownloads &&
       (!f.from || (r.created ?? '') >= f.from) &&
       (!f.scored || r.score != null) &&
@@ -116,6 +128,40 @@ export function withLocalFilters(search: string, f: LocalFilters): string {
     else p.set(LOCAL_PARAM + key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value))
   }
   return p.toString()
+}
+
+export interface LocalGroup {
+  /** The original when it is among the rows, else the first of its variants. */
+  head: LocalRow
+  variants: LocalRow[]
+}
+
+/** Rows folded by original model, keeping the order in which each model first appears. */
+export function groupLocal(rows: LocalRow[]): LocalGroup[] {
+  const groups = new Map<string, LocalRow[]>()
+  for (const r of rows) {
+    const key = (r.base ?? r.id).toLowerCase()
+    const list = groups.get(key)
+    if (list) list.push(r)
+    else groups.set(key, [r])
+  }
+  return [...groups].map(([key, list]) => {
+    const head = list.find((r) => r.id.toLowerCase() === key) ?? list[0]
+    return { head, variants: list.filter((r) => r !== head) }
+  })
+}
+
+const CSV_COLUMNS = ['id', 'base', 'kind', 'method', 'params', 'score', 'inherited', 'downloads', 'likes', 'created', 'context', 'formats', 'uses', 'languages', 'license', 'gated', 'nsfw'] as const
+
+/** Same dialect as the model table's export: semicolons and a BOM, for Excel. */
+export function localCsv(rows: LocalRow[]): string {
+  const cell = (v: unknown) => {
+    const text = v == null ? '' : Array.isArray(v) ? v.join(' ') : String(v)
+    // Names come from strangers: a leading =, +, - or @ would run as a formula.
+    const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
+    return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  return '\ufeff' + [CSV_COLUMNS.join(';'), ...rows.map((r) => CSV_COLUMNS.map((c) => cell(r[c])).join(';'))].join('\r\n')
 }
 
 /** The values of a field, most used first: the choices of a filter. */
