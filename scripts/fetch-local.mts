@@ -9,7 +9,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { decodeLocal, encodeLocal } from '../src/localFormat.ts'
-import { cleanRepos, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
+import { cleanRepos, countDescendants, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
 import { UA } from './shared.mts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -112,20 +112,24 @@ async function main() {
   }
 
   // Parents seen only as a tag: without them a variant has no size and no real original.
-  const children = new Map<string, number>()
-  for (const m of found.values()) {
-    const [parent] = parentsOf(m.tags).ids
-    if (parent) children.set(parent, (children.get(parent) ?? 0) + 1)
+  const previous = fs.existsSync(OUT) ? decodeLocal(JSON.parse(fs.readFileSync(OUT, 'utf8'))).repos : []
+  // One request each, the most built upon first; a fetched parent can name a further one.
+  // A single variant is not worth a request.
+  const tried = new Set<string>()
+  let built = countDescendants(found, previous)
+  for (let round = 1; round <= 3; round++) {
+    const missing = [...built].filter(([id, n]) => n > 1 && !found.has(id) && !tried.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 1500 - tried.size)
+    console.log(`— ${missing.length} missing parents…`)
+    for (const [id] of missing) {
+      tried.add(id)
+      await one(id)
+    }
+    built = countDescendants(found, previous)
   }
-  // One request each, the most built upon first. A single variant is not worth one.
-  const missing = [...children].filter(([id, n]) => n > 1 && !found.has(id)).sort((a, b) => b[1] - a[1])
-  console.log(`— ${missing.length} missing parents…`)
-  for (const [id] of missing.slice(0, 900)) await one(id)
 
   if (failures > requests * 0.1) throw new Error(`${failures} of ${requests} requests failed: keeping the previous file`)
 
-  const fresh = linkToBases([...found.values()].filter((m) => isLanguageModel(m, (children.get(m.id) ?? 0) > 1)))
-  const previous = fs.existsSync(OUT) ? decodeLocal(JSON.parse(fs.readFileSync(OUT, 'utf8'))).repos : []
+  const fresh = linkToBases([...found.values()].filter((m) => isLanguageModel(m, (built.get(m.id) ?? 0) > 1)))
   const byId = new Map([...previous, ...fresh].map((r) => [r.id, r]))
   const repos = cleanRepos([...byId.values()]).filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))
   if (repos.length === 0) throw new Error('nothing collected')
