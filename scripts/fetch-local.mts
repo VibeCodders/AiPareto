@@ -8,8 +8,8 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { hydrateRepo, type LocalData } from '../src/localTypes.ts'
-import { compact, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
+import { decodeLocal, encodeLocal } from '../src/localFormat.ts'
+import { isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
 import { UA } from './shared.mts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -105,13 +105,12 @@ async function main() {
   if (failures > requests * 0.1) throw new Error(`${failures} of ${requests} requests failed: keeping the previous file`)
 
   const fresh = linkToBases([...found.values()].filter(isLanguageModel))
-  const previous = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as LocalData).repos.map(hydrateRepo) : []
+  const previous = fs.existsSync(OUT) ? decodeLocal(JSON.parse(fs.readFileSync(OUT, 'utf8'))).repos : []
   const byId = new Map([...previous, ...fresh].map((r) => [r.id, r]))
   const repos = [...byId.values()].filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))
   if (repos.length === 0) throw new Error('nothing collected')
 
-  // One repo per line: small diffs without the weight of full indentation.
-  fs.writeFileSync(OUT, `{"fetchedAt":"${new Date().toISOString()}","repos":[\n${repos.map(compact).join(',\n')}\n]}\n`)
+  fs.writeFileSync(OUT, encodeLocal({ fetchedAt: new Date().toISOString(), repos }))
   const kinds = repos.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.kind]: (acc[r.kind] ?? 0) + 1 }), {})
   console.log(`— wrote ${repos.length} repos (${requests} requests, ${failures} failed)`, kinds)
 }
