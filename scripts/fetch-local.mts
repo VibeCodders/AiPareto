@@ -8,8 +8,8 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import type { LocalData } from '../src/localTypes.ts'
-import { isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
+import { hydrateRepo, type LocalData } from '../src/localTypes.ts'
+import { compact, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
 import { UA } from './shared.mts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -80,9 +80,13 @@ async function main() {
   for (const tag of ['abliterated', 'uncensored', 'heretic', 'decensored']) await list({ filter: tag }, 1500)
   for (const word of ['abliterated', 'uncensored', 'heretic']) await list({ search: word }, 1500)
 
+  console.log('— by use and language…')
+  await list({ pipeline_tag: 'text-generation', filter: 'it' }, 1500)
+  for (const word of ['coder', 'roleplay', 'reasoning', 'distill', 'italian']) await list({ search: word }, 1000)
+
   const originals = [...found.values()].filter((m) => isLanguageModel(m) && parentsOf(m.tags).ids.length === 0)
   originals.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0))
-  const bases = [...new Set([...siteIds, ...originals.slice(0, 500).map((m) => m.id)])]
+  const bases = [...new Set([...siteIds, ...originals.slice(0, 700).map((m) => m.id)])]
 
   console.log(`— variants of ${bases.length} base models…`)
   let done = 0
@@ -101,13 +105,13 @@ async function main() {
   if (failures > requests * 0.1) throw new Error(`${failures} of ${requests} requests failed: keeping the previous file`)
 
   const fresh = linkToBases([...found.values()].filter(isLanguageModel))
-  const previous = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as LocalData).repos : []
+  const previous = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as LocalData).repos.map(hydrateRepo) : []
   const byId = new Map([...previous, ...fresh].map((r) => [r.id, r]))
   const repos = [...byId.values()].filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))
   if (repos.length === 0) throw new Error('nothing collected')
 
   // One repo per line: small diffs without the weight of full indentation.
-  fs.writeFileSync(OUT, `{"fetchedAt":"${new Date().toISOString()}","repos":[\n${repos.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`)
+  fs.writeFileSync(OUT, `{"fetchedAt":"${new Date().toISOString()}","repos":[\n${repos.map(compact).join(',\n')}\n]}\n`)
   const kinds = repos.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.kind]: (acc[r.kind] ?? 0) + 1 }), {})
   console.log(`— wrote ${repos.length} repos (${requests} requests, ${failures} failed)`, kinds)
 }
