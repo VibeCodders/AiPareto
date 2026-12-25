@@ -53,7 +53,8 @@ import { buildHfModelInfoLookup, fetchHfModelInfos, matchHfModel } from './hf-ut
 import { buildLiteLLMLookup, fetchLiteLLMModels, matchLiteLLMModel, type LiteLLMModel } from './litellm-utils.mts'
 import { AA_TO_OR } from './model-map.ts'
 import { DEFAULT_LEADERBOARD_MAX_AGE_MS, DEFAULT_RETRIES, DEFAULT_TIMEOUT, DEFAULT_DETAIL_MAX_AGE_MS, OR_PROVIDER_FAMILY, autoMatchSlug, familyFromORId, get, isReasoningFromORName, norm } from './shared.mts'
-import knownParams from '../src/data/known-params.json'
+import { knownSize } from '../src/knownParams.ts'
+import { parseNameParams } from './params-rules.mts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const TMP = path.join(ROOT, '.tmp')
@@ -583,69 +584,6 @@ function parseEffort(name: string): string | null {
   return null
 }
 
-function parseParamValue(numStr: string, unit: string): number | null {
-  const n = parseFloat(numStr)
-  if (!Number.isFinite(n) || n <= 0) return null
-  const u = unit.trim().toLowerCase()
-  if (u === 't') return Math.round(n * 1e12)
-  if (u === 'b') return Math.round(n * 1e9)
-  if (u === 'm') return Math.round(n * 1e6)
-  return null
-}
-
-const KNOWN_PARAMS = knownParams as Record<string, { parameters: number; activeParameters?: number }>
-
-function matchKnownParams(text: string): { parameters: number | null; activeParameters: number | null } | null {
-  const lower = text.toLowerCase().replace(/[–—\s]+/g, '-')
-  for (const [key, val] of Object.entries(KNOWN_PARAMS)) {
-    if (lower.includes(key)) {
-      return { parameters: val.parameters, activeParameters: val.activeParameters ?? null }
-    }
-  }
-  return null
-}
-
-function parseNameParams(text: string): { parameters: number | null; activeParameters: number | null } {
-  const t = text.toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ')
-
-  const nxm = t.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*([bBmM])\b/)
-  if (nxm) {
-    const experts = parseFloat(nxm[1])
-    const perExpert = parseParamValue(nxm[2], nxm[3])
-    if (Number.isFinite(experts) && perExpert != null) {
-      const total = Math.round(experts * perExpert)
-      const activeMarker = t.match(/\ba\s*(\d+(?:\.\d+)?)\s*([bBmM])\b/)
-      if (activeMarker) {
-        const active = parseParamValue(activeMarker[1], activeMarker[2])
-        return { parameters: total, activeParameters: active }
-      }
-      const active = Math.round(2 * perExpert)
-      return { parameters: total, activeParameters: active }
-    }
-  }
-
-  const activeMarker = t.match(/\ba\s*(\d+(?:\.\d+)?)\s*([bBmM])\b/)
-  if (activeMarker) {
-    const active = parseParamValue(activeMarker[1], activeMarker[2])
-    const before = t.slice(0, activeMarker.index!)
-    const paramMatches = [...before.matchAll(/(\d+(?:\.\d+)?)\s*([tTbBmM])\b/g)]
-    if (paramMatches.length > 0) {
-      const last = paramMatches[paramMatches.length - 1]
-      const total = parseParamValue(last[1], last[2])
-      return { parameters: total, activeParameters: active }
-    }
-  }
-
-  const allMatches = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([tTbBmM])\b/g)]
-  if (allMatches.length > 0) {
-    const last = allMatches[allMatches.length - 1]
-    const total = parseParamValue(last[1], last[2])
-    return { parameters: total, activeParameters: null }
-  }
-
-  return { parameters: null, activeParameters: null }
-}
-
 function extractParamsFromAA(data: AAModelData | null | undefined): { parameters: number | null; activeParameters: number | null } {
   if (!data) return { parameters: null, activeParameters: null }
   const totalBillions = data.totalParameters ?? data.parameters ?? null
@@ -659,10 +597,10 @@ function extractParamsFromAA(data: AAModelData | null | undefined): { parameters
 function parseParams(text: string, data: AAModelData | null | undefined): { parameters: number | null; activeParameters: number | null } {
   const result = extractParamsFromAA(data)
 
-  const known = matchKnownParams(text)
+  const known = knownSize(text)
   if (known) {
     if (result.parameters == null) result.parameters = known.parameters
-    if (result.activeParameters == null) result.activeParameters = known.activeParameters
+    if (result.activeParameters == null) result.activeParameters = known.activeParameters ?? null
   }
 
   const fromName = parseNameParams(text)
