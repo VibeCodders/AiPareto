@@ -8,4 +8,5 @@ declare module 'virtual:estimates' {
 declare module 'virtual:local-head' {
   const file: import('./localFormat').LocalFile
   export default file
+  export const summary: import('./localSummary').LocalSummary
 }
