@@ -49,25 +49,40 @@ jobs:
           fi
           echo "PASS: No models removed (preserved ${{ steps.fetch.outputs.preserved_count }} from previous run)."
 
+      # Separate from the model data: a Hub outage or rate limit must not block it.
+      - name: Collect local models and variants
+        id: local
+        continue-on-error: true
+        timeout-minutes: 45
+        run: npm run fetch-local
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
       # No typecheck/build here: deploy.yml (triggered below) does both and only
       # publishes if they pass.
       - name: Commit and push
-        if: steps.fetch.outputs.changed == 'true'
+        id: commit
+        if: steps.fetch.outputs.changed == 'true' || steps.local.outcome == 'success'
         env:
           SUMMARY: ${{ steps.fetch.outputs.summary }}
+          MODELS_CHANGED: ${{ steps.fetch.outputs.changed }}
+          LOCAL_OUTCOME: ${{ steps.local.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/models.json src/data/meta.json
+          if [ "$MODELS_CHANGED" = "true" ]; then git add src/data/models.json src/data/meta.json; fi
+          if [ "$LOCAL_OUTCOME" = "success" ]; then git add src/data/local.json; fi
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: model data refresh" -m "$SUMMARY"
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       # Pushes made with the default GITHUB_TOKEN don't trigger other workflows'
       # `on: push` (GitHub's loop-prevention, independent of the token's permission level),
       # so deploy.yml wouldn't fire on its own — kick it off explicitly instead of
       # duplicating its build/deploy steps here.
       - name: Trigger Pages deployment
-        if: steps.fetch.outputs.changed == 'true'
+        if: steps.commit.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref ${{ github.ref_name }}
