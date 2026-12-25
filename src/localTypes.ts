@@ -20,6 +20,23 @@ export interface LocalRepo {
   gated: boolean
   /** Tagged by its author as not for all audiences. */
   nsfw: boolean
+  /** What its author says it is good at. */
+  uses: string[]
+  /** Declared languages (ISO 639-1), only the ones the site filters on. */
+  languages: string[]
+  /** How the refusals were removed, for uncensored repos. */
+  method: 'abliterated' | 'heretic' | 'retrained' | null
+}
+
+export const USES = ['code', 'reasoning', 'tools', 'roleplay', 'math', 'medical'] as const
+export const LANGUAGES = ['it', 'en', 'zh', 'fr', 'de', 'es', 'ja', 'ko', 'ru', 'pt', 'ar', 'hi'] as const
+
+/** The file leaves out empty values: this puts them back. */
+export function hydrateRepo(r: Partial<LocalRepo> & Pick<LocalRepo, 'id' | 'kind'>): LocalRepo {
+  return {
+    base: null, params: null, downloads: 0, likes: 0, created: null, license: null, context: null,
+    formats: [], vision: false, gated: false, nsfw: false, uses: [], languages: [], method: null, ...r,
+  }
 }
 
 export interface LocalData {

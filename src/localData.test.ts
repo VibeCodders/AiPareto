@@ -5,7 +5,7 @@ import type { Model } from './types'
 
 const repo = (id: string, over: Partial<LocalRepo> = {}): LocalRepo => ({
   id, base: null, kind: 'original', params: 8e9, downloads: 10, likes: 1, created: '2026-01-01', license: 'mit',
-  context: null, formats: [], vision: false, gated: false, nsfw: false, ...over,
+  context: null, formats: [], vision: false, gated: false, nsfw: false, uses: [], languages: [], method: null, ...over,
 })
 const model = { slug: 'q', aaName: 'Q', huggingFaceId: 'Qwen/Q', intelligenceIndex: 30 } as unknown as Model
 const rows = localRows(

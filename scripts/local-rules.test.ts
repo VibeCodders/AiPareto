@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { isLanguageModel, isRelevant, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
+import { hydrateRepo } from '../src/localTypes.ts'
+import { compact, isLanguageModel, isRelevant, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
 
 const base: HubModel = { id: 'Qwen/Q-8B', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['safetensors', 'license:apache-2.0'] }
 const tune: HubModel = { id: 'x/Q-8B-abliterated', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['base_model:Qwen/Q-8B', 'base_model:finetune:Qwen/Q-8B'] }
-const quant: HubModel = { id: 'y/Q-8B-abliterated-GGUF', tags: ['gguf', 'base_model:quantized:x/Q-8B-abliterated'], gguf: { total: 2e9 }, downloads: 6000 }
+const quant: HubModel = { id: 'y/Q-8B-abliterated-GGUF', tags: ['gguf', 'base_model:quantized:x/Q-8B-abliterated'], gguf: { total: 2e9 }, downloads: 1500 }
 
 describe('local rules', () => {
   it('classifies originals and variants', () => {
@@ -15,6 +16,14 @@ describe('local rules', () => {
   it('keeps language models only', () => {
     expect(isLanguageModel({ id: 'a/b', pipeline_tag: 'text-to-image' })).toBe(false)
     expect(isLanguageModel(quant)).toBe(true)
+  })
+  it('reads uses, languages and method, and leaves empty values out', () => {
+    const r = toRepo({ id: 'x/Qwen-Coder-heretic', tags: ['it', 'en', 'roleplay', 'base_model:finetune:a/Math-Model'] })
+    expect(r.uses).toEqual(['code', 'roleplay'])
+    expect(r.languages).toEqual(['it', 'en'])
+    expect(r.method).toBe('heretic')
+    expect(compact(toRepo(base))).not.toContain('null')
+    expect(hydrateRepo(JSON.parse(compact(toRepo(base))))).toEqual(toRepo(base))
   })
   it('follows the chain to the original and takes the size of the quantized parent', () => {
     const q = linkToBases([base, tune, quant]).find((r) => r.id === quant.id)!
