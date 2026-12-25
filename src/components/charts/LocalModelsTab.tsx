@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { localModels, sizeFrontier, vramGb, type Quant } from '../../chartData'
+import localUrl from '../../data/local.json?url'
+import { decodeLocal, type LocalFile } from '../../localFormat'
 import type { ChartStrings } from '../../i18nCharts'
 import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, parseLocalFilters, withLocalFilters, type LocalFilters } from '../../localData'
-import { LANGUAGES, USES, hydrateRepo, type LocalData, type LocalKind } from '../../localTypes'
+import { LANGUAGES, USES, type LocalData, type LocalKind } from '../../localTypes'
 import { formatParams, formatTokens } from '../../pareto'
 import type { Model } from '../../types'
 import LocalRepoTable from './LocalRepoTable'
@@ -34,10 +36,9 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
 
   // Thousands of repos: only this page downloads them.
   useEffect(() => {
-    void import('../../data/local.json').then((m) => {
-      const file = m.default as unknown as LocalData
-      setData({ ...file, repos: file.repos.map(hydrateRepo) })
-    })
+    fetch(localUrl)
+      .then((r) => r.json())
+      .then((file: LocalFile) => setData(decodeLocal(file)))
   }, [])
 
   const rows = useMemo(() => (data ? localRows(data.repos, models) : []), [data, models])

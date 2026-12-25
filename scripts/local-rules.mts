@@ -103,9 +103,6 @@ export function toRepo(m: HubModel): LocalRepo {
 export const isRelevant = (r: LocalRepo) =>
   r.kind === 'original' ? r.downloads >= 500 || r.likes >= 10 : r.downloads >= 1000 || r.likes >= 10
 
-/** One line of the file: empty values are left out. */
-export const compact = (r: LocalRepo) => JSON.stringify(r, (_, v) => (v === null || v === false || (Array.isArray(v) && v.length === 0) ? undefined : v))
-
 /**
  * Point every variant at its original model, following chains (quant of a finetune of X → X),
  * and size the ones whose own header cannot be trusted: a quantized or adapter repo has the
