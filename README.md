@@ -94,6 +94,18 @@ va aggiornata a mano quando escono modelli nuovi (`scripts/check-freshness.mts` 
 non più valide). L'auto-match di fallback copre la maggior parte dei casi, ma
 aggiungere voci esplicite alla mappa garantisce corrispondenze più affidabili.
 
+## Modelli locali
+
+`npm run fetch-local` raccoglie da Hugging Face i modelli eseguibili in locale: quelli open
+già presenti nel sito, i più scaricati e le varianti fatte da altri (uncensored/abliterated,
+finetune, merge, adapter, quantizzazioni), ognuna collegata al modello originale. Il risultato è
+`src/data/local.json`, caricato solo da `local.html`.
+
+- Sono elencate le varianti con almeno 5000 download in 30 giorni o 50 like (originali: 1000 o 20).
+- Il punteggio mostrato con `≈` è quello del modello originale: le varianti non sono misurate.
+- I repository taggati NSFW sono nascosti finché non si attiva il filtro.
+- La raccolta dura circa 15 minuti per i limiti dell'API; con `HF_TOKEN` il limite è più alto.
+
 ## Deploy su GitHub Pages
 
 Il repo include un workflow GitHub Actions (`.github/workflows/deploy.yml`) che builda e
