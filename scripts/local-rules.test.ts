@@ -22,6 +22,11 @@ describe('local rules', () => {
     expect(r.languages).toEqual(['it', 'en'])
     expect(r.method).toBe('heretic')
   })
+  it('counts only the weights that have to be in memory', () => {
+    const qwen = { id: 'Qwen/Qwen4-35B-A3B', safetensors: { total: 56.8e9 } }
+    const other = { id: 'x/distill', tags: ['base_model:finetune:Qwen/Qwen4-35B-A3B'], safetensors: { total: 9e9 } }
+    expect(linkToBases([qwen, other]).map((r) => r.params)).toEqual([35e9, 9e9])
+  })
   it('follows the chain to the original and takes the size of the quantized parent', () => {
     const q = linkToBases([base, tune, quant]).find((r) => r.id === quant.id)!
     expect(q.base).toBe('Qwen/Q-8B')
