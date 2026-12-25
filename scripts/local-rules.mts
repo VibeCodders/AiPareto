@@ -13,8 +13,25 @@ export interface HubModel {
   gguf?: { total?: number; context_length?: number }
 }
 
+const NOT_CHAT_TAGS = new Set(['diffusers', 'text-to-image', 'image-to-image', 'text-to-video', 'image-to-video', 'feature-extraction', 'sentence-similarity', 'sentence-transformers', 'text-to-speech', 'automatic-speech-recognition'])
+
+// Many GGUF repos carry no pipeline tag: their name, or their original's, is what gives them away.
+// "Flux-35B" is a language model, "FLUX.1" and "FLUX-3" draw pictures.
+const NOT_CHAT_NAME = /embed|rerank|text[-_]encoder|whisper|stable[-_]?diffusion|sdxl|(^|[-_/])(wan[-_]?2|ltx[-_]?(2|video)?|z[-_]image|qwen[-_]image)|flux[-_.]?[123](?![0-9])/i
+
+// Helper heads for speculative decoding: they cannot answer on their own.
+const DRAFT_NAME = /dflash|dspark|eagle3|(^|[-_])draft($|[-_])|[-_]assistant(?=$|[-_](gguf|qat))/i
+
+/** Repositories that are not a model someone can chat with. */
+export function isRunnable(r: Pick<LocalRepo, 'id' | 'base'>): boolean {
+  // Names only: the author "embedl" does not make embedders, nor "superwhisper" transcribers.
+  const name = (id: string) => id.slice(id.indexOf('/') + 1)
+  return ![r.id, r.base ?? ''].some((id) => NOT_CHAT_NAME.test(name(id))) && !DRAFT_NAME.test(name(r.id))
+}
+
 /** Text and vision chat models only: image generators, embedders and so on are left out. */
 export function isLanguageModel(m: HubModel): boolean {
+  if (m.tags?.some((t) => NOT_CHAT_TAGS.has(t))) return false
   const tag = m.pipeline_tag
   if (tag) return tag === 'text-generation' || tag === 'image-text-to-text' || tag === 'any-to-any'
   return !!m.gguf || !!m.tags?.includes('conversational')
@@ -65,7 +82,8 @@ const USE_WORDS: [string, RegExp][] = [
 
 export function usesOf(m: HubModel): string[] {
   // "base_model:…" tags name the parent: its words are not this repo's claims.
-  const words = [m.id, ...(m.tags ?? []).filter((t) => !t.startsWith('base_model:'))]
+  // The author is left out: "thinkingmachines" is not a claim that the model reasons.
+  const words = [m.id.slice(m.id.indexOf('/') + 1), ...(m.tags ?? []).filter((t) => !t.startsWith('base_model:'))]
   return USE_WORDS.filter(([, re]) => words.some((w) => re.test(w))).map(([name]) => name)
 }
 
@@ -115,8 +133,42 @@ const CORRECTIONS: Record<string, { total: number; needed: number }> = {
 }
 
 export function neededParams(repo: Pick<LocalRepo, 'id' | 'base' | 'params'>): number | null {
-  const known = CORRECTIONS[(repo.base ?? repo.id).toLowerCase()]
+  // Finetunes of finetunes do not name the original as their base, but keep its name.
+  const known = CORRECTIONS[(repo.base ?? repo.id).toLowerCase()] ?? Object.entries(CORRECTIONS).find(([id]) => repo.id.toLowerCase().includes(id.split('/')[1]))?.[1]
   return known && repo.params != null && Math.abs(repo.params / known.total - 1) < 0.15 ? known.needed : repo.params
+}
+
+/** "Qwen3.8-27B-Uncensored" → 27e9; the "A3B" of an active size does not count. */
+export function sizeInName(id: string): number | null {
+  const m = /(?<![a-z0-9.])(\d+(?:\.\d+)?)([bm])(?![a-z0-9])/i.exec(id.slice(id.indexOf('/') + 1))
+  return m ? Math.round(Number(m[1]) * (m[2].toLowerCase() === 'b' ? 1e9 : 1e6)) : null
+}
+
+const PACKED = new Set(['gguf', 'mlx', 'awq', 'gptq', 'exl', 'bnb'])
+
+/**
+ * The size of a repo, cross-checked with its name and its original. Headers go wrong in two ways:
+ * packed weights count several parameters as one, and a GGUF repo may be read from a side file.
+ */
+export function checkedParams(r: LocalRepo, baseParams: number | null): number | null {
+  if (r.params == null) return null
+  const named = sizeInName(r.id)
+  const packed = r.kind === 'quant' || r.formats.some((f) => PACKED.has(f)) || /nvfp4|mxfp|int[48]|[-_]\d[-_]?bit/i.test(r.id)
+  const expected = named ?? (packed ? baseParams : null)
+  if (expected != null && r.params < expected * 0.7) return expected
+  // Too big is believed only when name and original agree: "17B-16E" names one expert's share.
+  if (baseParams != null && named != null && Math.abs(named / baseParams - 1) < 0.2 && r.params > baseParams * 1.45) return baseParams
+  return r.params
+}
+
+/** Drops what is not runnable and fixes sizes: for fresh repos and for those of earlier runs. */
+export function cleanRepos(repos: LocalRepo[]): LocalRepo[] {
+  const runnable = repos.filter(isRunnable)
+  // Originals first, so that variants are compared with a size already checked.
+  const sizes = new Map<string, number | null>()
+  const size = (r: LocalRepo, base: number | null) => neededParams({ ...r, params: checkedParams(r, base) })
+  for (const r of runnable) if (!r.base) sizes.set(r.id.toLowerCase(), size(r, null))
+  return runnable.map((r) => ({ ...r, params: size(r, r.base ? (sizes.get(r.base.toLowerCase()) ?? null) : null) }))
 }
 
 /**
@@ -147,7 +199,6 @@ export function linkToBases(models: HubModel[]): LocalRepo[] {
     const relation = parentsOf(m.tags).relation
     if (parent && (relation === 'quantized' || relation === 'adapter')) repo.params = toRepo(parent).params ?? repo.params
     else if (relation === 'adapter') repo.params = null
-    repo.params = neededParams(repo)
     return repo
   })
 }

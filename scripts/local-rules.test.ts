@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLanguageModel, isRelevant, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
+import { cleanRepos, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
 
 const base: HubModel = { id: 'Qwen/Q-8B', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['safetensors', 'license:apache-2.0'] }
 const tune: HubModel = { id: 'x/Q-8B-abliterated', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['base_model:Qwen/Q-8B', 'base_model:finetune:Qwen/Q-8B'] }
@@ -25,10 +25,33 @@ describe('local rules', () => {
   it('counts only the weights that have to be in memory', () => {
     const qwen = { id: 'Qwen/Qwen4-35B-A3B', safetensors: { total: 56.8e9 } }
     const other = { id: 'x/distill', tags: ['base_model:finetune:Qwen/Qwen4-35B-A3B'], safetensors: { total: 9e9 } }
-    expect(linkToBases([qwen, other]).map((r) => r.params)).toEqual([35e9, 9e9])
+    expect(cleanRepos(linkToBases([qwen, other])).map((r) => r.params)).toEqual([35e9, 9e9])
   })
   it('reads packed weights at their real size', () => {
-    expect(linkToBases([{ id: 'MiniMaxAI/MiniMax-M3.1-Flash', safetensors: { total: 220.5e9 } }])[0].params).toBe(428e9)
+    expect(cleanRepos(linkToBases([{ id: 'MiniMaxAI/MiniMax-M3.1-Flash', safetensors: { total: 220.5e9 } }]))[0].params).toBe(428e9)
+  })
+  it('leaves out image models, embedders and draft heads', () => {
+    for (const id of ['x/Wan2.1-GGUF', 'x/FLUX-3-Klein', 'Qwen/Qwen3-Embedding-4B-GGUF', 'z/MiniCPM5-2B-DSpark', 'google/gemma-4-31B-it-assistant']) {
+      expect(isRunnable({ id, base: null }), id).toBe(false)
+    }
+    expect(isRunnable({ id: 'b/Flux-35B-A3B-Agent-GGUF', base: null })).toBe(true)
+    expect(isRunnable({ id: 'embedl/Qwen4-35B-GGUF', base: null })).toBe(true)
+    expect(isLanguageModel({ id: 'a/b', tags: ['gguf', 'diffusers'] })).toBe(false)
+  })
+  it('does not trust a header that contradicts the name or the original', () => {
+    const repo = (id: string, params: number, base: string | null = null) => ({ ...toRepo({ id, safetensors: { total: params } }), base })
+    const sizes = cleanRepos([
+      repo('nvidia/Nemotron-120B-A12B-NVFP4', 67e9),
+      repo('a/Big-27B', 27e9),
+      repo('b/Big-GGUF', 0.4e9, 'a/Big-27B'),
+      repo('c/Big-27B-GGUF', 56e9, 'a/Big-27B'),
+      repo('meta/Scout-17B-16E', 108e9),
+      repo('d/Big-distill', 4e9, 'a/Big-27B'),
+    ]).map((r) => r.params)
+    expect(sizes).toEqual([120e9, 27e9, 27e9, 27e9, 108e9, 4e9])
+  })
+  it("does not read a use in the author's name", () => {
+    expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])
   })
   it('follows the chain to the original and takes the size of the quantized parent', () => {
     const q = linkToBases([base, tune, quant]).find((r) => r.id === quant.id)!

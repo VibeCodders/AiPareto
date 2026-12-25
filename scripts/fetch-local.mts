@@ -9,7 +9,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { decodeLocal, encodeLocal } from '../src/localFormat.ts'
-import { isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
+import { cleanRepos, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
 import { UA } from './shared.mts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -100,14 +100,15 @@ async function main() {
   const missing = new Set([...found.values()].flatMap((m) => parentsOf(m.tags).ids.slice(0, 1)).filter((id) => !found.has(id)))
   console.log(`— ${missing.size} missing parents…`)
   const authors = [...new Set([...missing].map((id) => id.split('/')[0]))].filter(Boolean)
-  for (const author of authors.slice(0, 600)) await list({ author }, 100)
+  // A whole page per author: the parent is often not among their most downloaded.
+  for (const author of authors.slice(0, 600)) await list({ author }, 1000)
 
   if (failures > requests * 0.1) throw new Error(`${failures} of ${requests} requests failed: keeping the previous file`)
 
   const fresh = linkToBases([...found.values()].filter(isLanguageModel))
   const previous = fs.existsSync(OUT) ? decodeLocal(JSON.parse(fs.readFileSync(OUT, 'utf8'))).repos : []
   const byId = new Map([...previous, ...fresh].map((r) => [r.id, r]))
-  const repos = [...byId.values()].filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))
+  const repos = cleanRepos([...byId.values()]).filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))
   if (repos.length === 0) throw new Error('nothing collected')
 
   fs.writeFileSync(OUT, encodeLocal({ fetchedAt: new Date().toISOString(), repos }))
