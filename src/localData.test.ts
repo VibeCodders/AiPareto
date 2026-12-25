@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, parseLocalFilters, withLocalFilters } from './localData'
+import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, groupLocal, localCsv, localRows, parseLocalFilters, withLocalFilters } from './localData'
 import type { LocalRepo } from './localTypes'
 import type { Model } from './types'
 
@@ -42,6 +42,22 @@ describe('local models', () => {
     expect(parseLocalFilters(search)).toEqual(f)
     expect(withLocalFilters(search, DEFAULT_LOCAL_FILTERS)).toBe('lang=en')
     expect(parseLocalFilters('l_quant=x&l_sort=y')).toEqual(DEFAULT_LOCAL_FILTERS)
+  })
+  it('filters on use, language, method and likes', () => {
+    const [r] = localRows([repo('a/b', { uses: ['code'], languages: ['it'], method: 'heretic', context: 32000, likes: 9 })], [])
+    const keep = (over: object) => filterLocal([r], { ...DEFAULT_LOCAL_FILTERS, ...over }).length
+    expect(keep({ use: 'code', language: 'it', method: 'heretic', minContext: 8000, minLikes: 5 })).toBe(1)
+    for (const over of [{ use: 'math' }, { language: 'fr' }, { method: 'abliterated' }, { minContext: 64000 }, { minLikes: 10 }]) expect(keep(over)).toBe(0)
+  })
+  it('folds variants under their original', () => {
+    const [group] = groupLocal(filterLocal(rows, DEFAULT_LOCAL_FILTERS))
+    expect(group.head.id).toBe('Qwen/Q')
+    expect(group.variants.map((v) => v.id)).toEqual(['x/Q-abliterated'])
+  })
+  it('exports CSV without formulas', () => {
+    const csv = localCsv(localRows([repo('=evil/x', { uses: ['code', 'math'] })], []))
+    expect(csv).toContain("'=evil/x;")
+    expect(csv).toContain(';code math;')
   })
   it('lists filter choices by use', () => {
     expect(choices(rows, (r) => [r.org])).toEqual(['Qwen', 'z'])
