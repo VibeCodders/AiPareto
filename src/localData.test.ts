@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows } from './localData'
+import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, parseLocalFilters, withLocalFilters } from './localData'
 import type { LocalRepo } from './localTypes'
 import type { Model } from './types'
 
@@ -34,6 +34,14 @@ describe('local models', () => {
     expect(ids({ kind: 'variants', format: 'gguf', query: 'qwen abli' })).toEqual(['x/Q-abliterated'])
     expect(ids({ nsfw: true, vram: 8, sort: 'params' })).toEqual(['Qwen/Q', 'x/Q-abliterated'].sort((a) => (a === 'x/Q-abliterated' ? -1 : 1)))
     expect(ids({ nsfw: true, sort: 'score', desc: false }).at(-1)).toBe('z/Big')
+  })
+  it('round-trips the filters through the URL, keeping other parameters', () => {
+    const f = { ...DEFAULT_LOCAL_FILTERS, kind: 'uncensored' as const, vram: 16, nsfw: true, desc: false }
+    const search = withLocalFilters('lang=en', f)
+    expect(search).toContain('lang=en')
+    expect(parseLocalFilters(search)).toEqual(f)
+    expect(withLocalFilters(search, DEFAULT_LOCAL_FILTERS)).toBe('lang=en')
+    expect(parseLocalFilters('l_quant=x&l_sort=y')).toEqual(DEFAULT_LOCAL_FILTERS)
   })
   it('lists filter choices by use', () => {
     expect(choices(rows, (r) => [r.org])).toEqual(['Qwen', 'z'])

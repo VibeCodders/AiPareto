@@ -1,5 +1,5 @@
 /** Joining the Hub repos with the site's scores, then filtering and sorting them (pure). */
-import { effortVariants, vramGb, type Quant } from './chartData'
+import { QUANT_BYTES, effortVariants, vramGb, type Quant } from './chartData'
 import type { LocalKind, LocalRepo } from './localTypes'
 import type { Model } from './types'
 
@@ -35,7 +35,8 @@ export function localRows(repos: LocalRepo[], models: Model[]): LocalRow[] {
   })
 }
 
-export type LocalSort = 'downloads' | 'likes' | 'score' | 'params' | 'created'
+const SORTS = ['downloads', 'likes', 'score', 'params', 'created'] as const
+export type LocalSort = (typeof SORTS)[number]
 
 export interface LocalFilters {
   query: string
@@ -86,6 +87,35 @@ export function filterLocal(rows: LocalRow[], f: LocalFilters): LocalRow[] {
     if (x == null || y == null) return Number(x == null) - Number(y == null)
     return (f.desc ? y - x : x - y) || b.downloads - a.downloads
   })
+}
+
+// The page's own filters live in the URL under "l_", next to the site-wide ones.
+export const LOCAL_PARAM = 'l_'
+
+export function parseLocalFilters(search: string): LocalFilters {
+  const p = new URLSearchParams(search)
+  const out: Record<string, unknown> = { ...DEFAULT_LOCAL_FILTERS }
+  for (const [key, fallback] of Object.entries(DEFAULT_LOCAL_FILTERS)) {
+    const raw = p.get(LOCAL_PARAM + key)
+    if (raw == null) continue
+    if (typeof fallback === 'boolean') out[key] = raw === '1'
+    else if (typeof fallback === 'number') out[key] = Number.isFinite(Number(raw)) ? Number(raw) : fallback
+    else out[key] = raw
+  }
+  const f = out as unknown as LocalFilters
+  if (!(f.quant in QUANT_BYTES)) f.quant = DEFAULT_LOCAL_FILTERS.quant
+  if (!SORTS.includes(f.sort)) f.sort = DEFAULT_LOCAL_FILTERS.sort
+  return f
+}
+
+/** `search` with the filters written into it; defaults are left out. */
+export function withLocalFilters(search: string, f: LocalFilters): string {
+  const p = new URLSearchParams(search)
+  for (const [key, value] of Object.entries(f)) {
+    if (value === DEFAULT_LOCAL_FILTERS[key as keyof LocalFilters]) p.delete(LOCAL_PARAM + key)
+    else p.set(LOCAL_PARAM + key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value))
+  }
+  return p.toString()
 }
 
 /** The values of a field, most used first: the choices of a filter. */
