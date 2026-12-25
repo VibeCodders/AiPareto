@@ -1,7 +1,7 @@
 /**
  * Helpers for fetching data from Hugging Face Hub:
  *  - Model metadata (download counts, tags, pipeline tags).
- *  - Parameter count estimation from safetensors file sizes.
+ *  - Parameter counts from the safetensors metadata.
  *
  * We focus on the public Hub model-info API, which is freely accessible and
  * provides download counts and file-size-based parameter estimates.
@@ -45,38 +45,11 @@ function normalizeHfModelKey(s: string): string {
   return n
 }
 
-/**
- * Estimate parameter count from safetensors file size metadata.
- *
- * The HF API returns `safetensors: { parameters: { BF16: num, ... }, total: num }`
- * where `total` is the total file size in bytes across all parameter tensors.
- * We divide by the bytes-per-parameter for the detected quantization format:
- *   - BF16 / FP16: 2 bytes per param
- *   - FP32: 4 bytes per param
- *   - INT8: 1 byte per param
- *   - INT4: 0.5 bytes per param
- *   - INT2: 0.25 bytes per param
- * Falls back to assuming BF16 (most common for full-precision open models).
- */
-function estimateParamsFromSafetensors(safetensors: unknown): number | null {
+/** `safetensors.total` is already a parameter count (the byte size is `totalFileSize`). */
+export function paramsFromSafetensors(safetensors: unknown): number | null {
   if (!safetensors || typeof safetensors !== 'object') return null
-  const s = safetensors as Record<string, unknown>
-  const total = s.total
-  if (typeof total !== 'number' || total <= 0) return null
-
-  const params = s.parameters as Record<string, number> | undefined
-  if (params) {
-    if (params.BF16 != null) return Math.round(total / 2)
-    if (params.FP16 != null) return Math.round(total / 2)
-    if (params.fp16 != null) return Math.round(total / 2)
-    if (params.INT8 != null) return Math.round(total)
-    if (params.INT4 != null) return Math.round(total * 2)
-    if (params.INT2 != null) return Math.round(total * 4)
-    if (params.FP32 != null) return Math.round(total / 4)
-    if (params.fp32 != null) return Math.round(total / 4)
-  }
-
-  return Math.round(total / 2)
+  const total = (safetensors as Record<string, unknown>).total
+  return typeof total === 'number' && total > 0 ? total : null
 }
 
 export async function fetchHfModelInfo(
@@ -92,7 +65,8 @@ export async function fetchHfModelInfo(
         const stat = fs.statSync(cacheFile)
         if (Date.now() - stat.mtimeMs < opts.leaderboardMaxAgeMs) {
           if (opts.verbose) console.log(`  using cached HF model info for ${hfId}`)
-          return JSON.parse(fs.readFileSync(cacheFile, 'utf8')) as HfModelInfo
+          const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) as HfModelInfo
+          return { ...cached, estimatedParams: cached.safetensorsTotal }
         }
       }
     } catch {
@@ -112,8 +86,8 @@ export async function fetchHfModelInfo(
       downloads: typeof data.downloads === 'number' ? data.downloads : null,
       tags: Array.isArray(data.tags) ? data.tags.map((t) => String(t)) : [],
       pipeline_tag: (data.pipeline_tag as string) ?? null,
-      safetensorsTotal: extractSafetensorsTotal(data.safetensors),
-      estimatedParams: estimateParamsFromSafetensors(data.safetensors),
+      safetensorsTotal: paramsFromSafetensors(data.safetensors),
+      estimatedParams: paramsFromSafetensors(data.safetensors),
     }
 
     if (!opts.noCache) {
@@ -126,13 +100,6 @@ export async function fetchHfModelInfo(
     if (opts.verbose) console.warn(`  ⚠ failed to fetch HF model info for ${hfId}: ${e}`)
     return null
   }
-}
-
-function extractSafetensorsTotal(safetensors: unknown): number | null {
-  if (!safetensors || typeof safetensors !== 'object') return null
-  const s = safetensors as Record<string, unknown>
-  const total = s.total
-  return typeof total === 'number' && total > 0 ? total : null
 }
 
 /**
