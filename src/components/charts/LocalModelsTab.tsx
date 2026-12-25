@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { localModels, sizeFrontier, vramGb, type Quant } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
-import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, type LocalFilters } from '../../localData'
+import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, parseLocalFilters, withLocalFilters, type LocalFilters } from '../../localData'
 import type { LocalData, LocalKind } from '../../localTypes'
 import { formatParams } from '../../pareto'
 import type { Model } from '../../types'
@@ -20,8 +20,14 @@ interface Props {
 
 export default function LocalModelsTab({ models, s, onSelect }: Props) {
   const [data, setData] = useState<LocalData | null>(null)
-  const [filters, setFilters] = useState<LocalFilters>(DEFAULT_LOCAL_FILTERS)
+  const [filters, setFilters] = useState<LocalFilters>(() => parseLocalFilters(window.location.search))
   const change = (c: Partial<LocalFilters>) => setFilters((f) => ({ ...f, ...c }))
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    url.search = withLocalFilters(url.search, filters)
+    window.history.replaceState(null, '', url.toString())
+  }, [filters])
 
   // Thousands of repos: only this page downloads them.
   useEffect(() => {
