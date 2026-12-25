@@ -115,6 +115,13 @@ async function main() {
 
   // Parents seen only as a tag: without them a variant has no size and no real original.
   const previous = fs.existsSync(OUT) ? decodeLocal(JSON.parse(fs.readFileSync(OUT, 'utf8'))).repos : []
+  // Listings stop returning a repo while the file keeps it: ask for some GGUF ones directly, at
+  // random so that every run reaches different ones.
+  const unseen = previous.filter((r) => !found.has(r.id) && r.formats.includes('gguf') && !r.quants.length)
+  const some = unseen.map((r) => ({ r, order: Math.random() })).sort((a, b) => a.order - b.order).slice(0, 600)
+  console.log(`— ${some.length} of ${unseen.length} GGUF repos without a file list…`)
+  for (const { r } of some) await one(r.id)
+
   // One request each, the most built upon first; a fetched parent can name a further one.
   // A single variant is not worth a request.
   const tried = new Set<string>()

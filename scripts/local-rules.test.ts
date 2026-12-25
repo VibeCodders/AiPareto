@@ -72,6 +72,8 @@ describe('local rules', () => {
   it('reads the quantizations from the GGUF file names', () => {
     const files = ['m-IQ2_XXS.gguf', 'm.Q4_K_M.gguf', 'Q6_K/m-00001-of-00002.gguf', 'm-BF16.gguf', 'mmproj-m-Q8_0.gguf', 'm-LoRA-Q5_0.gguf', 'README.md']
     expect(quantsOf(files)).toEqual(['q2', 'q4', 'q6', 'fp16'])
+    expect(quantsOf(['m-3bit.gguf', 'm-PTQ1_0.gguf', 'm-TQ5_0.gguf'])).toEqual(['q2', 'q3', 'q5'])
+    expect(quantsOf(['DFlash2/d-Q4_K_M.gguf', 'mtp-m-Q8_0.gguf', 'm-1.58bit.gguf'])).toEqual([])
   })
   it("does not read a use in the author's name", () => {
     expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])

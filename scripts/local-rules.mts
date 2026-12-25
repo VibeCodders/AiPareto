@@ -121,11 +121,11 @@ const plausible = (n: number | undefined) => (n != null && n >= 1e8 && n <= 1e13
 export function quantsOf(files: string[]): QuantLevel[] {
   const found = new Set<QuantLevel>()
   for (const file of files) {
-    // Vision projectors, adapters and calibration data are not the model.
-    if (!/\.gguf$/i.test(file) || /mmproj|lora|imatrix\.gguf/i.test(file)) continue
-    const tag = [...file.slice(0, -'.gguf'.length).matchAll(/(?<![a-z0-9])(i?q[1-8](?:_[a-z0-9]+)*|b?f16|fp16|f32)(?=[-./]|$)/gi)].at(-1)?.[1].toLowerCase()
+    // Vision projectors, adapters, draft heads, steering vectors and calibration data are not the model.
+    if (!/\.gguf$/i.test(file) || /mmproj|lora|imatrix\.gguf|dflash|dspark|draft|(^|\/)(mtp-|vectors\/)/i.test(file)) continue
+    const tag = [...file.slice(0, -'.gguf'.length).matchAll(/(?<![a-z0-9])((?:i|t|p|pt)?q[1-8](?:_[a-z0-9]+)*|(?<!\.)[1-8]-?bit|b?f16|fp16|f32)(?=[-./]|$)/gi)].at(-1)?.[1].toLowerCase()
     if (!tag) continue
-    const bits = /^i?q(\d)/.exec(tag)?.[1]
+    const bits = /(?:q|^)([1-8])/.exec(tag)?.[1]
     // IQ1 counts as Q2, the smallest level; 7 bits as 8.
     found.add(!bits ? 'fp16' : bits <= '2' ? 'q2' : bits >= '7' ? 'q8' : (`q${bits}` as QuantLevel))
   }
