@@ -22,8 +22,11 @@ export default defineConfig({
       },
     },
   },
+  // Unknown paths must 404 instead of falling back to index.html.
+  appType: 'mpa',
   build: {
     rollupOptions: {
+      input: ['index', 'families', 'cost', 'local', 'trends', 'table', 'compare', 'model'].map((p) => `${p}.html`),
       output: {
         // Split the heavy charting library so it can be cached independently
         // and doesn't delay first paint of the rest of the app.

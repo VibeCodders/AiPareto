@@ -2,7 +2,8 @@
 import type { Lang } from './i18n'
 
 const it = {
-  tabs: { overview: 'Panoramica', families: 'Famiglie', cost: 'Costo / qualità', local: 'Modelli locali', trends: 'Tendenze', table: 'Tabella' },
+  tabs: { overview: 'Panoramica', families: 'Famiglie', cost: 'Costo / qualità', local: 'Modelli locali', trends: 'Tendenze', table: 'Tabella', compare: 'Confronto' },
+  openCompare: 'Apri il confronto a tutta pagina', compareEmpty: 'Nessun modello da confrontare. Sceglili dalla pagina', modelMissing: 'Modello non trovato. Scegline uno dalla pagina',
   family: 'Famiglia', allFamilies: 'Tutte le famiglie', familiesTitle: 'Panoramica per famiglia', bestScore: 'Miglior punteggio', medianPrice: 'Prezzo mediano', priceUnit: 'USD/1M, 80/20',
   intelPrice: 'Intelligenza e prezzo', allVariants: 'Intelligenza, tutte le varianti', topValueAll: 'Top per valore (punti per $)', showAll: 'Mostra tutte', showLess: 'Mostra meno',
   models: 'Modelli', openShare: 'Open weights', bestModel: 'Più intelligente', bestOpen: 'Miglior open', bestValue: 'Miglior valore',
@@ -16,7 +17,8 @@ const it = {
 }
 
 const en: typeof it = {
-  tabs: { overview: 'Overview', families: 'Families', cost: 'Cost / quality', local: 'Local models', trends: 'Trends', table: 'Table' },
+  tabs: { overview: 'Overview', families: 'Families', cost: 'Cost / quality', local: 'Local models', trends: 'Trends', table: 'Table', compare: 'Compare' },
+  openCompare: 'Open the comparison full page', compareEmpty: 'No models to compare. Pick them from the page', modelMissing: 'Model not found. Pick one from the page',
   family: 'Family', allFamilies: 'All families', familiesTitle: 'Overview by family', bestScore: 'Best score', medianPrice: 'Median price', priceUnit: 'USD/1M, 80/20',
   intelPrice: 'Intelligence vs price', allVariants: 'Intelligence, every variant', topValueAll: 'Top by value (points per $)', showAll: 'Show all', showLess: 'Show fewer',
   models: 'Models', openShare: 'Open weights', bestModel: 'Most intelligent', bestOpen: 'Best open', bestValue: 'Best value',

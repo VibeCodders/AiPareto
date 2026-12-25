@@ -26,7 +26,7 @@ import FamiliesTab from './components/charts/FamiliesTab'
 import LocalModelsTab from './components/charts/LocalModelsTab'
 import TrendsTab from './components/charts/TrendsTab'
 import { CHART_STRINGS } from './i18nCharts'
-import { TABS, initialTab, type Tab } from './tabs'
+import { TABS, pageHref, type Page } from './pages'
 import { effortVariants } from './chartData'
 import { planModel } from './planModel'
 import { AXIS_METRICS, COST_VIEWS, METRICS, VALUE_SCORE_BASES, costViewLabelOf, metricLabelOf, xNameLabelOf } from './metricDefs'
@@ -64,7 +64,12 @@ const urlParams = new URLSearchParams(window.location.search)
 const urlHasLang = urlParams.get('lang') != null
 const urlHasTheme = urlParams.get('theme') != null
 
-export default function App() {
+// Going Back to a page restores its old URL: the compare list built since then lives here.
+const SS_COMPARE = 'ai-pareto-compare'
+const isBackNavigation = () => (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward'
+const storedCompare = (): string[] | null => sessionStorage.getItem(SS_COMPARE)?.split(',').filter(Boolean) ?? null
+
+export default function App({ page }: { page: Page }) {
   const [lang, setLang] = useState<Lang>(() => (urlHasLang ? INITIAL.lang : (localStorage.getItem(LS_LANG) === 'en' ? 'en' : 'it')))
   const [theme, setTheme] = useState<'dark' | 'light'>(() => (urlHasTheme ? INITIAL.theme : (localStorage.getItem(LS_THEME) === 'light' ? 'light' : 'dark')))
   const [metric, setMetric] = useState<MetricKey>(INITIAL.metric)
@@ -77,7 +82,8 @@ export default function App() {
   const [minScore, setMinScore] = useState(INITIAL.minScore)
   const [includeEfforts, setIncludeEfforts] = useState(INITIAL.includeEfforts)
   const [maxEffortOnly, setMaxEffortOnly] = useState(INITIAL.maxEffortOnly)
-  const [selectedId, setSelectedId] = useState<string | null>(INITIAL.selectedId)
+  // Only the model page has a selected model; elsewhere clicking one navigates there.
+  const selectedId = page === 'model' ? INITIAL.selectedId : null
   const [presets, setPresets] = useState<Preset[]>(() => listPresets())
   const [presetId, setPresetId] = useState<string | null>(() => (INITIAL.presetId && getPreset(INITIAL.presetId) ? INITIAL.presetId : null))
   const [savingPreset, setSavingPreset] = useState(false)
@@ -87,7 +93,7 @@ export default function App() {
   const [openWeightsOnly, setOpenWeightsOnly] = useState(INITIAL.openWeightsOnly)
   const [minPrice, setMinPrice] = useState(INITIAL.minPrice)
   const [maxPrice, setMaxPrice] = useState(INITIAL.maxPrice)
-  const [compareIds, setCompareIds] = useState<string[]>(INITIAL.compareIds)
+  const [compareIds, setCompareIds] = useState<string[]>(() => (isBackNavigation() ? storedCompare() : null) ?? INITIAL.compareIds)
   const [minContext, setMinContext] = useState(INITIAL.minContext)
   const [releasedFrom, setReleasedFrom] = useState(INITIAL.releasedFrom)
   const [showSubscriptions, setShowSubscriptions] = useState(INITIAL.showSubscriptions)
@@ -124,12 +130,17 @@ export default function App() {
 
   const t = STRINGS[lang]
   const chartStrings = CHART_STRINGS[lang]
-  const [tab, setTab] = useState<Tab>(() => initialTab(window.location.hash, window.location.search))
-  const [tabFamily, setTabFamily] = useState('')
-  const selectTab = (next: Tab) => {
-    setTab(next)
-    window.history.replaceState(null, '', `${window.location.search}#${next}`)
-  }
+  const [tabFamily, setTabFamily] = useState(() => (page === 'families' ? urlParams.get('family') ?? '' : ''))
+
+  // Back/forward can also revive the whole page from memory, without reloading it.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      const stored = storedCompare()
+      if (e.persisted && stored) setCompareIds(stored)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
 
   // Fills missing benchmark/spec values (flagged as estimates) when the user opts in.
   const DISPLAY_BASE: Model[] = useMemo(() => (estimateMissing ? estimateModels(BASE_MODELS) : BASE_MODELS), [estimateMissing])
@@ -204,7 +215,6 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.lang = lang
-    document.title = STRINGS[lang].title
   }, [theme, lang])
 
   // Mirror the current filter state into the URL so views are shareable.
@@ -253,9 +263,16 @@ export default function App() {
     localStorage.setItem(LS_LANG, lang)
     localStorage.setItem(LS_THEME, theme)
     const url = new URL(window.location.href)
-    url.search = toSearch(currentState, ALL_FAMILIES, METRIC_MAX, presetId)
+    const params = new URLSearchParams(toSearch(currentState, ALL_FAMILIES, METRIC_MAX, presetId))
+    if (tabFamily) params.set('family', tabFamily)
+    url.search = params.toString()
+    sessionStorage.setItem(SS_COMPARE, compareIds.join(','))
     window.history.replaceState(null, '', url.toString())
-  }, [lang, theme, metric, costView, taskInput, taskOutput, logScale, includeEfforts, maxEffortOnly, minScore, query, families, selectedId, presetId, reasoningOnly, openWeightsOnly, minPrice, maxPrice, compareIds, minContext, releasedFrom, showSubscriptions, usageFactor, subscriptionOnly, valueScoreBase, efficiencyWeights, showTrend, paretoOnly, maxMonthlyCost, sizeBy, showLabels, estimateMissing, xMetric, budget, topValueSort, tableSort, tableDesc, visibleCols])
+  }, [lang, theme, metric, costView, taskInput, taskOutput, logScale, includeEfforts, maxEffortOnly, minScore, query, families, selectedId, presetId, reasoningOnly, openWeightsOnly, minPrice, maxPrice, compareIds, minContext, releasedFrom, showSubscriptions, usageFactor, subscriptionOnly, valueScoreBase, efficiencyWeights, showTrend, paretoOnly, maxMonthlyCost, sizeBy, showLabels, estimateMissing, xMetric, budget, topValueSort, tableSort, tableDesc, visibleCols, tabFamily])
+
+  // Links between pages carry the filters along, so every view stays shareable.
+  const hrefTo = (to: Page, sel: string | null = null) => pageHref(to, toSearch({ ...currentState, selectedId: sel }, ALL_FAMILIES, METRIC_MAX, presetId))
+  const openModel = (slug: string) => window.location.assign(hrefTo('model', slug))
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
@@ -289,7 +306,6 @@ export default function App() {
     setMinScore(s.minScore)
     setQuery(s.query)
     setFamilies(new Set(s.families?.filter((f) => ALL_FAMILIES.includes(f)) ?? ALL_FAMILIES))
-    setSelectedId(s.selectedId && ALL_ITEMS.some((m) => m.slug === s.selectedId) ? s.selectedId : null)
     setReasoningOnly(s.reasoningOnly)
     setOpenWeightsOnly(s.openWeightsOnly)
     setMinPrice(s.minPrice)
@@ -360,7 +376,6 @@ export default function App() {
     setMinScore(0)
     setQuery('')
     setFamilies(new Set(ALL_FAMILIES))
-    setSelectedId(null)
     setReasoningOnly(false)
     setOpenWeightsOnly(false)
     setMinPrice(0)
@@ -487,6 +502,11 @@ export default function App() {
 
   const visibleModels = useMemo(() => displayedPoints.map((p) => p.model), [displayedPoints])
 
+  useEffect(() => {
+    const name = page === 'overview' ? null : page === 'model' ? selected?.aaName : chartStrings.tabs[page]
+    document.title = name ? `${name} — AI Pareto` : t.title
+  }, [page, selected, chartStrings, t])
+
   const buildFilterSummary = (): string => {
     const parts: string[] = [`metric=${metric}`, `cost=${costView}`]
     if (xMetric) parts.push(`xmetric=${xMetric}`)
@@ -531,18 +551,18 @@ export default function App() {
 
       <nav className="tabs" aria-label={t.title}>
         {TABS.map((key) => (
-          <button key={key} type="button" className={tab === key ? 'on' : ''} aria-current={tab === key ? 'page' : undefined} onClick={() => selectTab(key)}>
+          <a key={key} href={hrefTo(key)} className={page === key ? 'on' : ''} aria-current={page === key ? 'page' : undefined}>
             {chartStrings.tabs[key]}
-          </button>
+          </a>
         ))}
       </nav>
 
-      {tab === 'overview' && <OverviewTab models={BASE_MODELS} s={chartStrings} onSelect={setSelectedId} />}
-      {tab === 'families' && <FamiliesTab models={BASE_MODELS} s={chartStrings} lang={lang} family={tabFamily} onFamily={setTabFamily} onSelect={setSelectedId} />}
-      {tab === 'local' && <LocalModelsTab models={BASE_MODELS} s={chartStrings} onSelect={setSelectedId} />}
-      {tab === 'trends' && <TrendsTab models={BASE_MODELS} s={chartStrings} lang={lang} onSelect={setSelectedId} />}
+      {page === 'overview' && <OverviewTab models={BASE_MODELS} s={chartStrings} onSelect={openModel} />}
+      {page === 'families' && <FamiliesTab models={BASE_MODELS} s={chartStrings} lang={lang} family={tabFamily} onFamily={setTabFamily} onSelect={openModel} />}
+      {page === 'local' && <LocalModelsTab models={BASE_MODELS} s={chartStrings} onSelect={openModel} />}
+      {page === 'trends' && <TrendsTab models={BASE_MODELS} s={chartStrings} lang={lang} onSelect={openModel} />}
 
-      {(tab === 'cost' || tab === 'table') && (
+      {(page === 'cost' || page === 'table') && (
       <section className="controls">
         <div className="control-row">
           <div className="control-group">
@@ -795,7 +815,7 @@ export default function App() {
       </section>
       )}
 
-      {tab === 'cost' && (
+      {page === 'cost' && (
       <>
       <section className="chart-section">
         {displayedPoints.length === 0 ? (
@@ -814,7 +834,7 @@ export default function App() {
             formatScore={(v: number) => formatMetric(metric, v)}
             formatTick={(v: number) => formatAxisTick(metric, v)}
             t={t}
-            onSelect={(id) => setSelectedId(id)}
+            onSelect={openModel}
             sizeBy={sizeBy}
             showLabels={showLabels}
             paretoOnly={paretoOnly}
@@ -856,7 +876,7 @@ export default function App() {
         valueScoreBase={valueScoreBase}
         efficiencyOpts={efficiencyOpts}
         t={t}
-        onSelect={setSelectedId}
+        onSelect={openModel}
         budget={budget}
         onBudgetChange={setBudget}
         sort={topValueSort}
@@ -886,10 +906,18 @@ export default function App() {
         />
       )}
 
-      {(tab === 'cost' || tab === 'table') && <ComparePanel models={ALL_ITEMS} compareIds={compareIds} costView={costView} taskInput={taskInput} taskOutput={taskOutput} valueScoreBase={valueScoreBase} efficiencyOpts={efficiencyOpts} t={t} onRemove={toggleCompare} onClear={() => setCompareIds([])} onExport={() => exportModelsCsv(ALL_ITEMS.filter((m: Model) => compareIds.includes(m.slug)), costView, taskInput, taskOutput, t, buildFilterSummary(), '-compare', efficiencyOpts)} />}
+      {(page === 'cost' || page === 'table' || page === 'compare') && (
+        <>
+          {page !== 'compare' && comparedModels.length > 0 && <p><a className="btn" href={hrefTo('compare')}>{chartStrings.openCompare}</a></p>}
+          <ComparePanel models={ALL_ITEMS} compareIds={compareIds} costView={costView} taskInput={taskInput} taskOutput={taskOutput} valueScoreBase={valueScoreBase} efficiencyOpts={efficiencyOpts} t={t} onRemove={toggleCompare} onClear={() => setCompareIds([])} onExport={() => exportModelsCsv(ALL_ITEMS.filter((m: Model) => compareIds.includes(m.slug)), costView, taskInput, taskOutput, t, buildFilterSummary(), '-compare', efficiencyOpts)} />
+          {page === 'compare' && comparedModels.length === 0 && <div className="empty-state">{chartStrings.compareEmpty} <a href={hrefTo('table')}>{chartStrings.tabs.table}</a></div>}
+        </>
+      )}
+
+      {page === 'model' && !selected && <div className="empty-state">{chartStrings.modelMissing} <a href={hrefTo('table')}>{chartStrings.tabs.table}</a></div>}
 
 
-      {tab === 'table' && (
+      {page === 'table' && (
       <section className="table-section">
         <div className="table-head">
           <h2>{t.table}</h2>
@@ -915,7 +943,7 @@ export default function App() {
             valueScoreBase={valueScoreBase}
             efficiencyOpts={efficiencyOpts}
             t={t}
-            onSelect={setSelectedId}
+            onSelect={openModel}
             compareIds={compareIds}
             onToggleCompare={toggleCompare}
             dominatedCounts={dominatedCounts}
