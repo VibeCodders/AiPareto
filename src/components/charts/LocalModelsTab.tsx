@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { localModels, sizeFrontier, vramGb, type Quant } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
+import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, type LocalFilters } from '../../localData'
+import type { LocalData, LocalKind } from '../../localTypes'
 import { formatParams } from '../../pareto'
 import type { Model } from '../../types'
+import LocalRepoTable from './LocalRepoTable'
 import ScatterCard from './ScatterCard'
 
-const VRAM_OPTIONS = [0, 8, 12, 16, 24, 48, 96, 192, 512]
+const VRAM_OPTIONS = [0, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512]
+const DOWNLOAD_OPTIONS = [0, 1000, 10_000, 100_000, 1_000_000]
+const KINDS: LocalKind[] = ['original', 'uncensored', 'finetune', 'merge', 'adapter', 'quant']
 
 interface Props {
   models: Model[]
@@ -14,31 +19,64 @@ interface Props {
 }
 
 export default function LocalModelsTab({ models, s, onSelect }: Props) {
-  const [vram, setVram] = useState(0)
-  const [quant, setQuant] = useState<Quant>('q4')
-  const list = localModels(models, quant, vram)
+  const [data, setData] = useState<LocalData | null>(null)
+  const [filters, setFilters] = useState<LocalFilters>(DEFAULT_LOCAL_FILTERS)
+  const change = (c: Partial<LocalFilters>) => setFilters((f) => ({ ...f, ...c }))
+
+  // Thousands of repos: only this page downloads them.
+  useEffect(() => {
+    void import('../../data/local.json').then((m) => setData(m.default as unknown as LocalData))
+  }, [])
+
+  const rows = useMemo(() => (data ? localRows(data.repos, models) : []), [data, models])
+  const options = useMemo(
+    () => ({ orgs: choices(rows, (r) => [r.org]).sort((a, b) => a.localeCompare(b)), formats: choices(rows, (r) => r.formats), licenses: choices(rows, (r) => [r.license], 12) }),
+    [rows],
+  )
+  const filtered = useMemo(() => filterLocal(rows, filters), [rows, filters])
+
+  const words = filters.query.toLowerCase().split(/\s+/).filter(Boolean)
+  const list = localModels(models, filters.quant, filters.vram).filter((m) => words.every((w) => m.aaName.toLowerCase().includes(w)))
   const frontier = new Set(sizeFrontier(list).map((m) => m.slug))
-  const memory = (params: number) => `${Math.ceil(vramGb(params, quant))} GB`
+
+  const select = (label: string, value: string | number, set: (v: string) => void, list: [string | number, string][]) => (
+    <label>
+      {label}{' '}
+      <select className="usage-select" value={value} onChange={(e) => set(e.target.value)}>
+        {list.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+      </select>
+    </label>
+  )
+  const check = (label: string, key: 'scored' | 'vision' | 'open' | 'nsfw') => (
+    <label className="check">
+      <input type="checkbox" checked={filters[key]} onChange={(e) => change({ [key]: e.target.checked })} />
+      {label}
+    </label>
+  )
+  const any: [string, string] = ['', s.any]
 
   return (
     <>
       <div className="chart-filters">
+        <input className="search" type="search" placeholder={s.searchRepos} aria-label={s.searchRepos} value={filters.query} onChange={(e) => change({ query: e.target.value })} />
+        {select(s.kind, filters.kind, (v) => change({ kind: v as LocalFilters['kind'] }), [any, ['variants', s.allVariantKinds], ...KINDS.map((k): [string, string] => [k, s.kinds[k]])])}
+        {select(s.vram, filters.vram, (v) => change({ vram: Number(v) }), VRAM_OPTIONS.map((v) => [v, v === 0 ? s.noLimit : `${v} GB`]))}
+        {select(s.quant, filters.quant, (v) => change({ quant: v as Quant }), [['q4', 'Q4'], ['q8', 'Q8'], ['fp16', 'FP16']])}
+        {select(s.org, filters.org, (v) => change({ org: v }), [any, ...options.orgs.map((o): [string, string] => [o, o])])}
+        {select(s.format, filters.format, (v) => change({ format: v }), [any, ...options.formats.map((o): [string, string] => [o, o])])}
+        {select(s.license, filters.license, (v) => change({ license: v }), [any, ...options.licenses.map((o): [string, string] => [o, o])])}
+        {select(s.minDownloads, filters.minDownloads, (v) => change({ minDownloads: Number(v) }), DOWNLOAD_OPTIONS.map((v) => [v, v === 0 ? s.any : `${v.toLocaleString()}+`]))}
         <label>
-          {s.vram}{' '}
-          <select className="usage-select" value={vram} onChange={(e) => setVram(Number(e.target.value))}>
-            {VRAM_OPTIONS.map((v) => <option key={v} value={v}>{v === 0 ? s.noLimit : `${v} GB`}</option>)}
-          </select>
+          {s.releasedFrom}{' '}
+          <input type="date" value={filters.from} onChange={(e) => change({ from: e.target.value })} />
         </label>
-        <label>
-          {s.quant}{' '}
-          <select className="usage-select" value={quant} onChange={(e) => setQuant(e.target.value as Quant)}>
-            <option value="q4">Q4</option>
-            <option value="q8">Q8</option>
-            <option value="fp16">FP16</option>
-          </select>
-        </label>
-        <span className="muted">{list.length} {s.models.toLowerCase()} · {s.vramNote}</span>
+        {check(s.onlyScored, 'scored')}
+        {check(s.onlyVision, 'vision')}
+        {check(s.onlyOpen, 'open')}
+        {check(s.showNsfw, 'nsfw')}
+        <button type="button" className="btn" onClick={() => setFilters(DEFAULT_LOCAL_FILTERS)}>↺ {s.reset}</button>
       </div>
+      <p className="muted chart-hint">{s.vramNote}</p>
       <ScatterCard
         title={s.localTitle}
         hint={s.localHint}
@@ -58,11 +96,13 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
             name: m.aaName,
             x: m.parameters,
             y: m.intelligenceIndex,
-            details: [m.family, `${s.needs} (${quant.toUpperCase()}): ${memory(m.parameters)}`],
+            details: [m.family, `${s.needs} (${filters.quant.toUpperCase()}): ${Math.ceil(vramGb(m.parameters, filters.quant))} GB`],
             label: frontier.has(m.slug) ? m.aaName.replace(/^[^:]+:\s*/, '') : undefined,
           })),
         }]}
       />
+      {/* Remounted on a filter change, so that paging starts again from the top. */}
+      {data ? <LocalRepoTable key={JSON.stringify(filters)} rows={filtered} filters={filters} onFilters={change} s={s} onSelect={onSelect} /> : <p className="muted">{s.loading}</p>}
     </>
   )
 }

@@ -14,6 +14,10 @@ const it = {
   params: 'Parametri', needs: 'Memoria stimata', intel: 'Intelligenza', price: 'Prezzo (USD/1M, 80/20)', context: 'Contesto (token)', speed: 'Velocità (token/s)', date: 'Data di uscita',
   timeline: 'Intelligenza per data di uscita', open: 'Open weights', closed: 'Proprietari',
   contextPrice: 'Contesto e prezzo', speedIntel: 'Velocità e intelligenza', noData: 'Nessun dato', measured: 'Solo valori misurati, senza stime.',
+  reposTitle: 'Modelli scaricabili e varianti', reposHint: 'Da Hugging Face. ≈ è il punteggio del modello originale: le varianti non sono misurate e possono rendere diversamente. 🔒 richiede di accettare le condizioni.',
+  repo: 'Repository', kind: 'Tipo', kinds: { original: 'Originale', uncensored: 'Uncensored', finetune: 'Finetune', merge: 'Merge', adapter: 'Adapter (LoRA)', quant: 'Quantizzato' }, allVariantKinds: 'Tutte le varianti',
+  baseScore: 'Intelligenza base', downloads: 'Download (30 gg)', likes: 'Like', format: 'Formato', license: 'Licenza', org: 'Autore originale', minDownloads: 'Download minimi', releasedFrom: 'Pubblicato dal', any: 'Tutti',
+  searchRepos: 'Cerca modello o autore…', onlyScored: 'Solo con punteggio', onlyVision: 'Solo con visione', onlyOpen: 'Senza approvazione', showNsfw: 'Mostra NSFW', reset: 'Azzera filtri', showMore: 'Mostra altri', loading: 'Caricamento…',
 }
 
 const en: typeof it = {
@@ -29,6 +33,10 @@ const en: typeof it = {
   params: 'Parameters', needs: 'Estimated memory', intel: 'Intelligence', price: 'Price (USD/1M, 80/20)', context: 'Context (tokens)', speed: 'Speed (tokens/s)', date: 'Release date',
   timeline: 'Intelligence by release date', open: 'Open weights', closed: 'Proprietary',
   contextPrice: 'Context vs price', speedIntel: 'Speed vs intelligence', noData: 'No data', measured: 'Measured values only, no estimates.',
+  reposTitle: 'Downloadable models and variants', reposHint: 'From Hugging Face. ≈ is the original model\'s score: variants are not measured and may perform differently. 🔒 asks you to accept terms first.',
+  repo: 'Repository', kind: 'Type', kinds: { original: 'Original', uncensored: 'Uncensored', finetune: 'Finetune', merge: 'Merge', adapter: 'Adapter (LoRA)', quant: 'Quantized' }, allVariantKinds: 'All variants',
+  baseScore: 'Base intelligence', downloads: 'Downloads (30d)', likes: 'Likes', format: 'Format', license: 'License', org: 'Original author', minDownloads: 'Min downloads', releasedFrom: 'Published from', any: 'Any',
+  searchRepos: 'Search model or author…', onlyScored: 'With a score only', onlyVision: 'Vision only', onlyOpen: 'No approval needed', showNsfw: 'Show NSFW', reset: 'Reset filters', showMore: 'Show more', loading: 'Loading…',
 }
 
 export const CHART_STRINGS: Record<Lang, typeof it> = { it, en }
