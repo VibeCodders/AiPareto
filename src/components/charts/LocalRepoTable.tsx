@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import { vramGb } from '../../chartData'
+import { placement, vramGb } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { downloadBlob } from '../../download'
 import { groupLocal, localCsv, type LocalFilters, type LocalRow, type LocalSort } from '../../localData'
@@ -33,7 +33,10 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
       </td>
       <td>{s.kinds[r.kind]}{r.method && <div className="muted">{s.methods[r.method]}</div>}</td>
       <td className="num">{formatParams(r.params)}</td>
-      <td className="num">{r.params ? `${Math.ceil(vramGb(r.params, filters.quant))} GB` : '—'}</td>
+      <td className="num">
+        {r.params ? `${Math.ceil(vramGb(r.params, filters.quant))} GB` : '—'}
+        {r.params != null && placement(r.params, filters.quant, `${r.id} ${r.base ?? ''}`, filters.vram, filters.ram) === 'offload' && <div className="muted">{s.offload}</div>}
+      </td>
       <td className="num">
         {r.slug ? <button type="button" className="link-btn" onClick={() => onSelect(r.slug!)}>{r.inherited ? '≈ ' : ''}{r.score!.toFixed(1)}</button> : '—'}
       </td>

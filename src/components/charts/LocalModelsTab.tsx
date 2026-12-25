@@ -13,6 +13,7 @@ import type { LocalSummary } from '../../localSummary'
 import ScatterCard from './ScatterCard'
 
 const VRAM_OPTIONS = [0, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512]
+const RAM_OPTIONS = [0, 16, 32, 64, 128, 256]
 const LIKE_OPTIONS = [0, 10, 50, 100, 500]
 const CONTEXT_OPTIONS = [0, 8000, 32_000, 128_000, 200_000, 1_000_000]
 const METHODS = ['abliterated', 'heretic', 'retrained'] as const
@@ -66,7 +67,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
   const filtered = useMemo(() => filterLocal(rows, applied), [rows, applied])
 
   const words = filters.query.toLowerCase().split(/\s+/).filter(Boolean)
-  const list = localModels(models, filters.quant, filters.vram).filter((m) => words.every((w) => m.aaName.toLowerCase().includes(w)))
+  const list = localModels(models, filters.quant, filters.vram, filters.ram).filter((m) => words.every((w) => m.aaName.toLowerCase().includes(w)))
   const frontier = new Set(sizeFrontier(list).map((m) => m.slug))
 
   const select = (label: string, value: string | number, set: (v: string) => void, list: [string | number, string][]) => (
@@ -92,6 +93,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
         <input className="search" type="search" placeholder={s.searchRepos} aria-label={s.searchRepos} value={filters.query} onChange={(e) => change({ query: e.target.value })} />
         {select(s.kind, filters.kind, (v) => change({ kind: v as LocalFilters['kind'] }), [any, ['variants', s.allVariantKinds], ...KINDS.map((k): [string, string] => [k, s.kinds[k]])])}
         {select(s.vram, filters.vram, (v) => change({ vram: Number(v) }), VRAM_OPTIONS.map((v) => [v, v === 0 ? s.noLimit : `${v} GB`]))}
+        {select(s.ram, filters.ram, (v) => change({ ram: Number(v) }), RAM_OPTIONS.map((v) => [v, v === 0 ? s.gpuOnly : `${v} GB`]))}
         {select(s.quant, filters.quant, (v) => change({ quant: v as Quant }), [['q4', 'Q4'], ['q8', 'Q8'], ['fp16', 'FP16']])}
         {select(s.org, filters.org, (v) => change({ org: v }), [any, ...options.orgs.map((o): [string, string] => [o, o])])}
         {select(s.format, filters.format, (v) => change({ format: v }), [any, ...options.formats.map((o): [string, string] => [o, o])])}

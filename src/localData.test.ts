@@ -1,3 +1,4 @@
+import { placement } from './chartData'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, groupLocal, localCsv, localRows, parseLocalFilters, withLocalFilters } from './localData'
 import type { LocalRepo } from './localTypes'
@@ -61,5 +62,14 @@ describe('local models', () => {
   })
   it('lists filter choices by use', () => {
     expect(choices(rows, (r) => [r.org])).toEqual(['Qwen', 'z'])
+  })
+})
+
+describe('placement', () => {
+  it('lets a mixture-of-experts model spill into system memory', () => {
+    expect(placement(35e9, 'q4', 'Qwen/Qwen4-35B-A3B', 12, 32)).toBe('offload')
+    expect(placement(35e9, 'q4', 'Qwen/Qwen4-35B-A3B', 12, 0)).toBeNull()
+    expect(placement(35e9, 'q4', 'a/Dense-35B', 12, 32)).toBeNull()
+    expect(placement(9e9, 'q4', 'a/Dense-9B', 12, 32)).toBe('gpu')
   })
 })
