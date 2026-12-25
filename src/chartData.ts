@@ -45,13 +45,27 @@ export function vramGb(parameters: number, quant: Quant): number {
   return (parameters * QUANT_BYTES[quant] * 1.2) / 1e9
 }
 
+// Mixture-of-experts models by name: "35B-A3B", "8x7B", and families known to be built so.
+const MOE = /(?<![a-z0-9])a\d+(\.\d+)?b(?![a-z0-9])|\d+x\d+b|(?<![a-z])moe(?![a-z])|mixtral|gpt-oss|deepseek[-_ ]?(v[34]|r1(?!.*distill))|kimi[-_ ]?k\d|minimax[-_ ]?m\d|qwen[\d.]*[-_ ].*next/i
+export const isMoe = (name: string) => MOE.test(name)
+
+/**
+ * Where a model can run: all in video memory, or (llama.cpp, for mixture-of-experts only) with
+ * the experts left in system memory. Null when it does not fit. `vram` 0 means no limit.
+ */
+export function placement(parameters: number, quant: Quant, name: string, vram: number, ram: number): 'gpu' | 'offload' | null {
+  const need = vramGb(parameters, quant)
+  if (vram <= 0 || need <= vram) return 'gpu'
+  return isMoe(name) && need <= vram + ram ? 'offload' : null
+}
+
 export type LocalModel = Model & { parameters: number; intelligenceIndex: number }
 
 /** Open-weights models with both size and score; `maxVramGb` 0 means no limit. */
-export function localModels(models: Model[], quant: Quant, maxVramGb: number): LocalModel[] {
+export function localModels(models: Model[], quant: Quant, maxVramGb: number, ramGb = 0): LocalModel[] {
   return effortVariants(models).filter(
     (m): m is LocalModel =>
-      m.openWeights && !!m.parameters && m.intelligenceIndex != null && (maxVramGb <= 0 || vramGb(m.parameters, quant) <= maxVramGb),
+      m.openWeights && !!m.parameters && m.intelligenceIndex != null && placement(m.parameters, quant, `${m.aaName} ${m.huggingFaceId ?? ''}`, maxVramGb, ramGb) != null,
   )
 }
 

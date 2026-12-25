@@ -1,5 +1,5 @@
 /** Joining the Hub repos with the site's scores, then filtering and sorting them (pure). */
-import { QUANT_BYTES, effortVariants, vramGb, type Quant } from './chartData'
+import { QUANT_BYTES, effortVariants, placement, type Quant } from './chartData'
 import type { LocalKind, LocalRepo } from './localTypes'
 import type { Model } from './types'
 
@@ -43,6 +43,8 @@ export interface LocalFilters {
   /** '' for all, 'variants' for everything but originals. */
   kind: '' | 'variants' | LocalKind
   vram: number
+  /** System memory for the experts of a MoE model that do not fit the video memory. */
+  ram: number
   quant: Quant
   org: string
   format: string
@@ -66,7 +68,7 @@ export interface LocalFilters {
 }
 
 export const DEFAULT_LOCAL_FILTERS: LocalFilters = {
-  query: '', kind: '', vram: 0, quant: 'q4', org: '', format: '', license: '', use: '', language: '', method: '', minContext: 0, minLikes: 0, group: false, minDownloads: 0, from: '',
+  query: '', kind: '', vram: 0, ram: 32, quant: 'q4', org: '', format: '', license: '', use: '', language: '', method: '', minContext: 0, minLikes: 0, group: false, minDownloads: 0, from: '',
   scored: false, vision: false, open: false, nsfw: false, sort: 'downloads', desc: true,
 }
 
@@ -76,7 +78,7 @@ export function filterLocal(rows: LocalRow[], f: LocalFilters): LocalRow[] {
     (r) =>
       (f.nsfw || !r.nsfw) &&
       (f.kind === '' || (f.kind === 'variants' ? r.kind !== 'original' : r.kind === f.kind)) &&
-      (f.vram <= 0 || (r.params != null && vramGb(r.params, f.quant) <= f.vram)) &&
+      (f.vram <= 0 || (r.params != null && placement(r.params, f.quant, `${r.id} ${r.base ?? ''}`, f.vram, f.ram) != null)) &&
       (!f.org || r.org === f.org) &&
       (!f.format || r.formats.includes(f.format)) &&
       (!f.license || r.license === f.license) &&
