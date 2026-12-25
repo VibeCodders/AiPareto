@@ -29,6 +29,24 @@ export function isRunnable(r: Pick<LocalRepo, 'id' | 'base'>): boolean {
   return ![r.id, r.base ?? ''].some((id) => NOT_CHAT_NAME.test(name(id))) && !DRAFT_NAME.test(name(r.id))
 }
 
+/**
+ * How many repos were built on each one, directly or through others. `earlier` are repos of
+ * previous runs, of which only the original is known.
+ */
+export function countDescendants(found: Map<string, HubModel>, earlier: Pick<LocalRepo, 'id' | 'base'>[] = []): Map<string, number> {
+  const count = new Map<string, number>()
+  const add = (id: string) => count.set(id, (count.get(id) ?? 0) + 1)
+  for (const m of found.values()) {
+    const seen = new Set([m.id])
+    for (let id = parentsOf(m.tags).ids[0]; id && !seen.has(id); id = parentsOf(found.get(id)?.tags).ids[0]) {
+      seen.add(id)
+      add(id)
+    }
+  }
+  for (const r of earlier) if (r.base && !found.has(r.id)) add(r.base)
+  return count
+}
+
 /** Text and vision chat models only: image generators, embedders and so on are left out. */
 /** `isParent`: chat models were made from it, which speaks for an untagged repo. */
 export function isLanguageModel(m: HubModel, isParent = false): boolean {

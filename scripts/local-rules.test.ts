@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanRepos, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
+import { cleanRepos, countDescendants, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
 
 const base: HubModel = { id: 'Qwen/Q-8B', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['safetensors', 'license:apache-2.0'] }
 const tune: HubModel = { id: 'x/Q-8B-abliterated', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['base_model:Qwen/Q-8B', 'base_model:finetune:Qwen/Q-8B'] }
@@ -54,6 +54,11 @@ describe('local rules', () => {
     expect(isLanguageModel({ id: 'a/Base-24B' })).toBe(false)
     expect(isLanguageModel({ id: 'a/Base-24B' }, true)).toBe(true)
     expect(cleanRepos([toRepo({ id: 'a/Base-95B' })])[0].params).toBe(95e9)
+  })
+  it('counts what was built on a model, directly or not', () => {
+    const child = (id: string, parent: string) => [id, { id, tags: [`base_model:finetune:${parent}`] }] as [string, { id: string; tags: string[] }]
+    const count = countDescendants(new Map([child('b/mid', 'a/root'), child('c/leaf', 'b/mid')]), [{ id: 'd/old', base: 'a/root' }])
+    expect([count.get('a/root'), count.get('b/mid')]).toEqual([3, 1])
   })
   it("does not read a use in the author's name", () => {
     expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])
