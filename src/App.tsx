@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import modelsData from './data/models.json'
+import estimatePatchData from 'virtual:estimates'
+import { applyEstimates } from './estimatePatch'
 import metaData from './data/meta.json'
 import subscriptionsData from './data/subscriptions.json'
 import type { CostView, EfficiencyWeights, MetricKey, Model, Point, SubscriptionPlan, ValueScoreBase } from './types'
@@ -12,7 +14,7 @@ import { deletePreset, getPreset, listPresets, savePreset, type Preset } from '.
 import { exportModelsCsv } from './csv'
 import { downloadChartPng } from './chartExport'
 import { useTransientFlag } from './useTransientFlag'
-import { estimateModels, isCostEstimated, isEstimated, type EstimatedModel } from './estimation'
+import { isCostEstimated, isEstimated, type EstimatedModel } from './estimation'
 import { colorFor } from './modelMeta'
 import ParetoChart, { type SizeBy } from './components/ParetoChart'
 import ModelTable from './components/ModelTable'
@@ -144,7 +146,7 @@ export default function App({ page }: { page: Page }) {
   }, [])
 
   // Fills missing benchmark/spec values (flagged as estimates) when the user opts in.
-  const DISPLAY_BASE: Model[] = useMemo(() => (estimateMissing ? estimateModels(BASE_MODELS) : BASE_MODELS), [estimateMissing])
+  const DISPLAY_BASE: Model[] = useMemo(() => (estimateMissing ? applyEstimates(BASE_MODELS, estimatePatchData) : BASE_MODELS), [estimateMissing])
 
   // Synthesize combined Model items with subscriptions calculated dynamically based on usageFactor
   const ALL_ITEMS = useMemo(() => {
