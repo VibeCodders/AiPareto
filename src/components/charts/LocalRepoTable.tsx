@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { vramGb } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
-import type { LocalFilters, LocalRow, LocalSort } from '../../localData'
+import { downloadBlob } from '../../download'
+import { groupLocal, localCsv, type LocalFilters, type LocalRow, type LocalSort } from '../../localData'
 import { formatParams, formatTokens } from '../../pareto'
 
 const PAGE = 50
+// A popular model has a thousand variants: they open a few at a time.
+const VARIANT_PAGE = 25
 
 interface Props {
   rows: LocalRow[]
@@ -16,6 +19,31 @@ interface Props {
 
 export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }: Props) {
   const [shown, setShown] = useState(PAGE)
+  /** Variants shown under each open model. */
+  const [open, setOpen] = useState<Record<string, number>>({})
+  const groups = filters.group ? groupLocal(rows) : rows.map((head) => ({ head, variants: [] as LocalRow[] }))
+  const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: prev[id] ? 0 : VARIANT_PAGE }))
+  const row = (r: LocalRow, variants: number, child: boolean) => (
+    <tr key={r.id} className={child ? 'variant-row' : undefined}>
+      <td className="repo-cell">
+        <a href={`https://huggingface.co/${r.id}`} target="_blank" rel="noreferrer">{r.id}</a>
+        {r.base && <div className="muted">← {r.base}</div>}
+        {(r.uses.length > 0 || r.languages.includes('it')) && <div className="muted">{[...r.uses.map((u) => s.uses[u as keyof typeof s.uses]), ...(r.languages.includes('it') ? [s.languageNames.it] : [])].join(' · ')}</div>}
+        {variants > 0 && <div><button type="button" className="link-btn" aria-expanded={!!open[r.id]} onClick={() => toggle(r.id)}>{open[r.id] ? '▾' : '▸'} {variants} {s.variants}</button></div>}
+      </td>
+      <td>{s.kinds[r.kind]}{r.method && <div className="muted">{s.methods[r.method]}</div>}</td>
+      <td className="num">{formatParams(r.params)}</td>
+      <td className="num">{r.params ? `${Math.ceil(vramGb(r.params, filters.quant))} GB` : '—'}</td>
+      <td className="num">
+        {r.slug ? <button type="button" className="link-btn" onClick={() => onSelect(r.slug!)}>{r.inherited ? '≈ ' : ''}{r.score!.toFixed(1)}</button> : '—'}
+      </td>
+      <td className="num">{formatTokens(r.downloads)}</td>
+      <td className="num">{r.likes}</td>
+      <td className="num">{r.created ?? '—'}</td>
+      <td>{r.formats.join(', ') || '—'}</td>
+      <td>{r.license ?? '—'}{r.gated ? ' 🔒' : ''}</td>
+    </tr>
+  )
   const header = (key: LocalSort, label: string) => (
     <th className="num" aria-sort={filters.sort === key ? (filters.desc ? 'descending' : 'ascending') : undefined}>
       <button type="button" className="link-btn" onClick={() => onFilters({ sort: key, desc: filters.sort === key ? !filters.desc : true })}>
@@ -25,7 +53,10 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
   )
   return (
     <section className="chart-card">
-      <h3>{s.reposTitle} ({rows.length})</h3>
+      <div className="chart-head">
+        <h3>{s.reposTitle} ({rows.length})</h3>
+        <button type="button" className="csv-btn" onClick={() => downloadBlob(new Blob([localCsv(rows)], { type: 'text/csv;charset=utf-8' }), 'local-models.csv')}>⬇ CSV</button>
+      </div>
       <p className="muted chart-hint">{s.reposHint}</p>
       <div className="table-wrap">
         <table className="model-table repo-table">
@@ -44,30 +75,24 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
             </tr>
           </thead>
           <tbody>
-            {rows.slice(0, shown).map((r) => (
-              <tr key={r.id}>
-                <td className="repo-cell">
-                  <a href={`https://huggingface.co/${r.id}`} target="_blank" rel="noreferrer">{r.id}</a>
-                  {r.base && <div className="muted">← {r.base}</div>}
-                </td>
-                <td>{s.kinds[r.kind]}</td>
-                <td className="num">{formatParams(r.params)}</td>
-                <td className="num">{r.params ? `${Math.ceil(vramGb(r.params, filters.quant))} GB` : '—'}</td>
-                <td className="num">
-                  {r.slug ? <button type="button" className="link-btn" onClick={() => onSelect(r.slug!)}>{r.inherited ? '≈ ' : ''}{r.score!.toFixed(1)}</button> : '—'}
-                </td>
-                <td className="num">{formatTokens(r.downloads)}</td>
-                <td className="num">{r.likes}</td>
-                <td className="num">{r.created ?? '—'}</td>
-                <td>{r.formats.join(', ') || '—'}</td>
-                <td>{r.license ?? '—'}{r.gated ? ' 🔒' : ''}</td>
-              </tr>
+            {groups.slice(0, shown).map(({ head, variants }) => (
+              <Fragment key={head.id}>
+                {row(head, variants.length, false)}
+                {variants.slice(0, open[head.id] ?? 0).map((v) => row(v, 0, true))}
+                {!!open[head.id] && variants.length > open[head.id] && (
+                  <tr className="variant-row">
+                    <td className="repo-cell" colSpan={10}>
+                      <button type="button" className="btn" onClick={() => setOpen((prev) => ({ ...prev, [head.id]: prev[head.id] + VARIANT_PAGE }))}>{s.showMore} ({variants.length - open[head.id]})</button>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </table>
       </div>
       {rows.length === 0 && <p className="muted">{s.noData}</p>}
-      {rows.length > shown && <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>{s.showMore}</button>}
+      {groups.length > shown && <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>{s.showMore}</button>}
     </section>
   )
 }
