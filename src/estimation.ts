@@ -1,5 +1,5 @@
 import type { CostView, MetricKey, Model, ValueScoreBase } from './types'
-import knownParams from './data/known-params.json'
+import { knownSize } from './knownParams'
 
 /**
  * Estimation of missing benchmark, spec, and cost values.
@@ -148,8 +148,6 @@ function parseParamValue(numStr: string, unit: string): number | null {
   if (u === 'm') return Math.round(n * 1e6)
   return null
 }
-
-const KNOWN_PARAMS: Record<string, { parameters: number; activeParameters?: number }> = knownParams as Record<string, { parameters: number; activeParameters?: number }>
 
 function extractActiveFromText(text: string): number | null {
   const t = text.toLowerCase()
@@ -402,9 +400,7 @@ export function estimateModels(models: Model[]): EstimatedModel[] {
 
     // Step 1.5: Fill known exact parameter counts before k-NN estimation
     if (out.parameters == null || out.activeParameters == null) {
-      const text = `${out.name} ${out.id} ${out.aaName}`.toLowerCase().replace(/[–—\s]+/g, '-')
-      const known = KNOWN_PARAMS[out.id.split('/').pop() ?? '']
-      ?? Object.entries(KNOWN_PARAMS).find(([k]) => text.includes(k))?.[1]
+      const known = knownSize(`${out.name} ${out.id} ${out.aaName}`)
       if (known) {
         if (out.parameters == null && known.parameters != null) {
           out.parameters = known.parameters
