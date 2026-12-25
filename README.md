@@ -101,7 +101,7 @@ già presenti nel sito, i più scaricati e le varianti fatte da altri (uncensore
 finetune, merge, adapter, quantizzazioni), ognuna collegata al modello originale. Il risultato è
 `src/data/local.json`, caricato solo da `local.html`.
 
-- Sono elencate le varianti con almeno 5000 download in 30 giorni o 50 like (originali: 1000 o 20).
+- Sono elencate le varianti con almeno 1000 download in 30 giorni o 10 like (originali: 500 o 10).
 - Il punteggio mostrato con `≈` è quello del modello originale: le varianti non sono misurate.
 - I repository taggati NSFW sono nascosti finché non si attiva il filtro.
 - La raccolta dura circa 15 minuti per i limiti dell'API; con `HF_TOKEN` il limite è più alto.

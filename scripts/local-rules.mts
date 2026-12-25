@@ -1,5 +1,5 @@
 /** Turning Hugging Face Hub answers into local-model entries (pure, no I/O). */
-import type { LocalKind, LocalRepo } from '../src/localTypes.ts'
+import { LANGUAGES, type LocalKind, type LocalRepo } from '../src/localTypes.ts'
 
 export interface HubModel {
   id: string
@@ -54,6 +54,27 @@ export function formatsOf(m: HubModel): string[] {
   return FORMATS.filter(([name, re]) => (name === 'gguf' && m.gguf != null) || words.some((w) => re.test(w))).map(([name]) => name)
 }
 
+const USE_WORDS: [string, RegExp][] = [
+  ['code', /coder|(^|[-_/])code($|[-_])|programming/i],
+  ['reasoning', /reason|think/i],
+  ['tools', /function[-_ ]?call|tool[-_ ]?(use|call)|agentic/i],
+  ['roleplay', /role[-_ ]?play|(^|[-_/])rp($|[-_])|storytelling|creative[-_ ]writing/i],
+  ['math', /(^|[-_/])math($|[-_])|mathematics/i],
+  ['medical', /medic|clinical|(^|[-_/])med($|[-_])/i],
+]
+
+export function usesOf(m: HubModel): string[] {
+  // "base_model:…" tags name the parent: its words are not this repo's claims.
+  const words = [m.id, ...(m.tags ?? []).filter((t) => !t.startsWith('base_model:'))]
+  return USE_WORDS.filter(([, re]) => words.some((w) => re.test(w))).map(([name]) => name)
+}
+
+export function methodOf(m: HubModel): LocalRepo['method'] {
+  if (kindOf(m) !== 'uncensored') return null
+  const text = [m.id, ...(m.tags ?? [])].join(' ')
+  return /heretic/i.test(text) ? 'heretic' : /abliterat/i.test(text) ? 'abliterated' : 'retrained'
+}
+
 /** Outside this range the number is an embedder, a draft head or a broken header. */
 const plausible = (n: number | undefined) => (n != null && n >= 1e8 && n <= 1e13 ? n : null)
 
@@ -72,12 +93,18 @@ export function toRepo(m: HubModel): LocalRepo {
     vision: m.pipeline_tag === 'image-text-to-text' || m.pipeline_tag === 'any-to-any',
     gated: !!m.gated,
     nsfw: !!m.tags?.includes('not-for-all-audiences') || /nsfw/i.test(m.id),
+    uses: usesOf(m),
+    languages: LANGUAGES.filter((l) => m.tags?.includes(l)),
+    method: methodOf(m),
   }
 }
 
 /** Below this a repo is hardly used: the file would grow tenfold to list it. */
 export const isRelevant = (r: LocalRepo) =>
-  r.kind === 'original' ? r.downloads >= 1000 || r.likes >= 20 : r.downloads >= 5000 || r.likes >= 50
+  r.kind === 'original' ? r.downloads >= 500 || r.likes >= 10 : r.downloads >= 1000 || r.likes >= 10
+
+/** One line of the file: empty values are left out. */
+export const compact = (r: LocalRepo) => JSON.stringify(r, (_, v) => (v === null || v === false || (Array.isArray(v) && v.length === 0) ? undefined : v))
 
 /**
  * Point every variant at its original model, following chains (quant of a finetune of X → X),
