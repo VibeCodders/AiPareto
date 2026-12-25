@@ -47,6 +47,7 @@ jobs:
           test -d dist
           test -f dist/index.html
           test -s dist/index.html
+          test -s dist/404.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v4
