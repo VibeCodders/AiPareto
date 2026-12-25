@@ -9,11 +9,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { decodeLocal, encodeLocal } from '../src/localFormat.ts'
-import { cleanRepos, countDescendants, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
+import { cleanRepos, countDescendants, parentsToAsk, stillSkipped, type Skipped, isLanguageModel, isRelevant, linkToBases, parentsOf, type HubModel } from './local-rules.mts'
 import { UA } from './shared.mts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const OUT = path.join(ROOT, 'src', 'data', 'local.json')
+const SKIPPED = path.join(ROOT, 'src', 'data', 'local-skipped.json')
 const API = 'https://huggingface.co/api/models'
 const EXPAND = ['tags', 'pipeline_tag', 'downloads', 'likes', 'createdAt', 'gated', 'safetensors', 'gguf', 'siblings']
 
@@ -57,11 +58,14 @@ const expanded = (params: Record<string, string> = {}) => {
 }
 
 /** A single repository. Parents named in tags may be gone or private: that is not a failure. */
-async function one(id: string): Promise<void> {
+async function one(id: string): Promise<boolean> {
   try {
     keep((await request(`${API}/${id.split('/').map(encodeURIComponent).join('/')}?${expanded()}`)).body as HubModel)
+    return true
   } catch (e) {
     console.warn(`  ⚠ ${e}`)
+    // Gone or private is an answer; anything else is worth another try next time.
+    return /Error: 40[134] /.test(String(e))
   }
 }
 
@@ -122,28 +126,41 @@ async function main() {
   console.log(`— ${some.length} of ${unseen.length} GGUF repos without a file list…`)
   for (const { r } of some) await one(r.id)
 
-  // One request each, the most built upon first; a fetched parent can name a further one.
-  // A single variant is not worth a request.
+  // Originals already listed are not asked again, apart from a few to refresh their figures.
+  const builtOn = countDescendants(found, previous)
+  const stale = previous.filter((r) => !found.has(r.id) && (builtOn.get(r.id) ?? 0) > 1)
+  const refresh = stale.map((r) => ({ r, order: Math.random() })).sort((a, b) => a.order - b.order).slice(0, 150)
+  console.log(`— refreshing ${refresh.length} of ${stale.length} originals…`)
+  for (const { r } of refresh) await one(r.id)
+
+  // One request each; a fetched parent can name a further one. A single variant is not worth one.
+  const skipped = stillSkipped(fs.existsSync(SKIPPED) ? (JSON.parse(fs.readFileSync(SKIPPED, 'utf8')) as Skipped) : {}, new Date())
+  const answered: string[] = []
   const tried = new Set<string>()
   let built = countDescendants(found, previous)
   for (let round = 1; round <= 3; round++) {
-    const missing = [...built].filter(([id, n]) => n > 1 && !found.has(id) && !tried.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 1500 - tried.size)
+    const missing = parentsToAsk(built, found, previous, skipped).filter((id) => !tried.has(id)).slice(0, 1500 - tried.size)
     console.log(`— ${missing.length} missing parents…`)
-    for (const [id] of missing) {
+    for (const id of missing) {
       tried.add(id)
-      await one(id)
+      if (await one(id)) answered.push(id)
     }
     built = countDescendants(found, previous)
   }
 
   if (failures > requests * 0.1) throw new Error(`${failures} of ${requests} requests failed: keeping the previous file`)
 
-  const fresh = linkToBases([...found.values()].filter((m) => isLanguageModel(m, (built.get(m.id) ?? 0) > 1)))
+  const fresh = linkToBases([...found.values()].filter((m) => isLanguageModel(m, (built.get(m.id) ?? 0) > 1)), previous)
   const byId = new Map([...previous, ...fresh].map((r) => [r.id, r]))
   const repos = cleanRepos([...byId.values()]).filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))
   if (repos.length === 0) throw new Error('nothing collected')
 
   fs.writeFileSync(OUT, encodeLocal({ fetchedAt: new Date().toISOString(), repos }))
+  const listed = new Set(repos.map((r) => r.id.toLowerCase()))
+  const day = () => new Date(Date.now() - Math.random() * 14 * 86_400_000).toISOString().slice(0, 10)
+  // Spread over two weeks, so that they do not all come due in the same run.
+  for (const id of answered) if (!listed.has(id.toLowerCase())) skipped[id] = day()
+  fs.writeFileSync(SKIPPED, `${JSON.stringify(skipped, Object.keys(skipped).sort(), 1)}\n`)
   const kinds = repos.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.kind]: (acc[r.kind] ?? 0) + 1 }), {})
   console.log(`— wrote ${repos.length} repos (${requests} requests, ${failures} failed)`, kinds)
 }
