@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanRepos, countDescendants, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
+import { cleanRepos, countDescendants, inferBases, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
 
 const base: HubModel = { id: 'Qwen/Q-8B', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['safetensors', 'license:apache-2.0'] }
 const tune: HubModel = { id: 'x/Q-8B-abliterated', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['base_model:Qwen/Q-8B', 'base_model:finetune:Qwen/Q-8B'] }
@@ -59,6 +59,15 @@ describe('local rules', () => {
     const child = (id: string, parent: string) => [id, { id, tags: [`base_model:finetune:${parent}`] }] as [string, { id: string; tags: string[] }]
     const count = countDescendants(new Map([child('b/mid', 'a/root'), child('c/leaf', 'b/mid')]), [{ id: 'd/old', base: 'a/root' }])
     expect([count.get('a/root'), count.get('b/mid')]).toEqual([3, 1])
+  })
+  it('finds the original of a copy that names none', () => {
+    const repo = (id: string) => toRepo({ id, safetensors: { total: 9e9 } })
+    const ids = ['a/Big-9B', 'a/Big-9B-GGUF', 'b/Big-9B-Uncensored-b-Aggressive', 'c/Other-9B-MLX-4bit', 'x/Twin', 'y/Twin', 'z/Twin-GGUF']
+    expect(inferBases(ids.map(repo)).map((r) => r.base)).toEqual([null, 'a/Big-9B', 'a/Big-9B', null, null, null, null])
+    expect(inferBases(ids.map(repo))[1].kind).toBe('quant')
+  })
+  it('sizes a renamed Qwen4 finetune by its name', () => {
+    expect(cleanRepos([toRepo({ id: 'a/Darwin-35B', safetensors: { total: 56.4e9 } })])[0].params).toBe(35e9)
   })
   it("does not read a use in the author's name", () => {
     expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])
