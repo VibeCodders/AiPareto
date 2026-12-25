@@ -41,23 +41,38 @@ async function request(url: string): Promise<{ body: unknown; link: string | nul
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       return { body, link: res.headers.get('link') }
     } catch (e) {
-      if (attempt >= 4) throw new Error(`${url}: ${e}`)
+      if (attempt >= 4 || /Error: 40[134] /.test(String(e))) throw new Error(`${url}: ${e}`)
       await sleep(2000 * attempt)
     }
   }
 }
 
+const keep = (m: HubModel) => found.set(m.id, { ...m, gguf: m.gguf && { total: m.gguf.total, context_length: m.gguf.context_length } })
+const expanded = (params: Record<string, string> = {}) => {
+  const query = new URLSearchParams(params)
+  for (const field of EXPAND) query.append('expand[]', field)
+  return query
+}
+
+/** A single repository. Parents named in tags may be gone or private: that is not a failure. */
+async function one(id: string): Promise<void> {
+  try {
+    keep((await request(`${API}/${id.split('/').map(encodeURIComponent).join('/')}?${expanded()}`)).body as HubModel)
+  } catch (e) {
+    console.warn(`  ⚠ ${e}`)
+  }
+}
+
 /** Up to `max` models of a Hub listing, most downloaded first. */
 async function list(params: Record<string, string>, max: number): Promise<void> {
-  const query = new URLSearchParams({ ...params, sort: 'downloads', limit: String(Math.min(max, 1000)) })
-  for (const field of EXPAND) query.append('expand[]', field)
+  const query = expanded({ ...params, sort: 'downloads', limit: String(Math.min(max, 1000)) })
   let url: string | undefined = `${API}?${query}`
   let count = 0
   try {
     while (url && count < max) {
       const { body, link }: { body: unknown; link: string | null } = await request(url)
       const page = body as HubModel[]
-      for (const m of page) found.set(m.id, { ...m, gguf: m.gguf && { total: m.gguf.total, context_length: m.gguf.context_length } })
+      page.forEach(keep)
       count += page.length
       url = /<([^>]+)>;\s*rel="next"/.exec(link ?? '')?.[1]
     }
@@ -91,21 +106,25 @@ async function main() {
   console.log(`— variants of ${bases.length} base models…`)
   let done = 0
   for (const id of bases) {
-    if (!found.has(id)) await list({ id }, 1).catch(() => {})
+    if (!found.has(id)) await one(id)
     await list({ filter: `base_model:${id}` }, 100)
     if (++done % 50 === 0) console.log(`  ${done}/${bases.length} (${found.size} repos, ${requests} requests)`)
   }
 
   // Parents seen only as a tag: without them a variant has no size and no real original.
-  const missing = new Set([...found.values()].flatMap((m) => parentsOf(m.tags).ids.slice(0, 1)).filter((id) => !found.has(id)))
-  console.log(`— ${missing.size} missing parents…`)
-  const authors = [...new Set([...missing].map((id) => id.split('/')[0]))].filter(Boolean)
-  // A whole page per author: the parent is often not among their most downloaded.
-  for (const author of authors.slice(0, 600)) await list({ author }, 1000)
+  const children = new Map<string, number>()
+  for (const m of found.values()) {
+    const [parent] = parentsOf(m.tags).ids
+    if (parent) children.set(parent, (children.get(parent) ?? 0) + 1)
+  }
+  // One request each, the most built upon first. A single variant is not worth one.
+  const missing = [...children].filter(([id, n]) => n > 1 && !found.has(id)).sort((a, b) => b[1] - a[1])
+  console.log(`— ${missing.length} missing parents…`)
+  for (const [id] of missing.slice(0, 900)) await one(id)
 
   if (failures > requests * 0.1) throw new Error(`${failures} of ${requests} requests failed: keeping the previous file`)
 
-  const fresh = linkToBases([...found.values()].filter(isLanguageModel))
+  const fresh = linkToBases([...found.values()].filter((m) => isLanguageModel(m, (children.get(m.id) ?? 0) > 1)))
   const previous = fs.existsSync(OUT) ? decodeLocal(JSON.parse(fs.readFileSync(OUT, 'utf8'))).repos : []
   const byId = new Map([...previous, ...fresh].map((r) => [r.id, r]))
   const repos = cleanRepos([...byId.values()]).filter((r) => r.params != null && isRelevant(r)).sort((a, b) => b.downloads - a.downloads || a.id.localeCompare(b.id))

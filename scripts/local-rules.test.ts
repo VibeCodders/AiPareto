@@ -50,6 +50,11 @@ describe('local rules', () => {
     ]).map((r) => r.params)
     expect(sizes).toEqual([120e9, 27e9, 27e9, 27e9, 108e9, 4e9])
   })
+  it('keeps an untagged original that others build on, sized by its name', () => {
+    expect(isLanguageModel({ id: 'a/Base-24B' })).toBe(false)
+    expect(isLanguageModel({ id: 'a/Base-24B' }, true)).toBe(true)
+    expect(cleanRepos([toRepo({ id: 'a/Base-95B' })])[0].params).toBe(95e9)
+  })
   it("does not read a use in the author's name", () => {
     expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])
   })
