@@ -2,13 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { localModels, sizeFrontier, vramGb, type Quant } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, localRows, parseLocalFilters, withLocalFilters, type LocalFilters } from '../../localData'
-import { hydrateRepo, type LocalData, type LocalKind } from '../../localTypes'
-import { formatParams } from '../../pareto'
+import { LANGUAGES, USES, hydrateRepo, type LocalData, type LocalKind } from '../../localTypes'
+import { formatParams, formatTokens } from '../../pareto'
 import type { Model } from '../../types'
 import LocalRepoTable from './LocalRepoTable'
 import ScatterCard from './ScatterCard'
 
 const VRAM_OPTIONS = [0, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512]
+const LIKE_OPTIONS = [0, 10, 50, 100, 500]
+const CONTEXT_OPTIONS = [0, 8000, 32_000, 128_000, 200_000, 1_000_000]
+const METHODS = ['abliterated', 'heretic', 'retrained'] as const
 const DOWNLOAD_OPTIONS = [0, 1000, 10_000, 100_000, 1_000_000]
 const KINDS: LocalKind[] = ['original', 'uncensored', 'finetune', 'merge', 'adapter', 'quant']
 
@@ -56,7 +59,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
       </select>
     </label>
   )
-  const check = (label: string, key: 'scored' | 'vision' | 'open' | 'nsfw') => (
+  const check = (label: string, key: 'scored' | 'vision' | 'open' | 'nsfw' | 'group') => (
     <label className="check">
       <input type="checkbox" checked={filters[key]} onChange={(e) => change({ [key]: e.target.checked })} />
       {label}
@@ -75,10 +78,16 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
         {select(s.format, filters.format, (v) => change({ format: v }), [any, ...options.formats.map((o): [string, string] => [o, o])])}
         {select(s.license, filters.license, (v) => change({ license: v }), [any, ...options.licenses.map((o): [string, string] => [o, o])])}
         {select(s.minDownloads, filters.minDownloads, (v) => change({ minDownloads: Number(v) }), DOWNLOAD_OPTIONS.map((v) => [v, v === 0 ? s.any : `${v.toLocaleString()}+`]))}
+        {select(s.use, filters.use, (v) => change({ use: v }), [any, ...USES.map((u): [string, string] => [u, s.uses[u]])])}
+        {select(s.language, filters.language, (v) => change({ language: v }), [any, ...LANGUAGES.map((l): [string, string] => [l, s.languageNames[l]])])}
+        {select(s.method, filters.method, (v) => change({ method: v }), [any, ...METHODS.map((m): [string, string] => [m, s.methods[m]])])}
+        {select(s.minContext, filters.minContext, (v) => change({ minContext: Number(v) }), CONTEXT_OPTIONS.map((v) => [v, v === 0 ? s.any : `${formatTokens(v)}+`]))}
+        {select(s.minLikes, filters.minLikes, (v) => change({ minLikes: Number(v) }), LIKE_OPTIONS.map((v) => [v, v === 0 ? s.any : `${v}+`]))}
         <label>
           {s.releasedFrom}{' '}
           <input type="date" value={filters.from} onChange={(e) => change({ from: e.target.value })} />
         </label>
+        {check(s.groupByModel, 'group')}
         {check(s.onlyScored, 'scored')}
         {check(s.onlyVision, 'vision')}
         {check(s.onlyOpen, 'open')}

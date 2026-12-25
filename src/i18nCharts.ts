@@ -17,6 +17,10 @@ const it = {
   reposTitle: 'Modelli scaricabili e varianti', reposHint: 'Da Hugging Face. ≈ è il punteggio del modello originale: le varianti non sono misurate e possono rendere diversamente. 🔒 richiede di accettare le condizioni.',
   repo: 'Repository', kind: 'Tipo', kinds: { original: 'Originale', uncensored: 'Uncensored', finetune: 'Finetune', merge: 'Merge', adapter: 'Adapter (LoRA)', quant: 'Quantizzato' }, allVariantKinds: 'Tutte le varianti',
   baseScore: 'Intelligenza base', downloads: 'Download (30 gg)', likes: 'Like', format: 'Formato', license: 'Licenza', org: 'Autore originale', minDownloads: 'Download minimi', releasedFrom: 'Pubblicato dal', any: 'Tutti',
+  use: 'Uso', uses: { code: 'Codice', reasoning: 'Ragionamento', tools: 'Strumenti', roleplay: 'Roleplay', math: 'Matematica', medical: 'Medicina' },
+  language: 'Lingua dichiarata', languageNames: { it: 'Italiano', en: 'Inglese', zh: 'Cinese', fr: 'Francese', de: 'Tedesco', es: 'Spagnolo', ja: 'Giapponese', ko: 'Coreano', ru: 'Russo', pt: 'Portoghese', ar: 'Arabo', hi: 'Hindi' },
+  method: 'Metodo uncensored', methods: { abliterated: 'Abliterated', heretic: 'Heretic', retrained: 'Riaddestrato / altro' },
+  minContext: 'Contesto minimo (GGUF)', minLikes: 'Like minimi', groupByModel: 'Raggruppa per modello', variants: 'varianti',
   searchRepos: 'Cerca modello o autore…', onlyScored: 'Solo con punteggio', onlyVision: 'Solo con visione', onlyOpen: 'Senza approvazione', showNsfw: 'Mostra NSFW', reset: 'Azzera filtri', showMore: 'Mostra altri', loading: 'Caricamento…',
 }
 
@@ -36,6 +40,10 @@ const en: typeof it = {
   reposTitle: 'Downloadable models and variants', reposHint: 'From Hugging Face. ≈ is the original model\'s score: variants are not measured and may perform differently. 🔒 asks you to accept terms first.',
   repo: 'Repository', kind: 'Type', kinds: { original: 'Original', uncensored: 'Uncensored', finetune: 'Finetune', merge: 'Merge', adapter: 'Adapter (LoRA)', quant: 'Quantized' }, allVariantKinds: 'All variants',
   baseScore: 'Base intelligence', downloads: 'Downloads (30d)', likes: 'Likes', format: 'Format', license: 'License', org: 'Original author', minDownloads: 'Min downloads', releasedFrom: 'Published from', any: 'Any',
+  use: 'Use', uses: { code: 'Code', reasoning: 'Reasoning', tools: 'Tools', roleplay: 'Roleplay', math: 'Math', medical: 'Medical' },
+  language: 'Declared language', languageNames: { it: 'Italian', en: 'English', zh: 'Chinese', fr: 'French', de: 'German', es: 'Spanish', ja: 'Japanese', ko: 'Korean', ru: 'Russian', pt: 'Portuguese', ar: 'Arabic', hi: 'Hindi' },
+  method: 'Uncensoring method', methods: { abliterated: 'Abliterated', heretic: 'Heretic', retrained: 'Retrained / other' },
+  minContext: 'Min context (GGUF)', minLikes: 'Min likes', groupByModel: 'Group by model', variants: 'variants',
   searchRepos: 'Search model or author…', onlyScored: 'With a score only', onlyVision: 'Vision only', onlyOpen: 'No approval needed', showNsfw: 'Show NSFW', reset: 'Reset filters', showMore: 'Show more', loading: 'Loading…',
 }
 
