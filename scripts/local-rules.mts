@@ -49,6 +49,22 @@ export function countDescendants(found: Map<string, HubModel>, earlier: Pick<Loc
   return count
 }
 
+/** Originals that were asked for and not listed, with the day: asked again about a month later. */
+export type Skipped = Record<string, string>
+const RETRY_DAYS = 30
+
+export const stillSkipped = (skipped: Skipped, today: Date): Skipped =>
+  Object.fromEntries(Object.entries(skipped).filter(([, day]) => today.getTime() - Date.parse(day) < RETRY_DAYS * 86_400_000))
+
+/** The originals worth a request, the most built upon first. */
+export function parentsToAsk(built: Map<string, number>, found: Map<string, HubModel>, earlier: Pick<LocalRepo, 'id'>[], skipped: Skipped): string[] {
+  const known = new Set(earlier.map((r) => r.id.toLowerCase()))
+  return [...built]
+    .filter(([id, n]) => n > 1 && !found.has(id) && !known.has(id.toLowerCase()) && !(id in skipped))
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id)
+}
+
 /** Text and vision chat models only: image generators, embedders and so on are left out. */
 /** `isParent`: chat models were made from it, which speaks for an untagged repo. */
 export function isLanguageModel(m: HubModel, isParent = false): boolean {
@@ -253,7 +269,9 @@ export function cleanRepos(repos: LocalRepo[]): LocalRepo[] {
  * and size the ones whose own header cannot be trusted: a quantized or adapter repo has the
  * size of its parent.
  */
-export function linkToBases(models: HubModel[]): LocalRepo[] {
+export function linkToBases(models: HubModel[], earlier: LocalRepo[] = []): LocalRepo[] {
+  // A parent that was not asked again is read from the previous file.
+  const kept = new Map(earlier.map((r) => [r.id.toLowerCase(), r]))
   const byId = new Map(models.map((m) => [m.id.toLowerCase(), m]))
   const rootOf = (m: HubModel): string | null => {
     const seen = new Set([m.id.toLowerCase()])
@@ -263,7 +281,7 @@ export function linkToBases(models: HubModel[]): LocalRepo[] {
     while (ids[0] && !seen.has(ids[0].toLowerCase())) {
       seen.add(ids[0].toLowerCase())
       const parent = byId.get(ids[0].toLowerCase())
-      root = parent?.id ?? ids[0]
+      root = parent?.id ?? kept.get(ids[0].toLowerCase())?.base ?? ids[0]
       ids = parent ? parentsOf(parent.tags).ids : []
     }
     return root
@@ -274,7 +292,8 @@ export function linkToBases(models: HubModel[]): LocalRepo[] {
     const parentId = parentsOf(m.tags).ids[0]
     const parent = parentId ? byId.get(parentId.toLowerCase()) : undefined
     const relation = parentsOf(m.tags).relation
-    if (parent && (relation === 'quantized' || relation === 'adapter')) repo.params = toRepo(parent).params ?? repo.params
+    const parentParams = parent ? toRepo(parent).params : parentId ? kept.get(parentId.toLowerCase())?.params : null
+    if ((parent || parentParams != null) && (relation === 'quantized' || relation === 'adapter')) repo.params = parentParams ?? repo.params
     else if (relation === 'adapter') repo.params = null
     return repo
   })

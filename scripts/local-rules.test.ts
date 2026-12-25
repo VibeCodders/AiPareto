@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanRepos, countDescendants, quantsOf, inferBases, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
+import { cleanRepos, countDescendants, parentsToAsk, stillSkipped, quantsOf, inferBases, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
 
 const base: HubModel = { id: 'Qwen/Q-8B', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['safetensors', 'license:apache-2.0'] }
 const tune: HubModel = { id: 'x/Q-8B-abliterated', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['base_model:Qwen/Q-8B', 'base_model:finetune:Qwen/Q-8B'] }
@@ -74,6 +74,16 @@ describe('local rules', () => {
     expect(quantsOf(files)).toEqual(['q2', 'q4', 'q6', 'fp16'])
     expect(quantsOf(['m-3bit.gguf', 'm-PTQ1_0.gguf', 'm-TQ5_0.gguf'])).toEqual(['q2', 'q3', 'q5'])
     expect(quantsOf(['DFlash2/d-Q4_K_M.gguf', 'mtp-m-Q8_0.gguf', 'm-1.58bit.gguf'])).toEqual([])
+  })
+  it('asks only for originals that are neither listed nor recently refused', () => {
+    const built = new Map([['a/new', 2], ['a/Kept', 9], ['a/refused', 5], ['a/one', 1], ['a/top', 7]])
+    const skipped = stillSkipped({ 'a/refused': '2026-12-20', 'a/new': '2026-10-01' }, new Date('2026-12-25'))
+    expect(parentsToAsk(built, new Map(), [{ id: 'a/kept' }], skipped)).toEqual(['a/top', 'a/new'])
+  })
+  it('reads a parent that was not asked again from the previous file', () => {
+    const kept = { ...toRepo({ id: 'a/mid', safetensors: { total: 9e9 } }), base: 'a/root' }
+    const [got] = linkToBases([{ id: 'b/q', tags: ['base_model:quantized:a/mid'] }], [kept])
+    expect(got).toMatchObject({ base: 'a/root', params: 9e9 })
   })
   it("does not read a use in the author's name", () => {
     expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])
