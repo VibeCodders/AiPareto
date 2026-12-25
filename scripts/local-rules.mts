@@ -104,16 +104,18 @@ export const isRelevant = (r: LocalRepo) =>
   r.kind === 'original' ? r.downloads >= 500 || r.likes >= 10 : r.downloads >= 1000 || r.likes >= 10
 
 /**
- * Models whose files hold tables that need not sit in GPU or RAM, so the file total overstates
- * what running them takes. Qwen4 35B A3B: 20B of n-gram embeddings (kept on disk) and 2B of
- * draft head on top of the 35B model. Sizes far from the total are someone's different model.
+ * Models whose file total is not the size to run, checked against their model cards. Sizes far
+ * from the total are someone's different model.
+ * - Qwen4 35B A3B: 20B of n-gram embeddings (kept on disk) and 2B of draft head on top of 35B.
+ * - MiniMax M3.1 Flash: 4-bit weights packed two to a value, so 428B reads as 220B.
  */
-const OFFLOADED: Record<string, { total: number; needed: number }> = {
+const CORRECTIONS: Record<string, { total: number; needed: number }> = {
   'qwen/qwen4-35b-a3b': { total: 57e9, needed: 35e9 },
+  'minimaxai/minimax-m3.1-flash': { total: 220e9, needed: 428e9 },
 }
 
 export function neededParams(repo: Pick<LocalRepo, 'id' | 'base' | 'params'>): number | null {
-  const known = OFFLOADED[(repo.base ?? repo.id).toLowerCase()]
+  const known = CORRECTIONS[(repo.base ?? repo.id).toLowerCase()]
   return known && repo.params != null && Math.abs(repo.params / known.total - 1) < 0.15 ? known.needed : repo.params
 }
 

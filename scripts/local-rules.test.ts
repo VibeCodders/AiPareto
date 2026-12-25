@@ -27,6 +27,9 @@ describe('local rules', () => {
     const other = { id: 'x/distill', tags: ['base_model:finetune:Qwen/Qwen4-35B-A3B'], safetensors: { total: 9e9 } }
     expect(linkToBases([qwen, other]).map((r) => r.params)).toEqual([35e9, 9e9])
   })
+  it('reads packed weights at their real size', () => {
+    expect(linkToBases([{ id: 'MiniMaxAI/MiniMax-M3.1-Flash', safetensors: { total: 220.5e9 } }])[0].params).toBe(428e9)
+  })
   it('follows the chain to the original and takes the size of the quantized parent', () => {
     const q = linkToBases([base, tune, quant]).find((r) => r.id === quant.id)!
     expect(q.base).toBe('Qwen/Q-8B')
