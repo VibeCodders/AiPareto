@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-25T12:48:22.570Z",
+  "fetchedAt": "2026-12-25T16:24:05.787Z",
   "sources": {
     "openrouter": "https://openrouter.ai/api/v1/models",
     "artificialAnalysis": "https://artificialanalysis.ai/models",
@@ -10,13 +10,15 @@
   },
   "note": "Prices are USD per 1M tokens from OpenRouter. Scores are Artificial Analysis Intelligence Index (and friends). Arena ELO from LMArena. BenchLM scores from BenchLM.ai. LiteLLM provides additional pricing/context from aggregated provider lists. HF benchmark scores (MMLU, GSM8K, HumanEval, ARC, Winogrande, HellaSwag, TruthfulQA) from Hugging Face Hub. Missing values are estimated at runtime via k-NN similarity.",
   "preservation": {
-    "total": 938,
-    "added": [],
+    "total": 939,
+    "added": [
+      "ling-3-3-flash"
+    ],
     "updated": 681,
     "preserved": 938,
     "removed": []
   },
-  "autoMatched": 112,
+  "autoMatched": 113,
   "orOnly": 410,
   "withoutScore": 208,
   "arenaMatched": 370,

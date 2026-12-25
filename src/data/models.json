@@ -38,8 +38,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 125.2,
-    "latencySeconds": 148.6
+    "outputSpeed": 125.8,
+    "latencySeconds": 145.4
   },
   {
     "id": "anthropic/claude-opus-5.6",
@@ -80,8 +80,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 125.5,
-    "latencySeconds": 23.9
+    "outputSpeed": 124.1,
+    "latencySeconds": 24
   },
   {
     "id": "anthropic/claude-fable-5.2",
@@ -122,8 +122,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 107.4,
-    "latencySeconds": 257.3
+    "outputSpeed": 107.7,
+    "latencySeconds": 247.2
   },
   {
     "id": "openai/gpt-6.3-astra",
@@ -164,8 +164,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 46.3,
-    "latencySeconds": 192.4
+    "outputSpeed": 47.1,
+    "latencySeconds": 177.2
   },
   {
     "id": "anthropic/claude-opus-5.6",
@@ -206,7 +206,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 124.7,
+    "outputSpeed": 123,
     "latencySeconds": 14.3
   },
   {
@@ -248,8 +248,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 45.8,
-    "latencySeconds": 251.9
+    "outputSpeed": 46.9,
+    "latencySeconds": 234.3
   },
   {
     "id": "google/gemini-4-neon",
@@ -290,8 +290,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 127.1,
-    "latencySeconds": 57.2
+    "outputSpeed": 127.4,
+    "latencySeconds": 56
   },
   {
     "id": "anthropic/claude-sonnet-5.6",
@@ -332,8 +332,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 169.2,
-    "latencySeconds": 129.3
+    "outputSpeed": 169.4,
+    "latencySeconds": 126.9
   },
   {
     "id": "anthropic/claude-fable-5.2",
@@ -374,8 +374,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 108.6,
-    "latencySeconds": 68.1
+    "outputSpeed": 108.7,
+    "latencySeconds": 67.2
   },
   {
     "id": "anthropic/claude-opus-5.6",
@@ -416,8 +416,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 123.1,
-    "latencySeconds": 9.8
+    "outputSpeed": 121.8,
+    "latencySeconds": 9.9
   },
   {
     "id": "openai/gpt-6.3-astra",
@@ -458,8 +458,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 46.4,
-    "latencySeconds": 51.3
+    "outputSpeed": 45.3,
+    "latencySeconds": 49.8
   },
   {
     "id": "anthropic/claude-opus-5.6",
@@ -500,8 +500,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 118.4,
-    "latencySeconds": 9
+    "outputSpeed": 118,
+    "latencySeconds": 8.7
   },
   {
     "id": "anthropic/claude-fable-5.2",
@@ -542,8 +542,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 107.7,
-    "latencySeconds": 23.5
+    "outputSpeed": 108,
+    "latencySeconds": 23.4
   },
   {
     "id": "openai/gpt-6.3-astra",
@@ -584,8 +584,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 49.2,
-    "latencySeconds": 16.2
+    "outputSpeed": 50.4,
+    "latencySeconds": 14.5
   },
   {
     "id": "anthropic/claude-sonnet-5.6",
@@ -626,8 +626,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 162.4,
-    "latencySeconds": 41
+    "outputSpeed": 162.6,
+    "latencySeconds": 39.4
   },
   {
     "id": "google/gemini-4-neon",
@@ -668,8 +668,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 125.9,
-    "latencySeconds": 27.8
+    "outputSpeed": 126.4,
+    "latencySeconds": 27.7
   },
   {
     "id": "anthropic/claude-opus-5.5",
@@ -751,8 +751,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 233.2,
-    "latencySeconds": 28.6
+    "outputSpeed": 230.3,
+    "latencySeconds": 28.1
   },
   {
     "id": "google/gemini-4-carbon",
@@ -793,8 +793,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 75.5,
-    "latencySeconds": 70.7
+    "outputSpeed": 78.5,
+    "latencySeconds": 68.4
   },
   {
     "id": "anthropic/claude-sonnet-5.6",
@@ -835,8 +835,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 159.4,
-    "latencySeconds": 17.3
+    "outputSpeed": 159.8,
+    "latencySeconds": 16.9
   },
   {
     "id": "openai/gpt-6.2-sol",
@@ -877,8 +877,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 62.7,
-    "latencySeconds": 98.9
+    "outputSpeed": 64.9,
+    "latencySeconds": 93.1
   },
   {
     "id": "openai/gpt-6.3-astra",
@@ -919,8 +919,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 49,
-    "latencySeconds": 3.2
+    "outputSpeed": 50.2,
+    "latencySeconds": 3.1
   },
   {
     "id": "anthropic/claude-fable-5.2",
@@ -961,7 +961,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 104.6,
+    "outputSpeed": 105,
     "latencySeconds": 10.4
   },
   {
@@ -1044,8 +1044,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 84.6,
-    "latencySeconds": 22.3
+    "outputSpeed": 85,
+    "latencySeconds": 24.1
   },
   {
     "id": "anthropic/claude-fable-5.1",
@@ -1254,8 +1254,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 64.7,
-    "latencySeconds": 44.4
+    "outputSpeed": 66.6,
+    "latencySeconds": 41.4
   },
   {
     "id": "anthropic/claude-opus-5.5",
@@ -1379,8 +1379,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 65.1,
-    "latencySeconds": 15
+    "outputSpeed": 66.5,
+    "latencySeconds": 13.4
   },
   {
     "id": "google/gemini-4-hydrogen",
@@ -1421,8 +1421,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 205.6,
-    "latencySeconds": 40.2
+    "outputSpeed": 206.3,
+    "latencySeconds": 38.1
   },
   {
     "id": "openai/gpt-6-astra",
@@ -1539,8 +1539,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 108.2,
-    "latencySeconds": 8.2
+    "outputSpeed": 108.6,
+    "latencySeconds": 8.1
   },
   {
     "id": "google/gemini-4-neon",
@@ -1581,8 +1581,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 124.4,
-    "latencySeconds": 22
+    "outputSpeed": 124.2,
+    "latencySeconds": 21.7
   },
   {
     "id": "google/gemini-4-carbon",
@@ -1623,8 +1623,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 76.8,
-    "latencySeconds": 7.7
+    "outputSpeed": 76.9,
+    "latencySeconds": 7.3
   },
   {
     "id": "google/gemini-helium",
@@ -1665,8 +1665,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 219.7,
-    "latencySeconds": 16.8
+    "outputSpeed": 218.2,
+    "latencySeconds": 16.2
   },
   {
     "id": "anthropic/claude-opus-5",
@@ -1817,8 +1817,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 155.4,
-    "latencySeconds": 8.8
+    "outputSpeed": 155.6,
+    "latencySeconds": 8.3
   },
   {
     "id": "anthropic/claude-fable-5.1",
@@ -1977,8 +1977,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 63.3,
-    "latencySeconds": 3
+    "outputSpeed": 64.9,
+    "latencySeconds": 2.9
   },
   {
     "id": "google/gemini-4-hydrogen",
@@ -2019,7 +2019,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 193.4,
+    "outputSpeed": 194,
     "latencySeconds": 12.5
   },
   {
@@ -2061,8 +2061,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 62.2,
-    "latencySeconds": 176.6
+    "outputSpeed": 64.2,
+    "latencySeconds": 166.5
   },
   {
     "id": "openai/gpt-5.6-sol",
@@ -2221,8 +2221,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 155.6,
-    "latencySeconds": 6.7
+    "outputSpeed": 156,
+    "latencySeconds": 6.4
   },
   {
     "id": "openai/gpt-6-astra",
@@ -2598,8 +2598,8 @@
     "hfDownloads": 325959
   },
   {
-    "id": "aa:kimi-k3-2-flash",
-    "name": "Kimi K3.2 Flash (Max)",
+    "id": "moonshotai/kimi-k3.2-flash",
+    "name": "MoonshotAI: Kimi K3.2 Flash",
     "family": "Moonshot",
     "slug": "kimi-k3-2-flash",
     "aaName": "Kimi K3.2 Flash (Max)",
@@ -2616,9 +2616,9 @@
     "openWeights": false,
     "inputPerM": 0.3,
     "outputPerM": 1.2,
-    "cacheReadPerM": null,
+    "cacheReadPerM": 0.006,
     "cacheWritePerM": null,
-    "maxCompletionTokens": 1048576,
+    "maxCompletionTokens": 943718,
     "arenaElo": 1460,
     "arenaVotes": 2414,
     "arenaCodeElo": 1780,
@@ -2678,7 +2678,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 92,
+    "outputSpeed": 88.8,
     "latencySeconds": 1.1
   },
   {
@@ -2720,7 +2720,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 32.1,
+    "outputSpeed": 32.6,
     "latencySeconds": 3.8
   },
   {
@@ -2931,7 +2931,7 @@
     "maxCompletionTokens": null,
     "parameters": 176000000000,
     "activeParameters": 6000000000,
-    "outputSpeed": 89.9,
+    "outputSpeed": 89.5,
     "latencySeconds": 2.7,
     "benchlmScore": 60.1,
     "benchlmCodingScore": 59.3,
@@ -2985,6 +2985,48 @@
     "latencySeconds": 13.3
   },
   {
+    "id": "aa:ling-3-3-flash",
+    "name": "Ling 3.3 Flash",
+    "family": "InclusionAI",
+    "slug": "ling-3-3-flash",
+    "aaName": "Ling 3.3 Flash",
+    "effort": null,
+    "released": "2026-12-25",
+    "isReasoning": true,
+    "intelligenceIndex": 41.1,
+    "codingIndex": null,
+    "agenticIndex": null,
+    "tau2": null,
+    "hle": null,
+    "omniscience": 20.3,
+    "contextTokens": 1048576,
+    "openWeights": true,
+    "inputPerM": null,
+    "outputPerM": null,
+    "cacheReadPerM": null,
+    "cacheWritePerM": null,
+    "maxCompletionTokens": null,
+    "benchlmScore": null,
+    "benchlmCodingScore": null,
+    "huggingFaceId": null,
+    "parameters": 560000000000,
+    "activeParameters": 25000000000,
+    "hfDownloads": null,
+    "hfMMLU": null,
+    "hfGSM8K": null,
+    "hfHumanEval": null,
+    "hfARC": null,
+    "hfWinogrande": null,
+    "hfHellaSwag": null,
+    "hfTruthfulQA": null,
+    "outputSpeed": null,
+    "latencySeconds": null,
+    "arenaElo": null,
+    "arenaVotes": null,
+    "arenaCodeElo": null,
+    "arenaCodeVotes": null
+  },
+  {
     "id": "openai/gpt-6.1-terra",
     "name": "OpenAI: GPT-6.1 Terra",
     "family": "OpenAI",
@@ -3023,8 +3065,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 60.3,
-    "latencySeconds": 41.3
+    "outputSpeed": 62.4,
+    "latencySeconds": 38.2
   },
   {
     "id": "meta/muse-wonder",
@@ -3065,8 +3107,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 156,
-    "latencySeconds": 16.5
+    "outputSpeed": 167.9,
+    "latencySeconds": 15.4
   },
   {
     "id": "qwen/qwen3.8-max-0902",
@@ -3169,7 +3211,7 @@
     "parameters": 2400000000000,
     "activeParameters": 95000000000,
     "outputSpeed": 41.2,
-    "latencySeconds": 5,
+    "latencySeconds": 5.1,
     "huggingFaceId": "Qwen/Qwen3.8-2.4T-A95B",
     "hfDownloads": 24870,
     "arenaElo": null,
@@ -3218,7 +3260,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 218.5,
+    "outputSpeed": 217.6,
     "latencySeconds": 7.9
   },
   {
@@ -3377,7 +3419,7 @@
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
     "contextTokens": 1000000,
-    "outputSpeed": 209.5,
+    "outputSpeed": 212.7,
     "latencySeconds": 0.8
   },
   {
@@ -3453,8 +3495,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 80.7,
-    "latencySeconds": 3
+    "outputSpeed": 81.1,
+    "latencySeconds": 2.9
   },
   {
     "id": "google/gemini-3.7-flash",
@@ -3631,8 +3673,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 121.5,
-    "latencySeconds": 13.7
+    "outputSpeed": 122.6,
+    "latencySeconds": 13.6
   },
   {
     "id": "openai/gpt-6.3-astra",
@@ -3673,7 +3715,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 47.4,
+    "outputSpeed": 48.5,
     "latencySeconds": 2.2
   },
   {
@@ -3818,8 +3860,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 60,
-    "latencySeconds": 13.4
+    "outputSpeed": 61.9,
+    "latencySeconds": 12.4
   },
   {
     "id": "minimax/minimax-m4",
@@ -3860,7 +3902,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 91.9,
+    "outputSpeed": 90.4,
     "latencySeconds": 1.2
   },
   {
@@ -3902,8 +3944,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 148.7,
-    "latencySeconds": 74.8
+    "outputSpeed": 148.4,
+    "latencySeconds": 69.5
   },
   {
     "id": "openai/gpt-5.6-luna",
@@ -3970,7 +4012,7 @@
     "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
     "parameters": 552000000000,
     "activeParameters": 16000000000,
-    "hfDownloads": 195267,
+    "hfDownloads": 210061,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -3978,7 +4020,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 184,
+    "outputSpeed": 194.6,
     "latencySeconds": 0.8
   },
   {
@@ -4020,8 +4062,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 278.2,
-    "latencySeconds": 14.5
+    "outputSpeed": 281.4,
+    "latencySeconds": 13.9
   },
   {
     "id": "z-ai/glm-5.4",
@@ -4054,7 +4096,7 @@
     "huggingFaceId": "zai-org/GLM-5.4",
     "parameters": 754000000000,
     "activeParameters": 40000000000,
-    "hfDownloads": 4275,
+    "hfDownloads": 9103,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -4062,7 +4104,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 89.2,
+    "outputSpeed": 91.3,
     "latencySeconds": 2.5
   },
   {
@@ -4130,7 +4172,7 @@
     "huggingFaceId": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
     "parameters": 422000000000,
     "activeParameters": 24000000000,
-    "hfDownloads": 9847,
+    "hfDownloads": 10702,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -4138,8 +4180,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 151.2,
-    "latencySeconds": 1.6
+    "outputSpeed": 153.7,
+    "latencySeconds": 1.5
   },
   {
     "id": "meta/muse-wonder",
@@ -4180,8 +4222,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 163.9,
-    "latencySeconds": 7.8
+    "outputSpeed": 176.9,
+    "latencySeconds": 7.5
   },
   {
     "id": "stepfun/step-5",
@@ -4222,7 +4264,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 164.3,
+    "outputSpeed": 164.8,
     "latencySeconds": 0.8
   },
   {
@@ -4265,7 +4307,7 @@
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
     "outputSpeed": 194,
-    "latencySeconds": 9.8
+    "latencySeconds": 9.6
   },
   {
     "id": "deepseek/deepseek-v4-pro-0813",
@@ -4291,8 +4333,8 @@
     "maxCompletionTokens": 393216,
     "parameters": 1600000000000,
     "activeParameters": 49000000000,
-    "outputSpeed": 76,
-    "latencySeconds": 2.3,
+    "outputSpeed": 76.3,
+    "latencySeconds": 2.4,
     "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro-0813",
     "arenaElo": 1452,
     "arenaVotes": 56349,
@@ -4341,8 +4383,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 62.1,
-    "latencySeconds": 1.7
+    "outputSpeed": 63.8,
+    "latencySeconds": 1.6
   },
   {
     "id": "meta/muse-ember-1.1",
@@ -4383,8 +4425,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 285.1,
-    "latencySeconds": 8.5
+    "outputSpeed": 289.3,
+    "latencySeconds": 8.2
   },
   {
     "id": "aa:agnes-2-5-pro-beta",
@@ -4459,8 +4501,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 328.2,
-    "latencySeconds": 17.2
+    "outputSpeed": 329.3,
+    "latencySeconds": 16.6
   },
   {
     "id": "x-ai/grok-4.6",
@@ -4520,8 +4562,8 @@
     "maxCompletionTokens": null,
     "parameters": 284000000000,
     "activeParameters": 13000000000,
-    "outputSpeed": 181.8,
-    "latencySeconds": 1.8,
+    "outputSpeed": 178.3,
+    "latencySeconds": 1.7,
     "huggingFaceId": null,
     "hfDownloads": null,
     "arenaElo": null,
@@ -4673,8 +4715,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 64.4,
-    "latencySeconds": 76.6,
+    "outputSpeed": 65,
+    "latencySeconds": 71.8,
     "isReasoning": true
   },
   {
@@ -4825,8 +4867,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 256.5,
-    "latencySeconds": 178.9
+    "outputSpeed": 257.2,
+    "latencySeconds": 175.9
   },
   {
     "id": "openai/gpt-5.6-terra",
@@ -4977,8 +5019,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 280.1,
-    "latencySeconds": 6.1
+    "outputSpeed": 277.5,
+    "latencySeconds": 5.8
   },
   {
     "id": "openai/gpt-6.1-terra",
@@ -5019,8 +5061,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 61.4,
-    "latencySeconds": 5.9
+    "outputSpeed": 63,
+    "latencySeconds": 5.5
   },
   {
     "id": "x-ai/grok-4.7",
@@ -5060,8 +5102,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 71.2,
-    "latencySeconds": 42.9,
+    "outputSpeed": 72.9,
+    "latencySeconds": 43.2,
     "isReasoning": true
   },
   {
@@ -5164,7 +5206,7 @@
     "huggingFaceId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
     "parameters": 95000000000,
     "activeParameters": 7000000000,
-    "hfDownloads": 38728,
+    "hfDownloads": 47052,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -5172,7 +5214,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 289,
+    "outputSpeed": 289.9,
     "latencySeconds": 1
   },
   {
@@ -5275,8 +5317,8 @@
     "maxCompletionTokens": 128000,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 88.3,
-    "latencySeconds": 39.8,
+    "outputSpeed": 90.4,
+    "latencySeconds": 37.3,
     "huggingFaceId": "",
     "benchlmScore": 57.4,
     "benchlmCodingScore": 59.8,
@@ -5359,7 +5401,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 94.4,
+    "outputSpeed": 95,
     "latencySeconds": 2.7
   },
   {
@@ -5469,8 +5511,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 242.4,
-    "latencySeconds": 49.5
+    "outputSpeed": 243,
+    "latencySeconds": 47.2
   },
   {
     "id": "meta/muse-glimmer-1.5",
@@ -5503,7 +5545,7 @@
     "huggingFaceId": "meta-models/Muse-Glimmer-1.5-30B",
     "parameters": 30000000000,
     "activeParameters": null,
-    "hfDownloads": 54301,
+    "hfDownloads": 64525,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -5511,8 +5553,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 115.8,
-    "latencySeconds": 2.2
+    "outputSpeed": 117.3,
+    "latencySeconds": 2.1
   },
   {
     "id": "deepseek/deepseek-v4-pro",
@@ -5630,7 +5672,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 108.3,
+    "outputSpeed": 109.1,
     "latencySeconds": 2.3
   },
   {
@@ -5657,8 +5699,8 @@
     "maxCompletionTokens": 65536,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 119.5,
-    "latencySeconds": 14.2,
+    "outputSpeed": 121.7,
+    "latencySeconds": 14.4,
     "huggingFaceId": "",
     "arenaElo": 1480,
     "arenaVotes": 130983,
@@ -5768,7 +5810,7 @@
     "huggingFaceId": "inclusionAI/Ling-3.2-flash",
     "parameters": 560000000000,
     "activeParameters": 25000000000,
-    "hfDownloads": 9048,
+    "hfDownloads": 9491,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -5776,7 +5818,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 106.9,
+    "outputSpeed": 109.1,
     "latencySeconds": 3
   },
   {
@@ -5853,8 +5895,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 198.8,
-    "latencySeconds": 6
+    "outputSpeed": 202.5,
+    "latencySeconds": 5.3
   },
   {
     "id": "openai/gpt-6.1-terra",
@@ -5895,8 +5937,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 55.7,
-    "latencySeconds": 3.5
+    "outputSpeed": 57.7,
+    "latencySeconds": 3.4
   },
   {
     "id": "openai/gpt-5.6-sol",
@@ -5956,7 +5998,7 @@
     "maxCompletionTokens": 131072,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 101.2,
+    "outputSpeed": 101.9,
     "latencySeconds": 2.5,
     "arenaElo": 1388,
     "arenaVotes": 26628,
@@ -6115,7 +6157,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 129.4,
+    "outputSpeed": 130.7,
     "latencySeconds": 0.7
   },
   {
@@ -6157,8 +6199,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 64.7,
-    "latencySeconds": 12
+    "outputSpeed": 64.8,
+    "latencySeconds": 12.4
   },
   {
     "id": "qwen/qwen3.8-27b",
@@ -6233,8 +6275,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 56.8,
-    "latencySeconds": 5.3,
+    "outputSpeed": 60.4,
+    "latencySeconds": 5.1,
     "isReasoning": true
   },
   {
@@ -6405,7 +6447,7 @@
     "maxCompletionTokens": 128000,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 139.8,
+    "outputSpeed": 141.3,
     "latencySeconds": 1.3,
     "huggingFaceId": "",
     "arenaElo": 1419,
@@ -6447,7 +6489,7 @@
     "huggingFaceId": "zai-org/GLM-5.4",
     "parameters": 754000000000,
     "activeParameters": 40000000000,
-    "hfDownloads": 4275,
+    "hfDownloads": 9103,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -6455,8 +6497,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 72.6,
-    "latencySeconds": 2.8
+    "outputSpeed": 74.5,
+    "latencySeconds": 2.7
   },
   {
     "id": "xiaomi/mimo-v2.5-pro",
@@ -6532,8 +6574,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 228.2,
-    "latencySeconds": 20
+    "outputSpeed": 228.7,
+    "latencySeconds": 18.8
   },
   {
     "id": "moonshotai/kimi-k2.7-code",
@@ -6559,7 +6601,7 @@
     "maxCompletionTokens": 235929,
     "parameters": 1000000000000,
     "activeParameters": 32000000000,
-    "outputSpeed": 82.9,
+    "outputSpeed": 82.6,
     "latencySeconds": 6.2,
     "huggingFaceId": "moonshotai/Kimi-K2.7-Code",
     "arenaCodeElo": 1475,
@@ -6664,7 +6706,7 @@
     "maxCompletionTokens": 943718,
     "parameters": 320000000000,
     "activeParameters": 18000000000,
-    "outputSpeed": 59.5,
+    "outputSpeed": 59.9,
     "latencySeconds": 2.1,
     "huggingFaceId": "zai-org/GLM-5.3-Flash",
     "benchlmScore": 57.8,
@@ -6734,7 +6776,7 @@
     "maxCompletionTokens": 131072,
     "parameters": 17000000000,
     "activeParameters": null,
-    "outputSpeed": 59.7,
+    "outputSpeed": 60.7,
     "latencySeconds": 2.7,
     "benchlmScore": 53.2,
     "benchlmCodingScore": 52.2,
@@ -6901,7 +6943,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 56.8,
+    "outputSpeed": 58.5,
     "latencySeconds": 3.5
   },
   {
@@ -6928,8 +6970,8 @@
     "maxCompletionTokens": 262144,
     "parameters": 975000000000,
     "activeParameters": 41000000000,
-    "outputSpeed": 152.1,
-    "latencySeconds": 1.1,
+    "outputSpeed": 154.1,
+    "latencySeconds": 1,
     "huggingFaceId": "thinkingmachines/Inkling",
     "benchlmScore": 48.6,
     "benchlmCodingScore": 41.8,
@@ -7156,7 +7198,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 103,
+    "outputSpeed": 104.9,
     "latencySeconds": 2.1
   },
   {
@@ -7197,8 +7239,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 136.3,
-    "latencySeconds": 52.3,
+    "outputSpeed": 134.5,
+    "latencySeconds": 50.2,
     "isReasoning": true
   },
   {
@@ -7300,7 +7342,7 @@
     "huggingFaceId": "Qwen/Qwen4-35B-A3B",
     "parameters": 35000000000,
     "activeParameters": 3000000000,
-    "hfDownloads": 516189,
+    "hfDownloads": 536454,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -7308,7 +7350,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 94.9,
+    "outputSpeed": 95.2,
     "latencySeconds": 2.7
   },
   {
@@ -7472,7 +7514,7 @@
     "maxCompletionTokens": 235929,
     "parameters": 550000000000,
     "activeParameters": 55000000000,
-    "outputSpeed": 136.3,
+    "outputSpeed": 142.8,
     "latencySeconds": 1.3,
     "huggingFaceId": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
     "hfDownloads": 244396,
@@ -7522,7 +7564,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 241.8,
+    "outputSpeed": 247.2,
     "latencySeconds": 1.8
   },
   {
@@ -7667,8 +7709,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 119.6,
-    "latencySeconds": 3.7
+    "outputSpeed": 120,
+    "latencySeconds": 3.8
   },
   {
     "id": "xiaomi/mimo-v2.5",
@@ -7764,8 +7806,8 @@
     "maxCompletionTokens": 65536,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 312.7,
-    "latencySeconds": 4.6,
+    "outputSpeed": 316.4,
+    "latencySeconds": 4.7,
     "arenaCodeElo": 1435,
     "arenaCodeVotes": 230,
     "benchlmScore": 48.1,
@@ -7813,8 +7855,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 224.1,
-    "latencySeconds": 10
+    "outputSpeed": 225.3,
+    "latencySeconds": 10.1
   },
   {
     "id": "google/gemini-4-hydrogen",
@@ -7855,8 +7897,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 182.8,
-    "latencySeconds": 6
+    "outputSpeed": 186,
+    "latencySeconds": 6.5
   },
   {
     "id": "qwen/qwen3.6-27b",
@@ -7986,8 +8028,8 @@
     "maxCompletionTokens": 81920,
     "parameters": 397000000000,
     "activeParameters": 17000000000,
-    "outputSpeed": 35.1,
-    "latencySeconds": 6.3,
+    "outputSpeed": 35.3,
+    "latencySeconds": 6.2,
     "huggingFaceId": "Qwen/Qwen3.5-397B-A17B",
     "hfDownloads": 111572,
     "arenaElo": 1437,
@@ -8112,8 +8154,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 193.2,
-    "latencySeconds": 2.7
+    "outputSpeed": 194.2,
+    "latencySeconds": 2.8
   },
   {
     "id": "openai/gpt-5.6-terra",
@@ -8222,8 +8264,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 133.8,
-    "latencySeconds": 14.3,
+    "outputSpeed": 131.9,
+    "latencySeconds": 13.7,
     "isReasoning": true
   },
   {
@@ -8250,7 +8292,7 @@
     "maxCompletionTokens": 32768,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 91.3,
+    "outputSpeed": 94.9,
     "latencySeconds": 2.7,
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -8424,8 +8466,8 @@
     "maxCompletionTokens": 64000,
     "parameters": 1600000000000,
     "activeParameters": 48000000000,
-    "outputSpeed": 60.4,
-    "latencySeconds": 3.3,
+    "outputSpeed": 60.7,
+    "latencySeconds": 3.2,
     "huggingFaceId": "meituan-longcat/LongCat-2.0",
     "arenaElo": null,
     "arenaVotes": null,
@@ -8494,8 +8536,8 @@
     "maxCompletionTokens": 81920,
     "parameters": 397000000000,
     "activeParameters": 17000000000,
-    "outputSpeed": 43.7,
-    "latencySeconds": 5.3,
+    "outputSpeed": 44.5,
+    "latencySeconds": 5.4,
     "huggingFaceId": "Qwen/Qwen3.5-397B-A17B",
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -8544,8 +8586,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 79.8,
-    "latencySeconds": 5.2
+    "outputSpeed": 93.8,
+    "latencySeconds": 4.8
   },
   {
     "id": "deepseek/deepseek-v4-flash",
@@ -8662,8 +8704,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 126.7,
-    "latencySeconds": 8.7,
+    "outputSpeed": 125.4,
+    "latencySeconds": 8.4,
     "isReasoning": true
   },
   {
@@ -8759,7 +8801,7 @@
     "maxCompletionTokens": 65536,
     "parameters": 125000000000,
     "activeParameters": 10000000000,
-    "outputSpeed": 98.5,
+    "outputSpeed": 101.5,
     "latencySeconds": 4.4,
     "huggingFaceId": "Qwen/Qwen3.5-122B-A10B",
     "benchlmScore": 43.5,
@@ -8878,8 +8920,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 221.8,
-    "latencySeconds": 4.8
+    "outputSpeed": 223,
+    "latencySeconds": 5.3
   },
   {
     "id": "aa:doubao-seed-code",
@@ -8974,7 +9016,7 @@
     "maxCompletionTokens": 235929,
     "parameters": 25200000000,
     "activeParameters": 3800000000,
-    "outputSpeed": 156,
+    "outputSpeed": 158,
     "latencySeconds": 0.9,
     "huggingFaceId": "google/gemma-4-26B-A4B-it",
     "benchlmScore": 37.7,
@@ -9023,8 +9065,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 119.7,
-    "latencySeconds": 4.7,
+    "outputSpeed": 119,
+    "latencySeconds": 4.8,
     "isReasoning": true
   },
   {
@@ -9211,8 +9253,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 365.1,
-    "latencySeconds": 0.7
+    "outputSpeed": 362,
+    "latencySeconds": 0.8
   },
   {
     "id": "google/gemma-4-31b-it",
@@ -9238,7 +9280,7 @@
     "maxCompletionTokens": 16384,
     "parameters": 30700000000,
     "activeParameters": 30700000000,
-    "outputSpeed": 35.2,
+    "outputSpeed": 35.3,
     "latencySeconds": 1,
     "huggingFaceId": "google/gemma-4-31B-it",
     "benchlmScore": 45.1,
@@ -9549,7 +9591,7 @@
     "maxCompletionTokens": 209715,
     "parameters": 128000000000,
     "activeParameters": 128000000000,
-    "outputSpeed": 138.1,
+    "outputSpeed": 139.6,
     "latencySeconds": 7.2,
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -9584,8 +9626,8 @@
     "maxCompletionTokens": null,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 94.5,
-    "latencySeconds": 15.1,
+    "outputSpeed": 94.1,
+    "latencySeconds": 14.9,
     "arenaElo": null,
     "arenaVotes": null,
     "arenaCodeElo": null,
@@ -9625,7 +9667,7 @@
     "huggingFaceId": "Qwen/Qwen4-35B-A3B",
     "parameters": 35000000000,
     "activeParameters": 3000000000,
-    "hfDownloads": 516189,
+    "hfDownloads": 536454,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -9633,7 +9675,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 79.7,
+    "outputSpeed": 79,
     "latencySeconds": 2.6
   },
   {
@@ -9660,7 +9702,7 @@
     "maxCompletionTokens": 16384,
     "parameters": 30700000000,
     "activeParameters": 30700000000,
-    "outputSpeed": 80.8,
+    "outputSpeed": 79.9,
     "latencySeconds": 3.4,
     "huggingFaceId": "google/gemma-4-31B-it",
     "benchlmScore": 45.1,
@@ -9695,8 +9737,8 @@
     "maxCompletionTokens": 40960,
     "parameters": 9650000000,
     "activeParameters": 9650000000,
-    "outputSpeed": 82.3,
-    "latencySeconds": 2.7,
+    "outputSpeed": 82.2,
+    "latencySeconds": 2.6,
     "huggingFaceId": "Qwen/Qwen3.5-9B",
     "hfDownloads": 3024923,
     "arenaElo": null,
@@ -9730,7 +9772,7 @@
     "maxCompletionTokens": 235929,
     "parameters": 31600000000,
     "activeParameters": 3600000000,
-    "outputSpeed": 276.8,
+    "outputSpeed": 283,
     "latencySeconds": 0.8,
     "huggingFaceId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
     "hfDownloads": 134915,
@@ -9868,8 +9910,8 @@
     "maxCompletionTokens": 65535,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 166.6,
-    "latencySeconds": 16.6,
+    "outputSpeed": 164.3,
+    "latencySeconds": 17,
     "huggingFaceId": "",
     "arenaElo": null,
     "arenaVotes": null,
@@ -9903,7 +9945,7 @@
     "maxCompletionTokens": 40960,
     "parameters": 9650000000,
     "activeParameters": 9650000000,
-    "outputSpeed": 123.4,
+    "outputSpeed": 123,
     "latencySeconds": 0.9,
     "huggingFaceId": "Qwen/Qwen3.5-9B",
     "hfDownloads": 3024923,
@@ -10014,7 +10056,7 @@
     "maxCompletionTokens": 235929,
     "parameters": 25200000000,
     "activeParameters": 3800000000,
-    "outputSpeed": 116.5,
+    "outputSpeed": 118.3,
     "latencySeconds": 1.3,
     "huggingFaceId": "google/gemma-4-26B-A4B-it",
     "benchlmScore": 37.7,
@@ -10084,8 +10126,8 @@
     "maxCompletionTokens": null,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 82.5,
-    "latencySeconds": 8.1,
+    "outputSpeed": 81.7,
+    "latencySeconds": 7.6,
     "arenaElo": null,
     "arenaVotes": null,
     "arenaCodeElo": null,
@@ -10133,7 +10175,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 352.3,
+    "outputSpeed": 347.4,
     "latencySeconds": 0.7
   },
   {
@@ -10160,8 +10202,8 @@
     "maxCompletionTokens": 32768,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 24.4,
-    "latencySeconds": 3,
+    "outputSpeed": 25.1,
+    "latencySeconds": 2.9,
     "benchlmScore": null,
     "benchlmCodingScore": null,
     "arenaElo": null,
@@ -10195,8 +10237,8 @@
     "maxCompletionTokens": 65535,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 170.8,
-    "latencySeconds": 17.9,
+    "outputSpeed": 171.2,
+    "latencySeconds": 17.7,
     "huggingFaceId": "",
     "arenaElo": null,
     "arenaVotes": null,
@@ -10230,7 +10272,7 @@
     "maxCompletionTokens": 117964,
     "parameters": 8000000000,
     "activeParameters": 8000000000,
-    "outputSpeed": 68.4,
+    "outputSpeed": 68.8,
     "latencySeconds": 1.2,
     "huggingFaceId": "ibm-granite/granite-4.2-8b",
     "benchlmScore": null,
@@ -10265,7 +10307,7 @@
     "maxCompletionTokens": 117964,
     "parameters": 117000000000,
     "activeParameters": 5100000000,
-    "outputSpeed": 262.7,
+    "outputSpeed": 259,
     "latencySeconds": 1.3,
     "huggingFaceId": "openai/gpt-oss-120b",
     "benchlmScore": 37.4,
@@ -10335,7 +10377,7 @@
     "maxCompletionTokens": null,
     "parameters": 7900000000,
     "activeParameters": 1300000000,
-    "outputSpeed": 183.5,
+    "outputSpeed": 182.4,
     "latencySeconds": 2,
     "arenaElo": null,
     "arenaVotes": null,
@@ -10369,7 +10411,7 @@
     "maxCompletionTokens": 65535,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 165.6,
+    "outputSpeed": 164.2,
     "latencySeconds": 8.9,
     "huggingFaceId": "",
     "arenaElo": null,
@@ -10506,7 +10548,7 @@
     "maxCompletionTokens": 209715,
     "parameters": 119000000000,
     "activeParameters": 6500000000,
-    "outputSpeed": 134.7,
+    "outputSpeed": 135.8,
     "latencySeconds": 1.4,
     "huggingFaceId": "mistralai/Mistral-Small-4-119B-2603",
     "benchlmScore": null,
@@ -11021,7 +11063,7 @@
     "maxCompletionTokens": 117964,
     "parameters": 117000000000,
     "activeParameters": 5100000000,
-    "outputSpeed": 212.8,
+    "outputSpeed": 210.9,
     "latencySeconds": 1.1,
     "huggingFaceId": "openai/gpt-oss-120b",
     "benchlmScore": 37.4,
@@ -11056,7 +11098,7 @@
     "maxCompletionTokens": 235929,
     "parameters": 79700000000,
     "activeParameters": 3000000000,
-    "outputSpeed": 55.4,
+    "outputSpeed": 56,
     "latencySeconds": 1.6,
     "huggingFaceId": "Qwen/Qwen3-Coder-Next",
     "benchlmScore": 34.8,
@@ -11091,8 +11133,8 @@
     "maxCompletionTokens": null,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 101.9,
-    "latencySeconds": 1.3,
+    "outputSpeed": 103.1,
+    "latencySeconds": 1.4,
     "arenaElo": null,
     "arenaVotes": null,
     "arenaCodeElo": null,
@@ -11125,7 +11167,7 @@
     "maxCompletionTokens": 117964,
     "parameters": 21000000000,
     "activeParameters": 3600000000,
-    "outputSpeed": 147.6,
+    "outputSpeed": 149.9,
     "latencySeconds": 1.3,
     "huggingFaceId": "openai/gpt-oss-20b",
     "benchlmScore": null,
@@ -11229,7 +11271,7 @@
     "maxCompletionTokens": 16384,
     "parameters": 80000000000,
     "activeParameters": 3000000000,
-    "outputSpeed": 129.8,
+    "outputSpeed": 130.2,
     "latencySeconds": 0.9,
     "huggingFaceId": "Qwen/Qwen3-Next-80B-A3B-Instruct",
     "hfDownloads": 113557,
@@ -11368,8 +11410,8 @@
     "maxCompletionTokens": 32768,
     "parameters": 402000000000,
     "activeParameters": 17000000000,
-    "outputSpeed": 130.5,
-    "latencySeconds": 1.1,
+    "outputSpeed": 130.2,
+    "latencySeconds": 1.2,
     "huggingFaceId": "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -11521,7 +11563,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 114.2,
+    "outputSpeed": 111.3,
     "latencySeconds": 1.1,
     "isReasoning": false
   },
@@ -11549,8 +11591,8 @@
     "maxCompletionTokens": 209715,
     "parameters": 119000000000,
     "activeParameters": 6500000000,
-    "outputSpeed": 118.2,
-    "latencySeconds": 1.4,
+    "outputSpeed": 118.3,
+    "latencySeconds": 1.5,
     "huggingFaceId": "mistralai/Mistral-Small-4-119B-2603",
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -11652,7 +11694,7 @@
     "maxCompletionTokens": 117964,
     "parameters": 21000000000,
     "activeParameters": 3600000000,
-    "outputSpeed": 185.2,
+    "outputSpeed": 182,
     "latencySeconds": 1.1,
     "huggingFaceId": "openai/gpt-oss-20b",
     "benchlmScore": null,
@@ -11735,8 +11777,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 113.4,
-    "latencySeconds": 1.9,
+    "outputSpeed": 111.6,
+    "latencySeconds": 2,
     "isReasoning": true
   },
   {
@@ -11797,7 +11839,7 @@
     "maxCompletionTokens": 262144,
     "parameters": 31600000000,
     "activeParameters": 3600000000,
-    "outputSpeed": 168.3,
+    "outputSpeed": 168.7,
     "latencySeconds": 1.1,
     "huggingFaceId": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
     "arenaElo": 1348,
@@ -11866,7 +11908,7 @@
     "maxCompletionTokens": 128000,
     "parameters": 106000000000,
     "activeParameters": 10300000000,
-    "outputSpeed": 211.9,
+    "outputSpeed": 214.3,
     "latencySeconds": 2.3,
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -11934,7 +11976,7 @@
     "maxCompletionTokens": 65535,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 131.7,
+    "outputSpeed": 133.5,
     "latencySeconds": 1.4,
     "huggingFaceId": "",
     "arenaElo": null,
@@ -11969,7 +12011,7 @@
     "maxCompletionTokens": 40000,
     "parameters": 24000000000,
     "activeParameters": null,
-    "outputSpeed": 85.7,
+    "outputSpeed": 86.1,
     "latencySeconds": 2,
     "huggingFaceId": null,
     "hfDownloads": null,
@@ -12653,7 +12695,7 @@
     "maxCompletionTokens": 131072,
     "parameters": 9000000000,
     "activeParameters": 9000000000,
-    "outputSpeed": 152.3,
+    "outputSpeed": 152.6,
     "latencySeconds": 1.5,
     "arenaElo": null,
     "arenaVotes": null,
@@ -12961,7 +13003,7 @@
     "maxCompletionTokens": 32768,
     "parameters": 31600000000,
     "activeParameters": 3600000000,
-    "outputSpeed": 187.8,
+    "outputSpeed": 183.6,
     "latencySeconds": 0.9,
     "huggingFaceId": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
     "arenaElo": 1348,
@@ -12996,7 +13038,7 @@
     "maxCompletionTokens": 8000,
     "parameters": 9000000000,
     "activeParameters": 9000000000,
-    "outputSpeed": 156.1,
+    "outputSpeed": 155.5,
     "latencySeconds": 1.5,
     "arenaElo": null,
     "arenaVotes": null,
@@ -13203,7 +13245,7 @@
     "maxCompletionTokens": 16384,
     "parameters": 109000000000,
     "activeParameters": 17000000000,
-    "outputSpeed": 89.8,
+    "outputSpeed": 90.5,
     "latencySeconds": 1,
     "huggingFaceId": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
     "benchlmScore": null,
@@ -13272,8 +13314,8 @@
     "maxCompletionTokens": 32768,
     "parameters": null,
     "activeParameters": null,
-    "outputSpeed": 769.8,
-    "latencySeconds": 1.3,
+    "outputSpeed": 754.4,
+    "latencySeconds": 1.7,
     "arenaElo": null,
     "arenaVotes": null,
     "arenaCodeElo": null,
@@ -13477,8 +13519,8 @@
     "maxCompletionTokens": 209715,
     "parameters": 14000000000,
     "activeParameters": 14000000000,
-    "outputSpeed": 59.7,
-    "latencySeconds": 3,
+    "outputSpeed": 58.8,
+    "latencySeconds": 2.9,
     "huggingFaceId": "mistralai/Ministral-3-14B-Instruct-2512",
     "benchlmScore": null,
     "benchlmCodingScore": null,
@@ -13546,7 +13588,7 @@
     "maxCompletionTokens": 16384,
     "parameters": 35300000000,
     "activeParameters": 3000000000,
-    "outputSpeed": 73.5,
+    "outputSpeed": 73.3,
     "latencySeconds": 1.2,
     "huggingFaceId": null,
     "benchlmScore": null,
@@ -13581,7 +13623,7 @@
     "maxCompletionTokens": 64000,
     "parameters": 218000000000,
     "activeParameters": 25000000000,
-    "outputSpeed": 172,
+    "outputSpeed": 172.4,
     "latencySeconds": 0.9,
     "huggingFaceId": "CohereLabs/command-a-plus-05-2026-bf16",
     "benchlmScore": null,
@@ -13686,7 +13728,7 @@
     "maxCompletionTokens": 131072,
     "parameters": 13200000000,
     "activeParameters": 13200000000,
-    "outputSpeed": 130.8,
+    "outputSpeed": 130.9,
     "latencySeconds": 1.6,
     "arenaElo": null,
     "arenaVotes": null,
@@ -13720,7 +13762,7 @@
     "maxCompletionTokens": 4096,
     "parameters": 5600000000,
     "activeParameters": null,
-    "outputSpeed": 20.7,
+    "outputSpeed": 20.6,
     "latencySeconds": 0.7,
     "huggingFaceId": null,
     "benchlmScore": null,
@@ -13857,7 +13899,7 @@
     "maxCompletionTokens": 58982,
     "parameters": 21000000000,
     "activeParameters": 21000000000,
-    "outputSpeed": 151.7,
+    "outputSpeed": 151.9,
     "latencySeconds": 0.7,
     "huggingFaceId": "RekaAI/reka-flash-3",
     "hfDownloads": 1708,
@@ -13892,7 +13934,7 @@
     "maxCompletionTokens": 209715,
     "parameters": 8000000000,
     "activeParameters": 8000000000,
-    "outputSpeed": 85.3,
+    "outputSpeed": 86.6,
     "latencySeconds": 1.9,
     "huggingFaceId": "mistralai/Ministral-3-8B-Instruct-2512",
     "benchlmScore": null,
@@ -14473,7 +14515,7 @@
     "maxCompletionTokens": null,
     "parameters": 3350000000,
     "activeParameters": 3350000000,
-    "outputSpeed": 129.3,
+    "outputSpeed": 129.4,
     "latencySeconds": 0.2,
     "arenaElo": null,
     "arenaVotes": null,
@@ -14541,7 +14583,7 @@
     "maxCompletionTokens": 104857,
     "parameters": 3000000000,
     "activeParameters": 3000000000,
-    "outputSpeed": 173.1,
+    "outputSpeed": 174.1,
     "latencySeconds": 1.3,
     "huggingFaceId": "mistralai/Ministral-3-3B-Instruct-2512",
     "benchlmScore": null,
@@ -14678,7 +14720,7 @@
     "maxCompletionTokens": 64000,
     "parameters": 30000000000,
     "activeParameters": 3000000000,
-    "outputSpeed": 234.1,
+    "outputSpeed": 236.7,
     "latencySeconds": 0.6,
     "huggingFaceId": "CohereLabs/North-Mini-Code-1.0",
     "arenaElo": null,
@@ -15014,7 +15056,7 @@
     "huggingFaceId": "Qwen/Qwen4-35B-A3B",
     "parameters": 35000000000,
     "activeParameters": 3000000000,
-    "hfDownloads": 516189,
+    "hfDownloads": 536454,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -15022,7 +15064,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 94.1,
+    "outputSpeed": 94.7,
     "latencySeconds": 2.6
   },
   {
@@ -15056,7 +15098,7 @@
     "huggingFaceId": "Qwen/Qwen4-35B-A3B",
     "parameters": 35000000000,
     "activeParameters": 3000000000,
-    "hfDownloads": 516189,
+    "hfDownloads": 536454,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -15064,7 +15106,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 93.7,
+    "outputSpeed": 92.3,
     "latencySeconds": 2.6
   },
   {
@@ -15106,7 +15148,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 98.4,
+    "outputSpeed": 95.8,
     "latencySeconds": 4.3
   },
   {
@@ -15148,8 +15190,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 94.6,
-    "latencySeconds": 1.3
+    "outputSpeed": 92.3,
+    "latencySeconds": 1.2
   },
   {
     "id": "minimax/minimax-m4",
@@ -15190,7 +15232,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 87.6,
+    "outputSpeed": 85.5,
     "latencySeconds": 1.3
   },
   {
@@ -15232,7 +15274,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 93.1,
+    "outputSpeed": 91,
     "latencySeconds": 1.1
   },
   {
@@ -15266,7 +15308,7 @@
     "huggingFaceId": "zai-org/GLM-5.4",
     "parameters": 754000000000,
     "activeParameters": 40000000000,
-    "hfDownloads": 4275,
+    "hfDownloads": 9103,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -15274,8 +15316,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 77.2,
-    "latencySeconds": 3
+    "outputSpeed": 79.1,
+    "latencySeconds": 2.9
   },
   {
     "id": "kt/midm-k-3.0-pro",
@@ -15568,8 +15610,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 127.3,
-    "latencySeconds": 5
+    "outputSpeed": 133.7,
+    "latencySeconds": 4
   },
   {
     "id": "mistralai/mistral-large-4-0",
@@ -15610,8 +15652,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 102.4,
-    "latencySeconds": 1.7
+    "outputSpeed": 103.5,
+    "latencySeconds": 1.8
   },
   {
     "id": "aa:lfm3-1-7b",
@@ -15652,7 +15694,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 303.7,
+    "outputSpeed": 305.8,
     "latencySeconds": 1
   },
   {
@@ -15694,7 +15736,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 306.4,
+    "outputSpeed": 306.2,
     "latencySeconds": 0.4
   },
   {
@@ -15862,8 +15904,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 33,
-    "latencySeconds": 3.8
+    "outputSpeed": 33.4,
+    "latencySeconds": 3.7
   },
   {
     "id": "minimax/minimax-m3.1-flash",
@@ -15882,9 +15924,9 @@
     "omniscience": -6.4,
     "contextTokens": 1000000,
     "openWeights": true,
-    "inputPerM": 0.15,
-    "outputPerM": 0.6,
-    "cacheReadPerM": 0.015,
+    "inputPerM": 0.075,
+    "outputPerM": 0.3,
+    "cacheReadPerM": 0.0075,
     "cacheWritePerM": null,
     "maxCompletionTokens": 524288,
     "arenaElo": null,
@@ -15904,8 +15946,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 109.3,
-    "latencySeconds": 2
+    "outputSpeed": 113.2,
+    "latencySeconds": 1.9
   },
   {
     "id": "aa:nemotron-3-5-bolt-74b-a9b",
@@ -15988,8 +16030,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 201,
-    "latencySeconds": 1
+    "outputSpeed": 197.9,
+    "latencySeconds": 1.1
   },
   {
     "id": "aa:quasar-1-2-358b",
@@ -16030,8 +16072,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 148.7,
-    "latencySeconds": 3
+    "outputSpeed": 148.4,
+    "latencySeconds": 2.6
   },
   {
     "id": "google/gemini-4-argon",
@@ -16072,8 +16114,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 84.9,
-    "latencySeconds": 69.1
+    "outputSpeed": 87,
+    "latencySeconds": 68.5
   },
   {
     "id": "google/gemini-4-argon",
@@ -16114,8 +16156,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 84.7,
-    "latencySeconds": 27.6
+    "outputSpeed": 85.1,
+    "latencySeconds": 28.9
   },
   {
     "id": "aa:gpt-6-sol-daybreak-blue",
@@ -16282,7 +16324,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 38.4,
+    "outputSpeed": 38.3,
     "latencySeconds": 3.2
   },
   {
@@ -16450,7 +16492,7 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 359.7,
+    "outputSpeed": 363.6,
     "latencySeconds": 3.7
   },
   {
@@ -16534,8 +16576,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 79.4,
-    "latencySeconds": 2.4
+    "outputSpeed": 80.3,
+    "latencySeconds": 2.5
   },
   {
     "id": "deepseek/deepseek-v4-pro",
@@ -16576,8 +16618,8 @@
     "hfWinogrande": null,
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
-    "outputSpeed": 79.3,
-    "latencySeconds": 2.3
+    "outputSpeed": 78.6,
+    "latencySeconds": 2.4
   },
   {
     "id": "aa:k-exaone-2-0",
@@ -16840,7 +16882,7 @@
     "hfHellaSwag": null,
     "hfTruthfulQA": null,
     "outputSpeed": 21.6,
-    "latencySeconds": 5
+    "latencySeconds": 4.9
   },
   {
     "id": "aion-labs/aion-2.0",
@@ -19741,8 +19783,8 @@
     "omniscience": null,
     "contextTokens": 1048576,
     "openWeights": true,
-    "inputPerM": 0.025,
-    "outputPerM": 0.15,
+    "inputPerM": 0.027,
+    "outputPerM": 0.159,
     "cacheReadPerM": 0.001,
     "cacheWritePerM": null,
     "maxCompletionTokens": 943718,
@@ -19755,7 +19797,7 @@
     "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
     "parameters": 763205315794,
     "activeParameters": null,
-    "hfDownloads": 195267,
+    "hfDownloads": 210061,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -19797,7 +19839,7 @@
     "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
     "parameters": 763205315794,
     "activeParameters": null,
-    "hfDownloads": 195267,
+    "hfDownloads": 210061,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -24519,7 +24561,7 @@
     "huggingFaceId": "nex-agi/Nex-IC",
     "parameters": 748979953264,
     "activeParameters": null,
-    "hfDownloads": 506,
+    "hfDownloads": 570,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -29851,7 +29893,7 @@
     "huggingFaceId": "PrimeIntellect/INTELLECT-4",
     "parameters": 284334567511,
     "activeParameters": null,
-    "hfDownloads": 2913,
+    "hfDownloads": 3587,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -29892,7 +29934,7 @@
     "huggingFaceId": "PrimeIntellect/INTELLECT-4",
     "parameters": 284334567511,
     "activeParameters": null,
-    "hfDownloads": 2913,
+    "hfDownloads": 3587,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -31784,7 +31826,7 @@
     "huggingFaceId": "Qwen/Qwen4-35B-A3B",
     "parameters": 35000000000,
     "activeParameters": 3000000000,
-    "hfDownloads": 516189,
+    "hfDownloads": 536454,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -31826,7 +31868,7 @@
     "huggingFaceId": "Qwen/Qwen4-35B-A3B",
     "parameters": 35000000000,
     "activeParameters": 3000000000,
-    "hfDownloads": 516189,
+    "hfDownloads": 536454,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -31908,7 +31950,7 @@
     "huggingFaceId": "RecursiveSI/flint-v1.1",
     "parameters": 39785287456,
     "activeParameters": null,
-    "hfDownloads": 10236,
+    "hfDownloads": 10568,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
@@ -32848,7 +32890,7 @@
     "huggingFaceId": "tencent/Hy4.1-flash",
     "parameters": 220257630765,
     "activeParameters": null,
-    "hfDownloads": 167,
+    "hfDownloads": 2967,
     "hfMMLU": null,
     "hfGSM8K": null,
     "hfHumanEval": null,
