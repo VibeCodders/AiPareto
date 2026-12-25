@@ -926,3 +926,4 @@ section.chart-card { margin-bottom: 12px; }
 .repo-table th, .repo-table td { padding-left: 6px; padding-right: 6px; font-size: 12px; }
 .repo-table .repo-cell { min-width: 220px; max-width: 320px; overflow-wrap: anywhere; white-space: normal; }
 .repo-table a { color: var(--accent); }
+.repo-table .variant-row .repo-cell { padding-left: 24px; }
