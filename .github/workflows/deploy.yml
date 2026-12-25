@@ -44,10 +44,9 @@ jobs:
 
       - name: Validate build output
         run: |
-          test -d dist
-          test -f dist/index.html
-          test -s dist/index.html
-          test -s dist/404.html
+          for page in index families cost local trends table compare model 404; do
+            test -s "dist/$page.html" || { echo "missing $page.html"; exit 1; }
+          done
 
       - name: Configure Pages
         uses: actions/configure-pages@v4
