@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { estimatePatches } from '../src/estimatePatch.ts'
+import { decodeLocal, encodeLocal } from '../src/localFormat.ts'
 
 const ID = 'virtual:estimates'
 
@@ -17,6 +18,25 @@ export function estimatesPlugin(): Plugin {
       const patches = estimatePatches(JSON.parse(fs.readFileSync(file, 'utf8')))
       // A JSON string parses much faster than the same literal in JavaScript.
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(patches))})`
+    },
+  }
+}
+
+const HEAD_ID = 'virtual:local-head'
+const HEAD_SIZE = 1000
+
+/** Serves `virtual:local-head`: the most downloaded repos, shown while the whole list arrives. */
+export function localHeadPlugin(): Plugin {
+  const file = path.resolve(import.meta.dirname, '..', 'src', 'data', 'local.json')
+  return {
+    name: 'local-head',
+    resolveId: (id) => (id === HEAD_ID ? `\0${HEAD_ID}` : undefined),
+    load(id) {
+      if (id !== `\0${HEAD_ID}`) return
+      this.addWatchFile(file)
+      const data = decodeLocal(JSON.parse(fs.readFileSync(file, 'utf8')))
+      const repos = [...data.repos].sort((a, b) => b.downloads - a.downloads).slice(0, HEAD_SIZE)
+      return `export default JSON.parse(${JSON.stringify(encodeLocal({ ...data, repos }))})`
     },
   }
 }

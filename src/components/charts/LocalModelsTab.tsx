@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { localModels, sizeFrontier, vramGb, type Quant } from '../../chartData'
 import localUrl from '../../data/local.json?url'
 import { decodeLocal, type LocalFile } from '../../localFormat'
@@ -26,6 +26,8 @@ interface Props {
 export default function LocalModelsTab({ models, s, onSelect }: Props) {
   const [data, setData] = useState<LocalData | null>(null)
   const [filters, setFilters] = useState<LocalFilters>(() => parseLocalFilters(window.location.search))
+  /** False while only the most downloaded repos are there. */
+  const [complete, setComplete] = useState(false)
   const change = (c: Partial<LocalFilters>) => setFilters((f) => ({ ...f, ...c }))
 
   useEffect(() => {
@@ -36,9 +38,18 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
 
   // Thousands of repos: only this page downloads them.
   useEffect(() => {
+    let whole = false
+    // The first rows come in a few KB; the whole list follows and replaces them.
+    void import('virtual:local-head').then((m) => {
+      if (!whole) setData(decodeLocal(m.default))
+    })
     fetch(localUrl)
       .then((r) => r.json())
-      .then((file: LocalFile) => setData(decodeLocal(file)))
+      .then((file: LocalFile) => {
+        whole = true
+        setData(decodeLocal(file))
+        setComplete(true)
+      })
   }, [])
 
   const rows = useMemo(() => (data ? localRows(data.repos, models) : []), [data, models])
@@ -46,7 +57,9 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
     () => ({ orgs: choices(rows, (r) => [r.org]).sort((a, b) => a.localeCompare(b)), formats: choices(rows, (r) => r.formats), licenses: choices(rows, (r) => [r.license], 12) }),
     [rows],
   )
-  const filtered = useMemo(() => filterLocal(rows, filters), [rows, filters])
+  // Typing and picking stay responsive while twenty thousand rows are filtered again.
+  const applied = useDeferredValue(filters)
+  const filtered = useMemo(() => filterLocal(rows, applied), [rows, applied])
 
   const words = filters.query.toLowerCase().split(/\s+/).filter(Boolean)
   const list = localModels(models, filters.quant, filters.vram).filter((m) => words.every((w) => m.aaName.toLowerCase().includes(w)))
@@ -121,7 +134,8 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
         }]}
       />
       {/* Remounted on a filter change, so that paging starts again from the top. */}
-      {data ? <LocalRepoTable key={JSON.stringify(filters)} rows={filtered} filters={filters} onFilters={change} s={s} onSelect={onSelect} /> : <p className="muted">{s.loading}</p>}
+      {data && !complete && <p className="muted" role="status">{s.loadingAll}</p>}
+      {data ? <LocalRepoTable key={JSON.stringify(applied)} rows={filtered} filters={applied} onFilters={change} s={s} onSelect={onSelect} /> : <p className="muted">{s.loading}</p>}
     </>
   )
 }

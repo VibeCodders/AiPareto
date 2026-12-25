@@ -1,10 +1,10 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { estimatesPlugin } from './scripts/estimates-plugin.mts'
+import { estimatesPlugin, localHeadPlugin } from './scripts/estimates-plugin.mts'
 
 export default defineConfig({
-  plugins: [react(), estimatesPlugin()],
+  plugins: [react(), estimatesPlugin(), localHeadPlugin()],
   base: './',
   test: {
     // Node by default; the DOM-reliant suites opt into jsdom per file via a @vitest-environment comment.

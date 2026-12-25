@@ -21,7 +21,7 @@ const it = {
   language: 'Lingua dichiarata', languageNames: { it: 'Italiano', en: 'Inglese', zh: 'Cinese', fr: 'Francese', de: 'Tedesco', es: 'Spagnolo', ja: 'Giapponese', ko: 'Coreano', ru: 'Russo', pt: 'Portoghese', ar: 'Arabo', hi: 'Hindi' },
   method: 'Metodo uncensored', methods: { abliterated: 'Abliterated', heretic: 'Heretic', retrained: 'Riaddestrato / altro' },
   minContext: 'Contesto minimo (GGUF)', minLikes: 'Like minimi', groupByModel: 'Raggruppa per modello', variants: 'varianti',
-  searchRepos: 'Cerca modello o autore…', onlyScored: 'Solo con punteggio', onlyVision: 'Solo con visione', onlyOpen: 'Senza approvazione', showNsfw: 'Mostra NSFW', reset: 'Azzera filtri', showMore: 'Mostra altri', loading: 'Caricamento…',
+  searchRepos: 'Cerca modello o autore…', onlyScored: 'Solo con punteggio', onlyVision: 'Solo con visione', onlyOpen: 'Senza approvazione', showNsfw: 'Mostra NSFW', reset: 'Azzera filtri', showMore: 'Mostra altri', loading: 'Caricamento…', loadingAll: 'Per ora solo i più scaricati: carico l’elenco completo…',
 }
 
 const en: typeof it = {
@@ -44,7 +44,7 @@ const en: typeof it = {
   language: 'Declared language', languageNames: { it: 'Italian', en: 'English', zh: 'Chinese', fr: 'French', de: 'German', es: 'Spanish', ja: 'Japanese', ko: 'Korean', ru: 'Russian', pt: 'Portuguese', ar: 'Arabic', hi: 'Hindi' },
   method: 'Uncensoring method', methods: { abliterated: 'Abliterated', heretic: 'Heretic', retrained: 'Retrained / other' },
   minContext: 'Min context (GGUF)', minLikes: 'Min likes', groupByModel: 'Group by model', variants: 'variants',
-  searchRepos: 'Search model or author…', onlyScored: 'With a score only', onlyVision: 'Vision only', onlyOpen: 'No approval needed', showNsfw: 'Show NSFW', reset: 'Reset filters', showMore: 'Show more', loading: 'Loading…',
+  searchRepos: 'Search model or author…', onlyScored: 'With a score only', onlyVision: 'Vision only', onlyOpen: 'No approval needed', showNsfw: 'Show NSFW', reset: 'Reset filters', showMore: 'Show more', loading: 'Loading…', loadingAll: 'Only the most downloaded for now: loading the full list…',
 }
 
 export const CHART_STRINGS: Record<Lang, typeof it> = { it, en }
