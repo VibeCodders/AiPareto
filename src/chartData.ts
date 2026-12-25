@@ -37,8 +37,13 @@ export function effortVariants(models: Model[]): Model[] {
 /** How many distinct models a list of variants holds. */
 export const modelCount = (models: Model[]) => new Set(models.map(modelName)).size
 
-export const QUANT_BYTES = { q4: 0.5, q8: 1, fp16: 2 } as const
+// Bytes per weight. Q2, Q3, Q5 and Q6 are llama.cpp's mixed formats, a bit above their nominal bits.
+export const QUANT_BYTES = { q2: 0.34, q3: 0.43, q4: 0.5, q5: 0.63, q6: 0.75, q8: 1, fp16: 2 } as const
 export type Quant = keyof typeof QUANT_BYTES
+/** One quantization, or whichever of them makes a model fit. */
+export type QuantChoice = Quant | 'all'
+/** Smallest first. */
+export const QUANTS = Object.keys(QUANT_BYTES) as Quant[]
 
 /** Rough memory to run a model: weights plus 20% for KV cache and runtime. */
 export function vramGb(parameters: number, quant: Quant): number {
@@ -59,13 +64,27 @@ export function placement(parameters: number, quant: Quant, name: string, vram: 
   return isMoe(name) && need <= vram + ram ? 'offload' : null
 }
 
+/**
+ * The quantization to run a model with, and where; null when it does not fit. With 'all', the most
+ * precise one that stays in the card, else the most precise with system memory. Without a memory
+ * limit, the smallest.
+ */
+export function bestFit(parameters: number, choice: QuantChoice, name: string, vram: number, ram: number): { quant: Quant; place: 'gpu' | 'offload' } | null {
+  const tried = choice !== 'all' ? [choice] : vram <= 0 ? QUANTS.slice(0, 1) : [...QUANTS].reverse()
+  for (const place of ['gpu', 'offload'] as const) {
+    const quant = tried.find((q) => placement(parameters, q, name, vram, ram) === place)
+    if (quant) return { quant, place }
+  }
+  return null
+}
+
 export type LocalModel = Model & { parameters: number; intelligenceIndex: number }
 
 /** Open-weights models with both size and score; `maxVramGb` 0 means no limit. */
-export function localModels(models: Model[], quant: Quant, maxVramGb: number, ramGb = 0): LocalModel[] {
+export function localModels(models: Model[], quant: QuantChoice, maxVramGb: number, ramGb = 0): LocalModel[] {
   return effortVariants(models).filter(
     (m): m is LocalModel =>
-      m.openWeights && !!m.parameters && m.intelligenceIndex != null && placement(m.parameters, quant, `${m.aaName} ${m.huggingFaceId ?? ''}`, maxVramGb, ramGb) != null,
+      m.openWeights && !!m.parameters && m.intelligenceIndex != null && bestFit(m.parameters, quant, `${m.aaName} ${m.huggingFaceId ?? ''}`, maxVramGb, ramGb) != null,
   )
 }
 

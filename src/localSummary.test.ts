@@ -29,5 +29,8 @@ describe('local summary', () => {
     const best = bestPerMemory([m('small', 8e9, 10), m('big', 30e9, 30)], 'q4')
     expect(best.find((b) => b.gb === 8)?.model?.slug).toBe('small')
     expect(best.find((b) => b.gb === 24)?.model?.slug).toBe('big')
+    const moe = bestPerMemory([m('small', 8e9, 10), m('Big-35B-A3B', 35e9, 30)], 'q4', 32)
+    expect(moe.find((b) => b.gb === 12)).toMatchObject({ model: { slug: 'small' }, offload: { slug: 'Big-35B-A3B' } })
+    expect(moe.find((b) => b.gb === 24)).toMatchObject({ offload: null })
   })
 })
