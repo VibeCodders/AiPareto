@@ -17,7 +17,7 @@ const NOT_CHAT_TAGS = new Set(['diffusers', 'text-to-image', 'image-to-image', '
 
 // Many GGUF repos carry no pipeline tag: their name, or their original's, is what gives them away.
 // "Flux-35B" is a language model, "FLUX.1" and "FLUX-3" draw pictures.
-const NOT_CHAT_NAME = /embed|rerank|text[-_]encoder|whisper|stable[-_]?diffusion|sdxl|(^|[-_/])(wan[-_]?2|ltx[-_]?(2|video)?|z[-_]image|qwen[-_]image)|flux[-_.]?[123](?![0-9])/i
+const NOT_CHAT_NAME = /embed|rerank|(^|[-_])bge[-_]|wan2\.[0-9]|text[-_]encoder|whisper|stable[-_]?diffusion|sdxl|(^|[-_/])(wan[-_]?2|ltx[-_]?(2|video)?|z[-_]image|qwen[-_]image)|flux[-_.]?[123](?![0-9])/i
 
 // Helper heads for speculative decoding: they cannot answer on their own.
 const DRAFT_NAME = /dflash|dspark|eagle3|(^|[-_])draft($|[-_])|[-_]assistant(?=$|[-_](gguf|qat))/i
@@ -153,7 +153,12 @@ const CORRECTIONS: Record<string, { total: number; needed: number }> = {
 
 export function neededParams(repo: Pick<LocalRepo, 'id' | 'base' | 'params'>): number | null {
   // Finetunes of finetunes do not name the original as their base, but keep its name.
-  const known = CORRECTIONS[(repo.base ?? repo.id).toLowerCase()] ?? Object.entries(CORRECTIONS).find(([id]) => repo.id.toLowerCase().includes(id.split('/')[1]))?.[1]
+  const named = sizeInName(repo.id)
+  const known =
+    CORRECTIONS[(repo.base ?? repo.id).toLowerCase()] ??
+    Object.entries(CORRECTIONS).find(([id]) => repo.id.toLowerCase().includes(id.split('/')[1]))?.[1] ??
+    // Renamed finetunes keep the size in their name and the inflated total in their header.
+    Object.values(CORRECTIONS).find((c) => c.needed === named && c.total > c.needed * 1.4)
   return known && repo.params != null && Math.abs(repo.params / known.total - 1) < 0.15 ? known.needed : repo.params
 }
 
@@ -181,9 +186,43 @@ export function checkedParams(r: LocalRepo, baseParams: number | null): number |
   return r.params
 }
 
+const FORMAT_SUFFIX = /[-_.](gguf|ggufs|mlx|awq|gptq|exl[23]|onnx|i1|imatrix|\d{1,2}[-_]?bit|fp8|int[48]|nvfp4)$/i
+const CHANGE_SUFFIX = /[-_](uncensored|abliterated|heretic|decensored|unfiltered)([-_.].*)?$/i
+
+const nameOf = (id: string) => id.slice(id.indexOf('/') + 1).toLowerCase()
+function withoutFormat(name: string): string {
+  while (FORMAT_SUFFIX.test(name)) name = name.replace(FORMAT_SUFFIX, '')
+  return name
+}
+
+/**
+ * Many conversions and uncensored copies name no parent, only repeat its name. The original is
+ * taken when it is the same author's, or the only one of that name.
+ */
+export function inferBases(repos: LocalRepo[]): LocalRepo[] {
+  const originals = new Map<string, string[]>()
+  for (const { id, base, kind } of repos) {
+    if (base || kind !== 'original' || withoutFormat(nameOf(id)) !== nameOf(id)) continue
+    originals.set(nameOf(id), [...(originals.get(nameOf(id)) ?? []), id])
+  }
+  return repos.map((r) => {
+    if (r.base) return r
+    const converted = withoutFormat(nameOf(r.id))
+    const isConversion = converted !== nameOf(r.id)
+    if (r.kind === 'original' && !isConversion) return r
+    const author = r.id.slice(0, r.id.indexOf('/') + 1)
+    for (const name of [converted, withoutFormat(converted.replace(CHANGE_SUFFIX, ''))]) {
+      const same = (originals.get(name) ?? []).filter((id) => id !== r.id)
+      const base = same.find((id) => id.startsWith(author)) ?? (same.length === 1 ? same[0] : undefined)
+      if (base) return { ...r, base, kind: r.kind === 'original' ? 'quant' : r.kind }
+    }
+    return r
+  })
+}
+
 /** Drops what is not runnable and fixes sizes: for fresh repos and for those of earlier runs. */
 export function cleanRepos(repos: LocalRepo[]): LocalRepo[] {
-  const runnable = repos.filter(isRunnable)
+  const runnable = inferBases(repos.filter(isRunnable))
   // Originals first, so that variants are compared with a size already checked.
   const sizes = new Map<string, number | null>()
   const size = (r: LocalRepo, base: number | null) => neededParams({ ...r, params: checkedParams(r, base) })
