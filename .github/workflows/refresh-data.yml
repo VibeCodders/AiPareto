@@ -53,7 +53,7 @@ jobs:
       - name: Collect local models and variants
         id: local
         continue-on-error: true
-        timeout-minutes: 45
+        timeout-minutes: 60
         run: npm run fetch-local
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
