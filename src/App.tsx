@@ -27,6 +27,7 @@ import LocalModelsTab from './components/charts/LocalModelsTab'
 import TrendsTab from './components/charts/TrendsTab'
 import { CHART_STRINGS } from './i18nCharts'
 import { TABS, pageHref, type Page } from './pages'
+import { LOCAL_PARAM } from './localData'
 import { effortVariants } from './chartData'
 import { planModel } from './planModel'
 import { AXIS_METRICS, COST_VIEWS, METRICS, VALUE_SCORE_BASES, costViewLabelOf, metricLabelOf, xNameLabelOf } from './metricDefs'
@@ -265,6 +266,8 @@ export default function App({ page }: { page: Page }) {
     const url = new URL(window.location.href)
     const params = new URLSearchParams(toSearch(currentState, ALL_FAMILIES, METRIC_MAX, presetId))
     if (tabFamily) params.set('family', tabFamily)
+    // The local page keeps its own filters in the URL: leave them there.
+    for (const [key, value] of url.searchParams) if (key.startsWith(LOCAL_PARAM)) params.set(key, value)
     url.search = params.toString()
     sessionStorage.setItem(SS_COMPARE, compareIds.join(','))
     window.history.replaceState(null, '', url.toString())
