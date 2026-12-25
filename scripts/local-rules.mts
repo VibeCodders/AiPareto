@@ -1,0 +1,112 @@
+/** Turning Hugging Face Hub answers into local-model entries (pure, no I/O). */
+import type { LocalKind, LocalRepo } from '../src/localTypes.ts'
+
+export interface HubModel {
+  id: string
+  tags?: string[]
+  pipeline_tag?: string
+  downloads?: number
+  likes?: number
+  createdAt?: string
+  gated?: boolean | string
+  safetensors?: { total?: number }
+  gguf?: { total?: number; context_length?: number }
+}
+
+/** Text and vision chat models only: image generators, embedders and so on are left out. */
+export function isLanguageModel(m: HubModel): boolean {
+  const tag = m.pipeline_tag
+  if (tag) return tag === 'text-generation' || tag === 'image-text-to-text' || tag === 'any-to-any'
+  return !!m.gguf || !!m.tags?.includes('conversational')
+}
+
+const RELATION = /^base_model:(quantized|finetune|merge|adapter):(.+)$/
+
+/** The models this repo says it was made from, with how. */
+export function parentsOf(tags: string[] = []): { relation: string | null; ids: string[] } {
+  const related = tags.map((t) => RELATION.exec(t)).filter((m) => m != null)
+  if (related.length) return { relation: related[0][1], ids: related.map((m) => m[2]) }
+  return { relation: null, ids: tags.filter((t) => t.startsWith('base_model:')).map((t) => t.slice('base_model:'.length)) }
+}
+
+const UNCENSORED = /abliterat|uncensored|heretic|decensor|unfiltered|amoral/i
+
+export function kindOf(m: HubModel): LocalKind {
+  if (UNCENSORED.test(m.id) || m.tags?.some((t) => !t.startsWith('base_model:') && UNCENSORED.test(t))) return 'uncensored'
+  const { relation, ids } = parentsOf(m.tags)
+  if (relation === 'quantized') return 'quant'
+  if (relation === 'finetune' || relation === 'merge' || relation === 'adapter') return relation
+  return ids.length ? 'finetune' : 'original'
+}
+
+const FORMATS: [string, RegExp][] = [
+  ['gguf', /gguf/i],
+  ['mlx', /(^|[-_/])mlx($|[-_])/i],
+  ['awq', /awq/i],
+  ['gptq', /gptq/i],
+  ['exl', /exl[23]/i],
+  ['bnb', /bnb|bitsandbytes/i],
+  ['safetensors', /^safetensors$/i],
+]
+
+export function formatsOf(m: HubModel): string[] {
+  const words = [m.id, ...(m.tags ?? [])]
+  return FORMATS.filter(([name, re]) => (name === 'gguf' && m.gguf != null) || words.some((w) => re.test(w))).map(([name]) => name)
+}
+
+/** Outside this range the number is an embedder, a draft head or a broken header. */
+const plausible = (n: number | undefined) => (n != null && n >= 1e8 && n <= 1e13 ? n : null)
+
+export function toRepo(m: HubModel): LocalRepo {
+  return {
+    id: m.id,
+    base: null,
+    kind: kindOf(m),
+    params: plausible(m.safetensors?.total) ?? plausible(m.gguf?.total),
+    downloads: m.downloads ?? 0,
+    likes: m.likes ?? 0,
+    created: m.createdAt?.slice(0, 10) ?? null,
+    license: m.tags?.find((t) => t.startsWith('license:'))?.slice('license:'.length) ?? null,
+    context: m.gguf?.context_length ?? null,
+    formats: formatsOf(m),
+    vision: m.pipeline_tag === 'image-text-to-text' || m.pipeline_tag === 'any-to-any',
+    gated: !!m.gated,
+    nsfw: !!m.tags?.includes('not-for-all-audiences') || /nsfw/i.test(m.id),
+  }
+}
+
+/** Below this a repo is hardly used: the file would grow tenfold to list it. */
+export const isRelevant = (r: LocalRepo) =>
+  r.kind === 'original' ? r.downloads >= 1000 || r.likes >= 20 : r.downloads >= 5000 || r.likes >= 50
+
+/**
+ * Point every variant at its original model, following chains (quant of a finetune of X → X),
+ * and size the ones whose own header cannot be trusted: a quantized or adapter repo has the
+ * size of its parent.
+ */
+export function linkToBases(models: HubModel[]): LocalRepo[] {
+  const byId = new Map(models.map((m) => [m.id.toLowerCase(), m]))
+  const rootOf = (m: HubModel): string | null => {
+    const seen = new Set([m.id.toLowerCase()])
+    let root: string | null = null
+    let ids = parentsOf(m.tags).ids
+    // A merge has several parents: the first one is the one its author lists as main.
+    while (ids[0] && !seen.has(ids[0].toLowerCase())) {
+      seen.add(ids[0].toLowerCase())
+      const parent = byId.get(ids[0].toLowerCase())
+      root = parent?.id ?? ids[0]
+      ids = parent ? parentsOf(parent.tags).ids : []
+    }
+    return root
+  }
+  return [...byId.values()].map((m) => {
+    const repo = toRepo(m)
+    repo.base = rootOf(m)
+    const parentId = parentsOf(m.tags).ids[0]
+    const parent = parentId ? byId.get(parentId.toLowerCase()) : undefined
+    const relation = parentsOf(m.tags).relation
+    if (parent && (relation === 'quantized' || relation === 'adapter')) repo.params = toRepo(parent).params ?? repo.params
+    else if (relation === 'adapter') repo.params = null
+    return repo
+  })
+}
