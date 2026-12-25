@@ -88,7 +88,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
 
   return (
     <>
-      {summary && <LocalSummaryPanel summary={summary} models={models} quant={filters.quant} s={s} onSelect={onSelect} />}
+      {summary && <LocalSummaryPanel summary={summary} models={models} quant={filters.quant} ram={filters.ram} s={s} onSelect={onSelect} />}
       <div className="chart-filters">
         <input className="search" type="search" placeholder={s.searchRepos} aria-label={s.searchRepos} value={filters.query} onChange={(e) => change({ query: e.target.value })} />
         {select(s.kind, filters.kind, (v) => change({ kind: v as LocalFilters['kind'] }), [any, ['variants', s.allVariantKinds], ...KINDS.map((k): [string, string] => [k, s.kinds[k]])])}

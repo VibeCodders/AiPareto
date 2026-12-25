@@ -26,7 +26,7 @@ const it = {
   language: 'Lingua dichiarata', languageNames: { it: 'Italiano', en: 'Inglese', zh: 'Cinese', fr: 'Francese', de: 'Tedesco', es: 'Spagnolo', ja: 'Giapponese', ko: 'Coreano', ru: 'Russo', pt: 'Portoghese', ar: 'Arabo', hi: 'Hindi' },
   method: 'Metodo uncensored', methods: { abliterated: 'Abliterated', heretic: 'Heretic', retrained: 'Riaddestrato / altro' },
   minContext: 'Contesto minimo (GGUF)', minLikes: 'Like minimi', groupByModel: 'Raggruppa per modello', variants: 'varianti',
-  tileRepos: 'Repository', tileOriginals: 'Modelli originali', tileVariants: 'Varianti', tileItalian: 'Dichiarano l’italiano', tileRecent: 'Usciti negli ultimi 30 giorni', bestPerMemory: 'Il miglior modello per la tua memoria',
+  tileRepos: 'Repository', tileOriginals: 'Modelli originali', tileVariants: 'Varianti', tileItalian: 'Dichiarano l’italiano', tileRecent: 'Usciti negli ultimi 30 giorni', bestPerMemory: 'Il miglior modello per la tua memoria', withRam: 'Meglio con {n} GB di RAM (MoE)',
   rankUncensored: 'Uncensored più scaricati', rankOriginals: 'Originali più scaricati', rankRecent: 'Novità più scaricate (30 giorni)', rankLiked: 'Più apprezzati (like)', rankVaried: 'Modelli con più varianti', rankAuthors: 'Autori con più varianti',
   searchRepos: 'Cerca modello o autore…', onlyScored: 'Solo con punteggio', onlyVision: 'Solo con visione', onlyOpen: 'Senza approvazione', showNsfw: 'Mostra NSFW', reset: 'Azzera filtri', showMore: 'Mostra altri', loading: 'Caricamento…', loadingAll: 'Per ora solo i più scaricati: carico l’elenco completo…',
 }
@@ -56,7 +56,7 @@ const en: typeof it = {
   language: 'Declared language', languageNames: { it: 'Italian', en: 'English', zh: 'Chinese', fr: 'French', de: 'German', es: 'Spanish', ja: 'Japanese', ko: 'Korean', ru: 'Russian', pt: 'Portuguese', ar: 'Arabic', hi: 'Hindi' },
   method: 'Uncensoring method', methods: { abliterated: 'Abliterated', heretic: 'Heretic', retrained: 'Retrained / other' },
   minContext: 'Min context (GGUF)', minLikes: 'Min likes', groupByModel: 'Group by model', variants: 'variants',
-  tileRepos: 'Repositories', tileOriginals: 'Original models', tileVariants: 'Variants', tileItalian: 'Declaring Italian', tileRecent: 'Published in the last 30 days', bestPerMemory: 'The best model for your memory',
+  tileRepos: 'Repositories', tileOriginals: 'Original models', tileVariants: 'Variants', tileItalian: 'Declaring Italian', tileRecent: 'Published in the last 30 days', bestPerMemory: 'The best model for your memory', withRam: 'Better with {n} GB of RAM (MoE)',
   rankUncensored: 'Most downloaded uncensored', rankOriginals: 'Most downloaded originals', rankRecent: 'Top new releases (30 days)', rankLiked: 'Most liked', rankVaried: 'Models with the most variants', rankAuthors: 'Authors with the most variants',
   searchRepos: 'Search model or author…', onlyScored: 'With a score only', onlyVision: 'Vision only', onlyOpen: 'No approval needed', showNsfw: 'Show NSFW', reset: 'Reset filters', showMore: 'Show more', loading: 'Loading…', loadingAll: 'Only the most downloaded for now: loading the full list…',
 }
