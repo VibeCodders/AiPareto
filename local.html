@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modelli locali — AI Pareto</title>
+    <meta name="description" content="Modelli open: parametri, memoria richiesta e intelligenza." />
+    <script>
+      // Before first paint, so light-theme users see no dark flash between pages.
+      document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ai-pareto-theme') || 'dark'
+    </script>
+  </head>
+  <body data-page="local">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

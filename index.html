@@ -4,8 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI Pareto — costo vs intelligenza</title>
+    <meta name="description" content="Il Pareto dei modelli AI: costo contro intelligenza, riquadri e classifiche." />
+    <script>
+      // Before first paint, so light-theme users see no dark flash between pages.
+      document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ai-pareto-theme') || 'dark'
+    </script>
   </head>
-  <body>
+  <body data-page="overview">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
