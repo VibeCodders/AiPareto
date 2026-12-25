@@ -1,5 +1,5 @@
 /** Joining the Hub repos with the site's scores, then filtering and sorting them (pure). */
-import { QUANT_BYTES, effortVariants, placement, type Quant } from './chartData'
+import { QUANT_BYTES, bestFit, effortVariants, type QuantChoice } from './chartData'
 import type { LocalKind, LocalRepo } from './localTypes'
 import type { Model } from './types'
 
@@ -45,7 +45,7 @@ export interface LocalFilters {
   vram: number
   /** System memory for the experts of a MoE model that do not fit the video memory. */
   ram: number
-  quant: Quant
+  quant: QuantChoice
   org: string
   format: string
   license: string
@@ -78,7 +78,7 @@ export function filterLocal(rows: LocalRow[], f: LocalFilters): LocalRow[] {
     (r) =>
       (f.nsfw || !r.nsfw) &&
       (f.kind === '' || (f.kind === 'variants' ? r.kind !== 'original' : r.kind === f.kind)) &&
-      (f.vram <= 0 || (r.params != null && placement(r.params, f.quant, `${r.id} ${r.base ?? ''}`, f.vram, f.ram) != null)) &&
+      (f.vram <= 0 || (r.params != null && bestFit(r.params, f.quant, `${r.id} ${r.base ?? ''}`, f.vram, f.ram) != null)) &&
       (!f.org || r.org === f.org) &&
       (!f.format || r.formats.includes(f.format)) &&
       (!f.license || r.license === f.license) &&
@@ -117,7 +117,7 @@ export function parseLocalFilters(search: string): LocalFilters {
     else out[key] = raw
   }
   const f = out as unknown as LocalFilters
-  if (!(f.quant in QUANT_BYTES)) f.quant = DEFAULT_LOCAL_FILTERS.quant
+  if (f.quant !== 'all' && !(f.quant in QUANT_BYTES)) f.quant = DEFAULT_LOCAL_FILTERS.quant
   if (!SORTS.includes(f.sort)) f.sort = DEFAULT_LOCAL_FILTERS.sort
   return f
 }

@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import { placement, vramGb } from '../../chartData'
+import { bestFit, vramGb } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { downloadBlob } from '../../download'
 import { groupLocal, localCsv, type LocalFilters, type LocalRow, type LocalSort } from '../../localData'
@@ -23,6 +23,16 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
   const [open, setOpen] = useState<Record<string, number>>({})
   const groups = filters.group ? groupLocal(rows) : rows.map((head) => ({ head, variants: [] as LocalRow[] }))
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: prev[id] ? 0 : VARIANT_PAGE }))
+  const memory = (r: LocalRow) => {
+    const fit = r.params ? bestFit(r.params, filters.quant, `${r.id} ${r.base ?? ''}`, filters.vram, filters.ram) : null
+    if (!r.params || !fit) return '—'
+    return (
+      <>
+        {filters.quant === 'all' && `${fit.quant.toUpperCase()} · `}{Math.ceil(vramGb(r.params, fit.quant))} GB
+        {fit.place === 'offload' && <div className="muted">{s.offload}</div>}
+      </>
+    )
+  }
   const row = (r: LocalRow, variants: number, child: boolean) => (
     <tr key={r.id} className={child ? 'variant-row' : undefined}>
       <td className="repo-cell">
@@ -33,10 +43,7 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
       </td>
       <td>{s.kinds[r.kind]}{r.method && <div className="muted">{s.methods[r.method]}</div>}</td>
       <td className="num">{formatParams(r.params)}</td>
-      <td className="num">
-        {r.params ? `${Math.ceil(vramGb(r.params, filters.quant))} GB` : '—'}
-        {r.params != null && placement(r.params, filters.quant, `${r.id} ${r.base ?? ''}`, filters.vram, filters.ram) === 'offload' && <div className="muted">{s.offload}</div>}
-      </td>
+      <td className="num">{memory(r)}</td>
       <td className="num">
         {r.slug ? <button type="button" className="link-btn" onClick={() => onSelect(r.slug!)}>{r.inherited ? '≈ ' : ''}{r.score!.toFixed(1)}</button> : '—'}
       </td>
@@ -68,7 +75,7 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
               <th>{s.repo}</th>
               <th>{s.kind}</th>
               {header('params', s.params)}
-              <th className="num">{s.needs} ({filters.quant.toUpperCase()})</th>
+              <th className="num">{s.needs} ({filters.quant === 'all' ? s.allQuants : filters.quant.toUpperCase()})</th>
               {header('score', s.baseScore)}
               {header('downloads', s.downloads)}
               {header('likes', s.likes)}

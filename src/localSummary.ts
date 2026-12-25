@@ -1,5 +1,5 @@
 /** The figures and rankings at the top of the local page (pure). */
-import { localModels, type LocalModel, type Quant } from './chartData'
+import { localModels, type LocalModel, type QuantChoice } from './chartData'
 import type { LocalRow } from './localData'
 import type { Model } from './types'
 
@@ -72,7 +72,7 @@ export interface MemoryPick {
 const smartest = (models: LocalModel[]) => models.reduce<LocalModel | null>((best, m) => (!best || m.intelligenceIndex > best.intelligenceIndex ? m : best), null)
 
 /** The most intelligent open model that fits each amount of video memory. */
-export function bestPerMemory(models: Model[], quant: Quant, ramGb = 0): MemoryPick[] {
+export function bestPerMemory(models: Model[], quant: QuantChoice, ramGb = 0): MemoryPick[] {
   return MEMORY_TIERS.map((gb) => {
     const model = smartest(localModels(models, quant, gb))
     const wider = ramGb > 0 ? smartest(localModels(models, quant, gb, ramGb)) : null

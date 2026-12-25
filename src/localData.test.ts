@@ -1,4 +1,4 @@
-import { placement } from './chartData'
+import { bestFit, placement } from './chartData'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LOCAL_FILTERS, choices, filterLocal, groupLocal, localCsv, localRows, parseLocalFilters, withLocalFilters } from './localData'
 import type { LocalRepo } from './localTypes'
@@ -71,5 +71,15 @@ describe('placement', () => {
     expect(placement(35e9, 'q4', 'Qwen/Qwen4-35B-A3B', 12, 0)).toBeNull()
     expect(placement(35e9, 'q4', 'a/Dense-35B', 12, 32)).toBeNull()
     expect(placement(9e9, 'q4', 'a/Dense-9B', 12, 32)).toBe('gpu')
+  })
+})
+
+describe('bestFit', () => {
+  it('picks the most precise quantization that fits, in the card first', () => {
+    expect(bestFit(9e9, 'all', 'a/Dense-9B', 12, 0)).toEqual({ quant: 'q8', place: 'gpu' })
+    expect(bestFit(35e9, 'all', 'a/Big-35B-A3B', 16, 32)).toEqual({ quant: 'q2', place: 'gpu' })
+    expect(bestFit(35e9, 'all', 'a/Big-35B-A3B', 12, 32)).toEqual({ quant: 'q8', place: 'offload' })
+    expect(bestFit(35e9, 'all', 'a/Dense-35B', 12, 0)).toBeNull()
+    expect(bestFit(35e9, 'all', 'a/Dense-35B', 0, 0)).toEqual({ quant: 'q2', place: 'gpu' })
   })
 })

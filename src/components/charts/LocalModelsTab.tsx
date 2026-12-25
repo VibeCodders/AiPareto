@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { localModels, sizeFrontier, vramGb, type Quant } from '../../chartData'
+import { QUANTS, bestFit, localModels, sizeFrontier, vramGb, type QuantChoice } from '../../chartData'
 import localUrl from '../../data/local.json?url'
 import { decodeLocal, type LocalFile } from '../../localFormat'
 import type { ChartStrings } from '../../i18nCharts'
@@ -70,6 +70,11 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
   const list = localModels(models, filters.quant, filters.vram, filters.ram).filter((m) => words.every((w) => m.aaName.toLowerCase().includes(w)))
   const frontier = new Set(sizeFrontier(list).map((m) => m.slug))
 
+  const memory = (params: number, name: string) => {
+    const quant = bestFit(params, filters.quant, name, filters.vram, filters.ram)?.quant ?? 'q4'
+    return `${s.needs} (${quant.toUpperCase()}): ${Math.ceil(vramGb(params, quant))} GB`
+  }
+
   const select = (label: string, value: string | number, set: (v: string) => void, list: [string | number, string][]) => (
     <label>
       {label}{' '}
@@ -94,7 +99,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
         {select(s.kind, filters.kind, (v) => change({ kind: v as LocalFilters['kind'] }), [any, ['variants', s.allVariantKinds], ...KINDS.map((k): [string, string] => [k, s.kinds[k]])])}
         {select(s.vram, filters.vram, (v) => change({ vram: Number(v) }), VRAM_OPTIONS.map((v) => [v, v === 0 ? s.noLimit : `${v} GB`]))}
         {select(s.ram, filters.ram, (v) => change({ ram: Number(v) }), RAM_OPTIONS.map((v) => [v, v === 0 ? s.gpuOnly : `${v} GB`]))}
-        {select(s.quant, filters.quant, (v) => change({ quant: v as Quant }), [['q4', 'Q4'], ['q8', 'Q8'], ['fp16', 'FP16']])}
+        {select(s.quant, filters.quant, (v) => change({ quant: v as QuantChoice }), [['all', s.allQuants], ...QUANTS.map((q): [string, string] => [q, q.toUpperCase()])])}
         {select(s.org, filters.org, (v) => change({ org: v }), [any, ...options.orgs.map((o): [string, string] => [o, o])])}
         {select(s.format, filters.format, (v) => change({ format: v }), [any, ...options.formats.map((o): [string, string] => [o, o])])}
         {select(s.license, filters.license, (v) => change({ license: v }), [any, ...options.licenses.map((o): [string, string] => [o, o])])}
@@ -135,7 +140,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
             name: m.aaName,
             x: m.parameters,
             y: m.intelligenceIndex,
-            details: [m.family, `${s.needs} (${filters.quant.toUpperCase()}): ${Math.ceil(vramGb(m.parameters, filters.quant))} GB`],
+            details: [m.family, memory(m.parameters, `${m.aaName} ${m.huggingFaceId ?? ''}`)],
             label: frontier.has(m.slug) ? m.aaName.replace(/^[^:]+:\s*/, '') : undefined,
           })),
         }]}

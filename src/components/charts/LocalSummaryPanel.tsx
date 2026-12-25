@@ -1,4 +1,4 @@
-import { vramGb, type Quant } from '../../chartData'
+import { bestFit, vramGb, type LocalModel, type QuantChoice } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { bestPerMemory, type LocalSummary, type Rank } from '../../localSummary'
 import { formatParams, formatTokens } from '../../pareto'
@@ -8,7 +8,7 @@ import HBars, { type Bar } from './HBars'
 interface Props {
   summary: LocalSummary
   models: Model[]
-  quant: Quant
+  quant: QuantChoice
   /** System memory for MoE experts; 0 to count the card alone. */
   ram: number
   s: ChartStrings
@@ -35,6 +35,11 @@ export default function LocalSummaryPanel({ summary, models, quant, ram, s, onSe
       return { key: r.name, label: twin ? r.name : short(r.name), value: r.value, text: format(r.value), onClick: () => openRepo(r.name) }
     })
 
+  const memory = (m: LocalModel, gb: number, extra: number) => {
+    const used = bestFit(m.parameters, quant, `${m.aaName} ${m.huggingFaceId ?? ''}`, gb, extra)?.quant ?? 'q4'
+    return `${quant === 'all' ? `${used.toUpperCase()} · ` : ''}${Math.ceil(vramGb(m.parameters, used))} GB`
+  }
+
   return (
     <>
       <div className="tiles tiles-compact">
@@ -46,7 +51,7 @@ export default function LocalSummaryPanel({ summary, models, quant, ram, s, onSe
         ))}
       </div>
       <section className="chart-card">
-        <h3>{s.bestPerMemory} ({quant.toUpperCase()})</h3>
+        <h3>{s.bestPerMemory} ({quant === 'all' ? s.allQuants : quant.toUpperCase()})</h3>
         <div className="table-wrap">
           <table className="model-table repo-table">
             <thead>
@@ -59,13 +64,13 @@ export default function LocalSummaryPanel({ summary, models, quant, ram, s, onSe
                   <td>{model ? <button type="button" className="link-btn" onClick={() => onSelect(model.slug)}>{model.aaName}</button> : '—'}</td>
                   <td className="num bold">{model?.intelligenceIndex.toFixed(1) ?? '—'}</td>
                   <td className="num">{model ? formatParams(model.parameters) : '—'}</td>
-                  <td className="num">{model ? `${Math.ceil(vramGb(model.parameters, quant))} GB` : '—'}</td>
+                  <td className="num">{model ? memory(model, gb, 0) : '—'}</td>
                   {ram > 0 && (
                     <td>
                       {offload ? (
                         <>
                           <button type="button" className="link-btn" onClick={() => onSelect(offload.slug)}>{offload.aaName}</button>
-                          <div className="muted">{offload.intelligenceIndex.toFixed(1)} · {Math.ceil(vramGb(offload.parameters, quant))} GB</div>
+                          <div className="muted">{offload.intelligenceIndex.toFixed(1)} · {memory(offload, gb, ram)}</div>
                         </>
                       ) : '—'}
                     </td>
