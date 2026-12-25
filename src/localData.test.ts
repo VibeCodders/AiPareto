@@ -85,3 +85,10 @@ describe('bestFit', () => {
     expect(bestFit(9e9, 'q8', 'a/Dense-9B', 12, 0, ['q4'])).toBeNull()
   })
 })
+
+describe('inherited scores', () => {
+  it('are not given to a variant of a very different size', () => {
+    const got = localRows([repo('Qwen/Q'), repo('a/tiny', { base: 'Qwen/Q', kind: 'finetune', params: 1e8 }), repo('a/same', { base: 'Qwen/Q', kind: 'finetune' })], [model])
+    expect(got.map((r) => r.score)).toEqual([30, null, 30])
+  })
+})

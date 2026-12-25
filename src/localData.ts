@@ -25,13 +25,16 @@ export function localRows(repos: LocalRepo[], models: Model[]): LocalRow[] {
   return repos.map((r) => {
     const origin = r.base ?? r.id
     const own = best.get(r.id.toLowerCase())
-    const m = own ?? best.get(origin.toLowerCase())
     // Some packed weight formats report packed values, not parameters: a 27B reads as 2B.
     const baseSize = r.base ? sizes.get(r.base.toLowerCase()) : null
     const packed = baseSize != null && r.params != null && r.params < baseSize * 0.7 && r.formats.some((f) => f !== 'safetensors')
+    const params = packed ? baseSize : r.params
+    // A very different size is a different model: the original's score says nothing about it.
+    const comparable = baseSize == null || params == null || (params >= baseSize * 0.7 && params <= baseSize * 1.45)
+    const m = own ?? (comparable ? best.get(origin.toLowerCase()) : undefined)
     // An author's own instruct or chat release is the model itself, not someone's variant.
     const official = r.kind === 'finetune' && r.base != null && r.id.split('/')[0] === r.base.split('/')[0]
-    return { ...r, kind: official ? ('original' as const) : r.kind, params: packed ? baseSize : r.params, org: origin.split('/')[0], score: m?.intelligenceIndex ?? null, inherited: !own && m != null, slug: m?.slug ?? null }
+    return { ...r, kind: official ? ('original' as const) : r.kind, params, org: origin.split('/')[0], score: m?.intelligenceIndex ?? null, inherited: !own && m != null, slug: m?.slug ?? null }
   })
 }
 
