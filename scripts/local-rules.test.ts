@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanRepos, countDescendants, inferBases, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
+import { cleanRepos, countDescendants, quantsOf, inferBases, isLanguageModel, isRelevant, isRunnable, kindOf, linkToBases, toRepo, type HubModel } from './local-rules.mts'
 
 const base: HubModel = { id: 'Qwen/Q-8B', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['safetensors', 'license:apache-2.0'] }
 const tune: HubModel = { id: 'x/Q-8B-abliterated', pipeline_tag: 'text-generation', safetensors: { total: 8e9 }, tags: ['base_model:Qwen/Q-8B', 'base_model:finetune:Qwen/Q-8B'] }
@@ -68,6 +68,10 @@ describe('local rules', () => {
   })
   it('sizes a renamed Qwen4 finetune by its name', () => {
     expect(cleanRepos([toRepo({ id: 'a/Darwin-35B', safetensors: { total: 56.4e9 } })])[0].params).toBe(35e9)
+  })
+  it('reads the quantizations from the GGUF file names', () => {
+    const files = ['m-IQ2_XXS.gguf', 'm.Q4_K_M.gguf', 'Q6_K/m-00001-of-00002.gguf', 'm-BF16.gguf', 'mmproj-m-Q8_0.gguf', 'm-LoRA-Q5_0.gguf', 'README.md']
+    expect(quantsOf(files)).toEqual(['q2', 'q4', 'q6', 'fp16'])
   })
   it("does not read a use in the author's name", () => {
     expect(toRepo({ id: 'thinkingmachines/Inkling' }).uses).toEqual([])

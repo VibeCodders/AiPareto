@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import { bestFit, vramGb } from '../../chartData'
 import type { ChartStrings } from '../../i18nCharts'
 import { downloadBlob } from '../../download'
-import { groupLocal, localCsv, type LocalFilters, type LocalRow, type LocalSort } from '../../localData'
+import { groupLocal, localCsv, onlyFiles, type LocalFilters, type LocalRow, type LocalSort } from '../../localData'
 import { formatParams, formatTokens } from '../../pareto'
 
 const PAGE = 50
@@ -24,7 +24,7 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
   const groups = filters.group ? groupLocal(rows) : rows.map((head) => ({ head, variants: [] as LocalRow[] }))
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: prev[id] ? 0 : VARIANT_PAGE }))
   const memory = (r: LocalRow) => {
-    const fit = r.params ? bestFit(r.params, filters.quant, `${r.id} ${r.base ?? ''}`, filters.vram, filters.ram) : null
+    const fit = r.params ? bestFit(r.params, filters.quant, `${r.id} ${r.base ?? ''}`, filters.vram, filters.ram, onlyFiles(r)) : null
     if (!r.params || !fit) return '—'
     return (
       <>
@@ -50,7 +50,10 @@ export default function LocalRepoTable({ rows, filters, onFilters, s, onSelect }
       <td className="num">{formatTokens(r.downloads)}</td>
       <td className="num">{r.likes}</td>
       <td className="num">{r.created ?? '—'}</td>
-      <td>{r.formats.join(', ') || '—'}</td>
+      <td>
+        {r.formats.join(', ') || '—'}
+        {r.quants.length > 0 && <div className="muted">{r.quants.map((q) => q.toUpperCase()).join(' ')}</div>}
+      </td>
       <td>{r.license ?? '—'}{r.gated ? ' 🔒' : ''}</td>
     </tr>
   )
