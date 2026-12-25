@@ -8,6 +8,8 @@ import { LANGUAGES, USES, type LocalData, type LocalKind } from '../../localType
 import { formatParams, formatTokens } from '../../pareto'
 import type { Model } from '../../types'
 import LocalRepoTable from './LocalRepoTable'
+import LocalSummaryPanel from './LocalSummaryPanel'
+import type { LocalSummary } from '../../localSummary'
 import ScatterCard from './ScatterCard'
 
 const VRAM_OPTIONS = [0, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512]
@@ -28,6 +30,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
   const [filters, setFilters] = useState<LocalFilters>(() => parseLocalFilters(window.location.search))
   /** False while only the most downloaded repos are there. */
   const [complete, setComplete] = useState(false)
+  const [summary, setSummary] = useState<LocalSummary | null>(null)
   const change = (c: Partial<LocalFilters>) => setFilters((f) => ({ ...f, ...c }))
 
   useEffect(() => {
@@ -41,6 +44,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
     let whole = false
     // The first rows come in a few KB; the whole list follows and replaces them.
     void import('virtual:local-head').then((m) => {
+      setSummary(m.summary)
       if (!whole) setData(decodeLocal(m.default))
     })
     fetch(localUrl)
@@ -83,6 +87,7 @@ export default function LocalModelsTab({ models, s, onSelect }: Props) {
 
   return (
     <>
+      {summary && <LocalSummaryPanel summary={summary} models={models} quant={filters.quant} s={s} onSelect={onSelect} />}
       <div className="chart-filters">
         <input className="search" type="search" placeholder={s.searchRepos} aria-label={s.searchRepos} value={filters.query} onChange={(e) => change({ query: e.target.value })} />
         {select(s.kind, filters.kind, (v) => change({ kind: v as LocalFilters['kind'] }), [any, ['variants', s.allVariantKinds], ...KINDS.map((k): [string, string] => [k, s.kinds[k]])])}

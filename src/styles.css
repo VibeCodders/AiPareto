@@ -927,3 +927,5 @@ section.chart-card { margin-bottom: 12px; }
 .repo-table .repo-cell { min-width: 220px; max-width: 320px; overflow-wrap: anywhere; white-space: normal; }
 .repo-table a { color: var(--accent); }
 .repo-table .variant-row .repo-cell { padding-left: 24px; }
+.tiles-compact { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tiles-compact .tile b { font-size: 22px; }
