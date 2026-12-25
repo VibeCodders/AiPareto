@@ -562,7 +562,7 @@ export default function App({ page }: { page: Page }) {
         ))}
       </nav>
 
-      {page === 'overview' && <OverviewTab models={BASE_MODELS} s={chartStrings} onSelect={openModel} />}
+      {page === 'overview' && <OverviewTab models={BASE_MODELS} s={chartStrings} lang={lang} fetchedAt={META.fetchedAt} onSelect={openModel} />}
       {page === 'families' && <FamiliesTab models={BASE_MODELS} s={chartStrings} lang={lang} family={tabFamily} onFamily={setTabFamily} onSelect={openModel} />}
       {page === 'local' && <LocalModelsTab models={BASE_MODELS} s={chartStrings} onSelect={openModel} />}
       {page === 'trends' && <TrendsTab models={BASE_MODELS} s={chartStrings} lang={lang} onSelect={openModel} />}
