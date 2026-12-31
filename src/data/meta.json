@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-28T13:53:41.444Z",
+  "fetchedAt": "2026-12-31T12:52:51.923Z",
   "sources": {
     "openrouter": "https://openrouter.ai/api/v1/models",
     "artificialAnalysis": "https://artificialanalysis.ai/models",
@@ -10,27 +10,25 @@
   },
   "note": "Prices are USD per 1M tokens from OpenRouter. Scores are Artificial Analysis Intelligence Index (and friends). Arena ELO from LMArena. BenchLM scores from BenchLM.ai. LiteLLM provides additional pricing/context from aggregated provider lists. HF benchmark scores (MMLU, GSM8K, HumanEval, ARC, Winogrande, HellaSwag, TruthfulQA) from Hugging Face Hub. Missing values are estimated at runtime via k-NN similarity.",
   "preservation": {
-    "total": 947,
+    "total": 953,
     "added": [
-      "deepseek-v3-2-tee",
-      "muse-glimmer-1-5-tee",
-      "mistral-nemo-tee",
-      "gpt-oss-120b-tee",
-      "qwen3-30b-a3b-instruct-2507-tee",
-      "qwen3-coder-next-tee",
-      "qwen3-vl-30b-a3b-instruct-tee",
-      "hy4-1-flash-tee"
+      "kimi-k3-2-flash-xhigh",
+      "kimi-k3-2-flash-high",
+      "deepseek-v4-1-flash-low",
+      "kimi-k3-2-flash-medium",
+      "xing4-1-flash",
+      "kimi-k3-2-flash-low"
     ],
-    "updated": 676,
-    "preserved": 939,
+    "updated": 685,
+    "preserved": 947,
     "removed": []
   },
-  "autoMatched": 113,
-  "orOnly": 411,
+  "autoMatched": 118,
+  "orOnly": 412,
   "withoutScore": 208,
-  "arenaMatched": 370,
-  "benchlmMatched": 197,
-  "litellmMatched": 387,
-  "hfMatched": 217,
+  "arenaMatched": 377,
+  "benchlmMatched": 209,
+  "litellmMatched": 393,
+  "hfMatched": 219,
   "hfTotalIds": 150
 }
